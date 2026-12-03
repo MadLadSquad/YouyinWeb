@@ -1,0 +1,19 @@
+{{- /* The mission Plus pays for. Under the text, the characters of
+       data/landing/characters.yaml drift past as static drawings, written twice in a
+       row so the CSS loop (47-mission.css) has no seam. */ -}}
+<section class="mission">
+  <div class="container mission__inner">
+    <h2 class="display display--lg mission__title">The largest handwriting database in the world, for every writing system.</h2>
+    <p class="lede mission__lede">By merging data from existing open-source projects and extending it further, we've managed to build the largest single unified <a href="https://github.com/MadLadSquad/hanzi-writer-data-youyin">open-source handwriting database</a> yet. By subscribing to Plus, you help us map out every writing system in the world, making learning languages easy, free and accessible for everyone.</p>
+    <p class="mission__actions"><a class="btn btn--accent btn--lg" href="#pricing">Support it with Plus</a></p>
+  </div>
+  <div class="mission__drift" aria-hidden="true">
+    <div class="mission__track">
+      {{- range seq 2 }}
+      {{- range hugo.Data.landing.characters }}
+      {{ partial "landing/glyph.html" (dict "key" .key "size" "xs" "plain" true "label" .char) }}
+      {{- end }}
+      {{- end }}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,18 @@
+.not-found {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 48px;
+  align-items: center;
+  padding-block: clamp(72px, 12vw, 160px);
+}
+
+.not-found > .writer {
+  justify-self: center;
+}
+
+.not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}

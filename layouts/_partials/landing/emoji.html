@@ -1,0 +1,23 @@
+{{- /* ---------------------------------------------------------------------
+     An emoji as the app shows it, in Twemoji: lives, the streak and gems.
+
+     Called with a dict: `name` (a key of the table below) and `class`, extra
+     classes ("emoji--off" greys it out). It is set in
+     assets/landing/fonts/twemoji-emoji.woff2, which holds these emoji and nothing
+     else (declared in assets/landing/css-templates/fonts.css, sized by .emoji in
+     assets/landing/css/30-components.css): a new one needs a run of
+     scripts/twemoji-fonts.sh. Always decorative: the text beside an emoji
+     says what it means.
+
+     The heart is written without the variation selector U+FE0F: the font
+     draws ❤ in colour anyway, and gives U+FE0F a blank glyph a whole em
+     wide, which would sit between the heart and the text after it.
+     --------------------------------------------------------------------- */ -}}
+{{- $emoji := dict
+      "heart" "❤"
+      "flame" "🔥"
+      "gem" "💎"
+-}}
+{{- $e := index $emoji .name -}}
+{{- if not $e }}{{ errorf "emoji.html has no emoji %q" .name }}{{ end -}}
+<span class="emoji{{ with .class }} {{ . }}{{ end }}" aria-hidden="true">{{ $e }}</span>

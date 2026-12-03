@@ -1,0 +1,58 @@
+/* The closing call to action, then the footer: the app's own footer, small
+   and quiet under a hairline. */
+.cta__inner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 48px;
+  align-items: center;
+  padding-block: clamp(72px, 9vw, 120px);
+}
+
+.cta__inner > :last-child {
+  display: flex;
+  justify-content: center;
+}
+
+.cta__title {
+  max-width: 14ch;
+}
+
+.cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.site-footer {
+  border-top: 1px solid var(--hairline);
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-block: 22px;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+/* The app's footer links: text colour, with an accent underline. */
+.site-footer a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.18em;
+}
+
+.site-footer a:hover {
+  color: var(--accent-text);
+}

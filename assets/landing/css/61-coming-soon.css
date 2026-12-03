@@ -1,0 +1,21 @@
+.coming-soon {
+  padding-block: clamp(72px, 12vw, 160px);
+}
+
+.coming-soon .display {
+  max-width: 14ch;
+}
+
+.coming-soon__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.coming-soon__note {
+  max-width: 58ch;
+  margin-top: 24px;
+  color: var(--text-3);
+  font-size: 14px;
+}

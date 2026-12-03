@@ -1,0 +1,22 @@
+# The FAQ (layouts/_partials/landing/sections/faq.html), also read by the structured
+# data (schema.html) and /llms.txt. The first entry is open on load.
+#
+# An answer may say {off}, for the yearly discount on the billing toggle's
+# sticker (func/yearly-off.html); func/fill.html fills it in.
+#
+# The second answer repeats the free tier's 10 lives from data/landing/plans.yaml: change them
+# together.
+- q: Is Youyin really free?
+  a: "Yes, with no time limit. The free tier gives you unlimited characters and phrases, the full catalogue of 20,000+ characters, every pre-made deck, streak tracking and offline practice, with 10 lives a day. The Plus subscription adds what costs us to run, like syncing your devices, and funds the stroke database behind it all."
+- q: What are lives?
+  a: "A life is spent whenever a stroke counts as an error, that is when you miss it often enough for the hint to appear. The free tier gives you 10 a day, and they come back the next day. With the Plus subscription, they never run out."
+- q: Do I need an account?
+  a: "Not on the free tier. Your decks and progress are stored in your browser, on your device, and you can export them to a file or erase them whenever you like. Subscribing to Plus brings an account, so your decks and settings follow you to every device you use."
+- q: Which writing systems can I learn?
+  a: "Chinese hanzi, Japanese hiragana, katakana and kanji, Korean, Zhuyin, Greek, Cyrillic and Latin, with more to come. Characters that are written differently in Chinese, Japanese and Korean come in each of their forms, so you learn the strokes of the language you are studying."
+- q: Can I bring my Anki decks?
+  a: "Importing your progress from Anki decks comes with the Plus subscription. On the free tier, you can import any of the pre-made decks, and deck files exported from Youyin."
+- q: How does yearly billing work?
+  a: "Yearly billing charges a year of the Plus subscription at once, for {off}% less than twelve months of monthly billing. Prices are listed in euro (EUR); prices in other currencies are examples, for reference only."
+- q: Does it work on my phone?
+  a: "Yes. Youyin runs in the browser on phones, tablets and computers, and you can install it to your home screen and practise offline. Writing with a finger or a stylus feels the most natural."

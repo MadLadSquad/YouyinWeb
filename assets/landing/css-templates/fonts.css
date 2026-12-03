@@ -1,0 +1,30 @@
+{{- /* The @font-face rules of the Ubuntu webfont, one per file of
+       data/landing/font.yaml. A template rather than a file in css/ because each URL
+       is fingerprinted at build time. Executed by layouts/_partials/landing/head.html
+       and put first in the stylesheet. */ -}}
+{{- $f := hugo.Data.landing.font }}
+{{- range $face := $f.faces }}
+  {{- range $subset := $face.subsets }}
+    {{- $file := partialCached "landing/func/font-file.html" (dict "weight" $face.weight "subset" $subset) $face.weight $subset }}
+@font-face {
+  font-family: "{{ $f.family }}";
+  font-style: normal;
+  font-weight: {{ $face.weight }};
+  font-display: swap;
+  src: url("{{ $file.RelPermalink }}") format("woff2");
+  unicode-range: {{ index $f.ranges $subset }};
+}
+  {{- end }}
+{{- end }}
+{{- /* The emoji of layouts/_partials/landing/emoji.html: Twemoji Mozilla cut down to
+       them (scripts/twemoji-fonts.sh; licence in
+       static/landing/fonts/CC-BY-twemoji.txt). `font-display: block` keeps the
+       system's own emoji from showing first. The flags are a font of their
+       own, declared in assets/landing/css-templates/currency.css. */}}
+{{- $emoji := resources.Get "landing/fonts/twemoji-emoji.woff2" | fingerprint }}
+@font-face {
+  font-family: "Twemoji";
+  src: url("{{ $emoji.RelPermalink }}") format("woff2");
+  font-display: block;
+  unicode-range: U+2764, U+FE0F, U+1F48E, U+1F525;
+}

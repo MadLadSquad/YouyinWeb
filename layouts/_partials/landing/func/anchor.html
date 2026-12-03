@@ -1,0 +1,7 @@
+{{- /* A link to a section of the landing page, from a landing template.
+       Called with a dict: `isHome` and `id`. On the landing page itself it is
+       a bare fragment, so following it never reloads the page; anywhere else
+       it is "/?home#id", because "/" without `home` sends a visitor who has
+       already been through the landing page into the app
+       (assets/landing/js/gate.js). */ -}}
+{{- return cond .isHome (printf "#%s" .id) (printf "/?home#%s" .id) -}}

@@ -1,0 +1,45 @@
+{{- /* ---------------------------------------------------------------------
+     A character on a 米字格 practice grid: the page's one drawing of a
+     character, before and without the script.
+
+     The build draws the character from its stroke data as a static SVG, so
+     it shows with no script, before the script boots and to a visitor who
+     asked for reduced motion. assets/landing/js/modules/writers.js then swaps the
+     static drawing for a live hanzi-writer that animates the strokes, as
+     `mode` says:
+       loop   writes each of `keys` in turn, for as long as it is on screen
+       view   writes `key` when it scrolls into view, and again on hover
+       quiz   the practice demo's writer (assets/landing/js/modules/practice.js),
+              which the visitor draws on
+
+     Called with a dict:
+       key    the character to draw, a key of data/landing/characters.yaml
+       keys   for `loop`, every character it writes (the first is drawn)
+       mode   "loop", "view", "quiz", or "" for a drawing that stays still
+       size   a modifier of .writer in assets/landing/css/30-components.css: "hero",
+              "lg", "md" or "sm"
+       label  what a screen reader hears, instead of the character and its
+              reading
+       plain  true to draw the radical in the stroke colour too. By default
+              the radical is in the accent, as the app's writers animate it
+
+     The static drawing and the live writer share their geometry: a 1024-unit
+     character in a 1064-unit box, so the 20 units round it match the
+     writer's `padding`, which writers.js sets in proportion to its size.
+     The colours are classes, never attributes: the CSP allows no inline
+     style.
+     --------------------------------------------------------------------- */ -}}
+{{- $c := partial "landing/func/character.html" .key -}}
+{{- $keys := .keys | default (slice .key) -}}
+{{- range $keys }}{{ $_ := partial "landing/func/character.html" . }}{{ end -}}
+{{- $label := .label | default (printf "%s (%s)" $c.char $c.reading) -}}
+{{- $radical := slice -}}
+{{- if not .plain }}{{ $radical = $c.data.radStrokes | default slice }}{{ end -}}
+<div class="writer writer--{{ .size | default "md" }}"{{ with .mode }} data-writer="{{ . }}" data-keys="{{ delimit $keys " " }}"{{ end }}{{ if .plain }} data-plain{{ end }} role="img" aria-label="{{ $label }}">
+  <svg class="writer__grid" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><line x1="0" y1="0" x2="100" y2="100"></line><line x1="100" y1="0" x2="0" y2="100"></line><line x1="50" y1="0" x2="50" y2="100"></line><line x1="0" y1="50" x2="100" y2="50"></line></svg>
+  <svg class="writer__static" viewBox="-20 -20 1064 1064" aria-hidden="true" focusable="false"><g transform="translate(0 900) scale(1 -1)">
+    {{- range $i, $d := $c.data.strokes -}}
+    <path{{ if in $radical $i }} class="is-radical"{{ end }} d="{{ $d }}"></path>
+    {{- end -}}
+  </g></svg>
+</div>

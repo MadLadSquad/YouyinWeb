@@ -1,0 +1,31 @@
+.how__steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+
+.how__step {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+}
+
+.how__num {
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.how__title {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+
+.how__body {
+  margin-top: 8px;
+  color: var(--text-2);
+  line-height: 1.55;
+}

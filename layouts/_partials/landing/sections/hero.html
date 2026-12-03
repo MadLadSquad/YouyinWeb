@@ -1,0 +1,31 @@
+{{- /* The headline, and the app's first trick: a character writing itself,
+       stroke by stroke, on a practice grid. The writer loops through `$keys`
+       (assets/landing/js/modules/writers.js), and the caption under it follows,
+       from data/landing/characters.yaml. The chips around it are decoration. */ -}}
+{{- $keys := slice "永" "你" "好" "字" "た" "Ω" -}}
+{{- $first := partial "landing/func/character.html" (index $keys 0) -}}
+<section id="top" class="hero">
+  <div class="container hero__inner">
+    <div class="hero__copy">
+      <h1 class="display display--hero">{{ site.Params.landing.tagline }}</h1>
+      <p class="lede">{{ site.Params.landing.description }}</p>
+      <p class="hero__actions">
+        <a class="btn btn--accent btn--lg" href="{{ site.Params.landing.app_url }}" data-start>Start writing, it's free</a>
+        <a class="btn btn--secondary btn--lg" href="#try">Try it right here</a>
+      </p>
+    </div>
+    <figure class="hero__visual">
+      <div class="hero__stage card card--white">
+        {{ partial "landing/glyph.html" (dict "key" (index $keys 0) "keys" $keys "mode" "loop" "size" "hero" "label" "Characters from several scripts writing themselves, stroke by stroke: 永, 你, 好, 字, た and Ω.") }}
+        <figcaption class="hero__caption" data-caption aria-hidden="true">
+          <span class="hero__char cjk" data-caption-char>{{ $first.char }}</span>
+          <span class="hero__reading" data-caption-reading>{{ $first.reading }}</span>
+          <span class="hero__meaning" data-caption-meaning>{{ delimit $first.meaning " · " }}</span>
+        </figcaption>
+      </div>
+      <span class="hero__float hero__float--streak chip" aria-hidden="true">{{ partial "landing/emoji.html" (dict "name" "flame") }}<b>12</b> day streak</span>
+      <span class="hero__float hero__float--gems chip chip--accent" aria-hidden="true">{{ partial "landing/emoji.html" (dict "name" "gem") }}<b>+10</b></span>
+      <span class="hero__float hero__float--level chip chip--outline" aria-hidden="true">Knowledge <span class="bar hero__bar"><i class="fill-60"></i></span></span>
+    </figure>
+  </div>
+</section>

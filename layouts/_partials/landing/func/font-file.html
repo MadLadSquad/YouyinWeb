@@ -1,0 +1,23 @@
+{{- /* ---------------------------------------------------------------------
+     One file of the Ubuntu webfont, fetched at build time and published
+     under /fonts/ with a fingerprint.
+
+     Called with a dict: `weight` (400, 500 or 700) and `subset` (a name in
+     the `ranges` of data/landing/font.yaml). Returns the published resource. Used by
+     assets/landing/css-templates/fonts.css for the @font-face rules and by
+     layouts/_partials/landing/head.html for the preloads, which have to name the
+     same URL.
+     --------------------------------------------------------------------- */ -}}
+{{- $name := printf "ubuntu-%s-%d-normal.woff2" .subset (int .weight) -}}
+{{- $url := printf "%s/%s" site.Params.landing.vendor.fonts $name -}}
+{{- $file := "" -}}
+{{- with try (resources.GetRemote $url) -}}
+  {{- with .Err -}}
+    {{- errorf "data/landing/font.yaml: cannot fetch %s: %s" $url . -}}
+  {{- else with .Value -}}
+    {{- $file = . | resources.Copy (printf "landing/fonts/%s" $name) | fingerprint -}}
+  {{- else -}}
+    {{- errorf "data/landing/font.yaml: %s returned nothing" $url -}}
+  {{- end -}}
+{{- end -}}
+{{- return $file -}}

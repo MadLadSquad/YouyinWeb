@@ -1,0 +1,39 @@
+{{- /* The daily loop: streaks and a daily goal, gems and streak freezes,
+       and practising offline. Each card has a small picture made of the
+       app's chips and bars. */ -}}
+{{- $week := slice "M" "T" "W" "T" "F" "S" "S" -}}
+<section class="habits band section">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="display">Ten minutes a day adds up.</h2>
+      <p class="lede">A daily goal, a streak to protect and a few gems to show for it. Small rewards that keep you coming back to the grid.</p>
+    </div>
+    <ul class="habits__grid">
+      <li class="habit card card--white" data-reveal>
+        <div class="habit__art">
+          <span class="chip chip--accent">{{ partial "landing/emoji.html" (dict "name" "flame") }}<b>12</b> day streak</span>
+          <ol class="habit__week" aria-hidden="true">
+            {{- range $i, $d := $week }}<li class="habit__day{{ if lt $i 5 }} is-done{{ end }}{{ if eq $i 4 }} is-today{{ end }}">{{ $d }}</li>{{ end -}}
+          </ol>
+        </div>
+        <h3 class="habit__title">Streaks and daily goals</h3>
+        <p class="habit__body">Set a streak goal and fill out a perfect streak calendar.</p>
+      </li>
+      <li class="habit card card--white" data-reveal>
+        <div class="habit__art">
+          <span class="chip">{{ partial "landing/emoji.html" (dict "name" "gem") }}<b>340</b> gems</span>
+        </div>
+        <h3 class="habit__title">Gems and streak freezes</h3>
+        <p class="habit__body">Every card and phrase you finish earns you gems. Spend them on streak freezes, powerups and items.</p>
+      </li>
+      <li class="habit card card--white" data-reveal>
+        <div class="habit__art">
+          <span class="chip chip--outline">{{ partial "landing/icon.html" (dict "name" "plane" "class" "icon--accent") }}Offline</span>
+          <span class="chip chip--outline">{{ partial "landing/icon.html" (dict "name" "check" "class" "icon--accent") }}On your device</span>
+        </div>
+        <h3 class="habit__title">Practise anywhere</h3>
+        <p class="habit__body">Install Youyin to your home screen and keep practising on a plane or underground. On the free tier, your progress stays on your device, with no account to make.</p>
+      </li>
+    </ul>
+  </div>
+</section>

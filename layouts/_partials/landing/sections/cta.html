@@ -1,0 +1,15 @@
+<section class="cta">
+  <div class="container cta__inner">
+    <div class="cta__copy">
+      <h2 class="display display--lg cta__title">Your first character is a minute away.</h2>
+      <p class="lede">No account, no download, nothing to pay. Open Youyin and start with a deck, or with the character you've always wanted to write.</p>
+      <p class="cta__actions">
+        <a class="btn btn--accent btn--lg" href="{{ site.Params.landing.app_url }}" data-start>Start writing</a>
+        <a class="btn btn--secondary btn--lg" href="#pricing">See Plus</a>
+      </p>
+    </div>
+    <div data-replay>
+      {{ partial "landing/glyph.html" (dict "key" "写" "mode" "view" "size" "lg") }}
+    </div>
+  </div>
+</section>

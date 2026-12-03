@@ -1,0 +1,30 @@
+{{- /* ---------------------------------------------------------------------
+     The yearly discount the billing toggle's sticker promises: what yearly
+     billing takes off the priced plans in the default currency (the first
+     of data/landing/currencies.yaml), as a whole per cent, rounded down.
+
+     The yearly prices of data/landing/plans.yaml are written down per currency, so
+     each currency's discount is a little different. The build fails if any
+     currency's is smaller than the sticker says, so the sticker is never an
+     overstatement.
+     --------------------------------------------------------------------- */ -}}
+{{- $default := index hugo.Data.landing.currencies 0 -}}
+{{- $off := 100.0 -}}
+{{- range hugo.Data.landing.plans.tiers -}}
+  {{- if .price -}}
+    {{- $p := partial "landing/func/price.html" (dict "monthly" (index .price $default.id) "yearly" (index .yearly $default.id) "currency" $default) -}}
+    {{- $off = math.Min $off $p.off -}}
+  {{- end -}}
+{{- end -}}
+{{- $sticker := int (math.Floor $off) -}}
+{{- range $plan := hugo.Data.landing.plans.tiers -}}
+  {{- if $plan.price -}}
+    {{- range $c := hugo.Data.landing.currencies -}}
+      {{- $p := partial "landing/func/price.html" (dict "monthly" (index $plan.price $c.id | default 0) "yearly" (index $plan.yearly $c.id | default 0) "currency" $c) -}}
+      {{- if lt $p.off (float $sticker) -}}
+        {{- errorf "data/landing/plans.yaml: %s's yearly price in %s takes off %.1f%%, less than the %d%% the billing toggle promises" $plan.id $c.code $p.off $sticker -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $sticker -}}

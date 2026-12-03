@@ -1,0 +1,86 @@
+.container {
+  max-width: calc(var(--content-width) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* The standard vertical rhythm. Sections that differ set their own
+   padding-block. */
+.section {
+  padding-block: clamp(64px, 9vw, 120px);
+}
+
+/* A band of the surface grey, the app's card colour, to set a section off
+   from the white ones around it. */
+.band {
+  background: var(--surface);
+  border-block: 1px solid var(--line);
+}
+
+/* Copy on one side, an illustration on the other; stacks when there is no
+   room for two 400px columns. */
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: clamp(40px, 6vw, 72px);
+  align-items: center;
+}
+
+.section-head {
+  max-width: 720px;
+  margin-bottom: clamp(36px, 5vw, 56px);
+}
+
+.section-head--center {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.section-head--center .lede {
+  margin-inline: auto;
+}
+
+/* The type scale. The app's own display style (.t-display: 700, tight
+   tracking) at landing-page sizes. */
+.display {
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.display--lg {
+  font-size: clamp(34px, 5vw, 58px);
+}
+
+.display--hero {
+  font-size: clamp(40px, 6.6vw, 76px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.lede {
+  max-width: 58ch;
+  margin-top: 20px;
+  color: var(--text-2);
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* The app's .t-eyebrow, in the accent. */
+.eyebrow {
+  margin-bottom: 14px;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+
+.stat-label {
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 500;
+}

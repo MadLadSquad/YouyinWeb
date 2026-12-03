@@ -1,0 +1,19 @@
+{{- /* Three steps from data/landing/steps.yaml, each with a character that writes
+       itself as it scrolls into view and again on hover. */ -}}
+<section id="how" class="container section how">
+  <div class="section-head">
+    <h2 class="display">From a blank grid to a character you know by hand.</h2>
+  </div>
+  <ol class="how__steps">
+    {{- range $i, $s := hugo.Data.landing.steps }}
+    <li class="how__step card card--white card--lift" data-reveal data-replay>
+      {{ partial "landing/glyph.html" (dict "key" $s.key "mode" "view" "size" "sm") }}
+      <div>
+        <p class="how__num">Step {{ add $i 1 }}</p>
+        <h3 class="how__title">{{ $s.title }}</h3>
+        <p class="how__body">{{ $s.body }}</p>
+      </div>
+    </li>
+    {{- end }}
+  </ol>
+</section>

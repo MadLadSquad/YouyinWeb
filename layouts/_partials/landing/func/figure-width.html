@@ -1,0 +1,38 @@
+{{- /* ---------------------------------------------------------------------
+     How wide a figure is when set in the price font (Ubuntu 700), in em: its
+     width in pixels at any font size is this times the size.
+
+     Called with the figure as a string ("KRW 39,000"), returns a number. The
+     build has no font to measure with, so this adds up the advance widths of
+     the characters from the table below. Kerning only ever pulls a pair of
+     these characters together, so a figure that this says fits does fit.
+
+     assets/landing/css-templates/currency.css uses it to work out how large the
+     headline price of a plan can be set in each currency
+     (assets/landing/css/48-pricing.css).
+
+     The table is printed by scripts/figure-widths.py from the Ubuntu 700
+     latin file that assets/landing/css-templates/fonts.css fetches. Run it again if
+     the price font or its weight changes. A character it does not list is
+     counted as 1em, wider than any letter, and the build warns about it.
+     --------------------------------------------------------------------- */ -}}
+{{- $advances := `
+  "0": 0.568, "1": 0.568, "2": 0.568, "3": 0.568, "4": 0.568, "5": 0.568, "6": 0.568, "7": 0.568, "8": 0.568, "9": 0.568,
+  ",": 0.246, ".": 0.246, " ": 0.24, " ": 0.24, "-": 0.34, "$": 0.568, "£": 0.568, "¥": 0.568, "€": 0.568, "A": 0.721,
+  "B": 0.672, "C": 0.648, "D": 0.737, "E": 0.606, "F": 0.574, "G": 0.702, "H": 0.734, "I": 0.316, "J": 0.529, "K": 0.684,
+  "L": 0.563, "M": 0.897, "N": 0.756, "O": 0.79, "P": 0.644, "Q": 0.79, "R": 0.667, "S": 0.582, "T": 0.614, "U": 0.707,
+  "V": 0.722, "W": 0.948, "X": 0.675, "Y": 0.661, "Z": 0.61, "a": 0.553, "b": 0.604, "c": 0.5, "d": 0.604, "e": 0.584,
+  "f": 0.422, "g": 0.594, "h": 0.589, "i": 0.289, "j": 0.289, "k": 0.579, "l": 0.316, "m": 0.862, "n": 0.589, "o": 0.607,
+  "p": 0.604, "q": 0.604, "r": 0.422, "s": 0.485, "t": 0.444, "u": 0.589, "v": 0.55, "w": 0.784, "x": 0.554, "y": 0.547,
+  "z": 0.5
+` | printf "{%s}" | transform.Unmarshal -}}
+{{- $width := 0.0 -}}
+{{- range split (string .) "" -}}
+  {{- with index $advances . -}}
+    {{- $width = add $width (float .) -}}
+  {{- else -}}
+    {{- warnf "func/figure-width.html has no width for %q (in %q): counting it as 1em" . $ -}}
+    {{- $width = add $width 1.0 -}}
+  {{- end -}}
+{{- end -}}
+{{- return $width -}}

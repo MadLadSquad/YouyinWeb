@@ -1,0 +1,5 @@
+{{- /* The landing page. Declared for en_US only (content/en_US/_content.gotmpl),
+       rendered at /en_US/landing/ and moved to the site root by build.sh.
+       Standalone on purpose: no {{ define }} block, so the app's baseof.html
+       does not wrap it (see layouts/_partials/landing/shell.html). */ -}}
+{{ partial "landing/shell.html" (dict "page" . "main" "landing/home.html") }}

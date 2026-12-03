@@ -1,0 +1,122 @@
+# Every character the page draws. The build fetches each one's stroke data
+# from `vendor.stroke_data` in hugo.yaml (layouts/_partials/landing/func/strokes.html)
+# and fails if a key has none. It then draws each character as a static SVG
+# (layouts/_partials/landing/glyph.html) and hands the data to the script, which
+# animates it with hanzi-writer (assets/landing/js/modules/writers.js).
+#
+#   key      the join key, and the name of the data file: the character
+#            itself, with "-jp" or "-ko" for the Japanese or Korean form where
+#            it differs from the Chinese one (as in the app's decks). The
+#            sections and data/landing/steps.yaml name characters by it.
+#   char     the character as text, for screen readers and captions
+#   script   what it is written in, shown in the scripts section
+#   reading  its sound: pinyin, a kana's romaji, a letter's name
+#   meaning  its definitions, as in the app's cards
+#
+# Hangul is not in the stroke data yet (한 and 가 have no file), so Korean is
+# named in the copy but has no character here.
+- key: 永
+  char: 永
+  script: Hanzi
+  reading: yǒng
+  meaning: [eternal, forever, always]
+- key: 你
+  char: 你
+  script: Hanzi
+  reading: nǐ
+  meaning: [you]
+- key: 好
+  char: 好
+  script: Hanzi
+  reading: hǎo
+  meaning: [good, well, fine]
+- key: 字
+  char: 字
+  script: Hanzi
+  reading: zì
+  meaning: [character, letter, word]
+- key: 学
+  char: 学
+  script: Hanzi
+  reading: xué
+  meaning: [to study, to learn, school]
+- key: 写
+  char: 写
+  script: Hanzi
+  reading: xiě
+  meaning: [to write]
+- key: 人
+  char: 人
+  script: Hanzi
+  reading: rén
+  meaning: [person, people]
+- key: 大
+  char: 大
+  script: Hanzi
+  reading: dà
+  meaning: [big, large, great]
+- key: 口
+  char: 口
+  script: Hanzi
+  reading: kǒu
+  meaning: [mouth, opening]
+- key: 中
+  char: 中
+  script: Hanzi
+  reading: zhōng
+  meaning: [middle, centre, China]
+- key: 水
+  char: 水
+  script: Hanzi
+  reading: shuǐ
+  meaning: [water, river, liquid]
+- key: 山
+  char: 山
+  script: Hanzi
+  reading: shān
+  meaning: [mountain, hill]
+- key: 骨
+  char: 骨
+  script: Hanzi
+  reading: gǔ
+  meaning: [bone, frame]
+- key: 骨-jp
+  char: 骨
+  script: Kanji
+  reading: kotsu
+  meaning: [bone, frame]
+- key: 書-jp
+  char: 書
+  script: Kanji
+  reading: sho
+  meaning: [to write, book]
+- key: た
+  char: た
+  script: Hiragana
+  reading: ta
+  meaning: [the syllable "ta"]
+- key: カ
+  char: カ
+  script: Katakana
+  reading: ka
+  meaning: [the syllable "ka"]
+- key: ㄅ
+  char: ㄅ
+  script: Zhuyin
+  reading: b
+  meaning: [the consonant "b"]
+- key: Ω
+  char: Ω
+  script: Greek
+  reading: omega
+  meaning: [the last letter of the Greek alphabet]
+- key: Б
+  char: Б
+  script: Cyrillic
+  reading: be
+  meaning: [the consonant "b"]
+- key: A
+  char: A
+  script: Latin
+  reading: ta
+  meaning: [the first letter of the Latin alphabet]

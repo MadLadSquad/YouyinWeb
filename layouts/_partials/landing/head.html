@@ -1,0 +1,77 @@
+{{- /* Called by shell.html with a dict: `page`, `isHome` and `url` (the
+       page's public address: the landing page is built under /en_US/landing/
+       and moved to the root, so its own .Permalink is not where it is served). */ -}}
+{{- $page := .page }}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+{{- /* The gate: sends a visitor who has already been through the landing page
+       on into the app before anything paints, and remembers a click on any
+       Start button (assets/landing/js/gate.js). Render-blocking on purpose, and
+       first, so a returning visitor never sees the landing page flash. Served
+       from this origin, as the landing CSP (static/_headers) requires. */}}
+{{- $locales := slice }}
+{{- range hugo.Sites }}{{ $locales = $locales | append .Params.dir }}{{ end }}
+{{- $gateOpts := dict "minify" hugo.IsProduction "target" "es2018" "params" (dict "locales" $locales) }}
+{{- with resources.Get "landing/js/gate.js" | js.Build $gateOpts | fingerprint "sha384" }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}
+
+{{- /* The landing page's title and description are written for search
+       results (`seo_title`, `meta_description` in hugo.yaml), not taken from
+       the hero. Another page is "<its title> — Youyin" and has a `description`
+       of its own. */}}
+{{- $title := or site.Params.landing.seo_title (printf "%s — %s" site.Title site.Params.landing.tagline) }}
+{{- if not .isHome }}
+  {{- $title = printf "%s — %s" $page.Title site.Title }}
+{{- end }}
+{{- $desc := or $page.Params.description site.Params.landing.meta_description site.Params.landing.description }}
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $desc }}">
+<link rel="canonical" href="{{ .url }}">
+<meta name="theme-color" content="{{ site.Params.landing.theme_color }}">
+
+{{/* Link previews. The share image is rendered from scripts/og-image.html by
+     scripts/og-image.sh and fingerprinted like the CSS and JS; previews need
+     its absolute URL. */}}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ .url }}">
+<meta property="og:locale" content="en_GB">
+{{- with resources.Get "landing/images/og.png" }}
+{{- with . | fingerprint }}
+{{- $alt := printf "%s: %s The character 永 on a practice grid." site.Title site.Params.landing.tagline }}
+<meta property="og:image" content="{{ .Permalink }}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="{{ .Width }}">
+<meta property="og:image:height" content="{{ .Height }}">
+<meta property="og:image:alt" content="{{ $alt }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="{{ $alt }}">
+{{- end }}
+{{- end }}
+{{- if .isHome }}
+{{ partial "landing/schema.html" $page }}
+{{- end }}
+
+<link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
+
+{{/* The fonts are served from our own origin (data/landing/font.yaml): a font CDN
+     would be a third party, and static/_headers forbids those. The preloads
+     are the files of the body copy and the headlines. */}}
+{{- range hugo.Data.landing.font.preload }}
+<link rel="preload" href="{{ (partialCached "landing/func/font-file.html" (dict "weight" .weight "subset" .subset) .weight .subset).RelPermalink }}" as="font" type="font/woff2" crossorigin>
+{{- end }}
+
+{{/* The numeric filename prefixes of css/ are the cascade order. Two
+     templates go around them: the @font-face rules first, because their URLs
+     are fingerprinted at build time, and the currency rules last, because
+     they are generated from data/landing/currencies.yaml, one selector per
+     currency. */}}
+{{- $fonts := resources.Get "landing/css-templates/fonts.css" | resources.ExecuteAsTemplate "landing/css/fonts.css" $page }}
+{{- $currency := resources.Get "landing/css-templates/currency.css" | resources.ExecuteAsTemplate "landing/css/currency.css" $page }}
+{{- $css := slice $fonts | append (resources.Match "landing/css/*.css") | append $currency | resources.Concat "landing/css/site.css" | minify | fingerprint "sha384" }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">

@@ -1,0 +1,66 @@
+{{- /* ---------------------------------------------------------------------
+     The landing page's document: the whole <html>, called by the standalone
+     templates layouts/landing.html and layouts/coming-soon.html with a dict:
+     `page` (the page) and `main` (the partial under landing/ that writes the
+     page's <main>).
+
+     The landing templates deliberately have no {{ define }} block, so Hugo
+     renders them on their own and the app's layouts/baseof.html (with its
+     app bundles, root files and locale chrome) never wraps them.
+
+     `isHome` tells the landing page itself apart from the coming soon page.
+     The landing page is built at /en_US/landing/ and moved to the site root
+     by build.sh, so its own .Permalink is not its address: `url` is.
+     --------------------------------------------------------------------- */ -}}
+{{- $page := .page -}}
+{{- $isHome := eq $page.Layout "landing" -}}
+{{- $url := cond $isHome (print site.Params.cannonical_url "/") $page.Permalink -}}
+{{- $ctx := dict "page" $page "isHome" $isHome "url" $url -}}
+<!doctype html>
+<html lang="en-GB" data-billing="{{ if eq site.Params.landing.default_billing "monthly" }}monthly{{ else }}yearly{{ end }}" data-currency="{{ (index hugo.Data.landing.currencies 0).id }}">
+<head>
+  {{ partial "landing/head.html" $ctx }}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  {{ partial "landing/header.html" $ctx }}
+
+  <main id="main">
+    {{ partial .main $page }}
+  </main>
+
+  {{ partial "landing/footer.html" $page }}
+
+  {{- /* The landing page's one script: hanzi-writer, vendored at build time
+         from `vendor.hanzi_writer` in hugo.yaml, followed by our own bundle.
+         hanzi-writer is a classic script that declares the global
+         `HanziWriter`, so it is concatenated ahead of the bundle rather than
+         imported. The stroke data of every character in
+         data/landing/characters.yaml and the currencies reach the bundle as
+         `@params`, so the page fetches nothing at run time.
+         Everything the script does is an addition: the characters are drawn
+         without it, and the billing toggle, the currency switcher and the FAQ
+         are plain HTML and CSS. */ -}}
+  {{- if $isHome }}
+  {{- $characters := dict }}
+  {{- range hugo.Data.landing.characters }}
+    {{- $c := partial "landing/func/character.html" .key }}
+    {{- $characters = merge $characters (dict .key (dict
+          "char" .char "reading" .reading "meaning" .meaning
+          "strokes" $c.data.strokes "medians" $c.data.medians "radStrokes" ($c.data.radStrokes | default slice))) }}
+  {{- end }}
+  {{- $hw := "" }}
+  {{- with try (resources.GetRemote site.Params.vendor.hanzi_writer) }}
+    {{- with .Err }}{{ errorf "cannot fetch hanzi-writer from %s: %s" site.Params.vendor.hanzi_writer . }}{{ end }}
+    {{- /* Its source map is not vendored, so the comment pointing to it goes. */}}
+    {{- $hw = resources.FromString "landing/js/hanzi-writer.js" (replaceRE `(?m)^//# sourceMappingURL=.*$` "" .Value.Content) }}
+  {{- end }}
+  {{- $opts := dict "minify" hugo.IsProduction "target" "es2018" "params" (dict "currencies" hugo.Data.landing.currencies "characters" $characters) }}
+  {{- $main := resources.Get "landing/js/main.js" | js.Build $opts }}
+  {{- with slice $hw $main | resources.Concat "landing/js/site.js" | fingerprint "sha384" }}
+  <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+  {{- end }}
+  {{- end }}
+</body>
+</html>

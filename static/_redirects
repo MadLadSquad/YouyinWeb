@@ -1,0 +1,21 @@
+# Cloudflare redirects (Workers static assets).
+#
+# Until the landing page took over "/", build.sh copied the whole English
+# app over the root, so every app page also lived at a root URL (/deck/,
+# /privacy/, ...). Those URLs are in bookmarks, search results and the old
+# sitemap's x-default entries, so they redirect to the English pages; the app
+# (assets/scripts/data/locale-redirect.js) then moves a visitor with a stored
+# language into it.
+/index.html            /                           301
+/deck                  /en_US/deck/                301
+/deck/*                /en_US/deck/:splat          301
+/deck-edit-card        /en_US/deck-edit-card/      301
+/deck-edit-card/*      /en_US/deck-edit-card/:splat 301
+/account               /en_US/account/             301
+/account/*             /en_US/account/:splat       301
+/marketplace           /en_US/marketplace/         301
+/marketplace/*         /en_US/marketplace/:splat   301
+/privacy               /en_US/privacy/             301
+/privacy/*             /en_US/privacy/:splat       301
+/licenses              /en_US/licenses/            301
+/licenses/*            /en_US/licenses/:splat      301

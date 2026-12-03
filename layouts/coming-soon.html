@@ -1,0 +1,7 @@
+{{- /* Where the Plus buttons lead until Plus is on sale (`landing.plus_url`
+       in hugo.yaml). The site has no backend and the landing CSP allows no
+       form, so the way to hear about the launch is an email. Everything the
+       free tier offers is open now, so the page's first button is the app.
+       Part of the landing page, so it uses the landing shell, not the app's
+       baseof.html. */ -}}
+{{ partial "landing/shell.html" (dict "page" . "main" "landing/coming-soon.html") }}

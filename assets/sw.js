@@ -25,11 +25,11 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- /* The root mirrors the default locale (see build.sh), but it only serves crawlers and visitors
-       without JavaScript, who never run this worker: everyone else is redirected into a locale directory
-       by setLanguage(). Only "/" is cached, because the installed app starts there (manifest start_url)
-       and has to reach that redirect offline, plus the 404 page the offline fallback below serves. */ -}}
-{{- $urls = $urls | append "/" "/404.html" -}}
+{{- /* The root is the landing page (see build.sh), which this worker never serves: a worker is only
+       registered after privacy consent, and a visitor who has given it is sent from "/" into the app
+       (redirectRootNavigation below). Only the root copy of the 404 page is cached, for the offline
+       fallback below. */ -}}
+{{- $urls = $urls | append "/404.html" -}}
 {{- range (uniq $shared) -}}{{- $urls = $urls | append . -}}{{- end -}}
 {{- /* Root-level static files that no bundle references. */ -}}
 {{- range (slice "/manifest.json" "/favicon.svg" "/icon-192.png" "/icon-512.png") -}}
@@ -113,7 +113,9 @@ self.addEventListener('fetch', (event) => {
         return;
 
     if (url.origin === self.location.origin) {
-        if (FINGERPRINTED.test(url.pathname))
+        if (isRootNavigation(event.request, url))
+            event.respondWith(Response.redirect(new URL(APP_HOME, self.location.origin).href, 302));
+        else if (FINGERPRINTED.test(url.pathname))
             event.respondWith(handleImmutableRequest(event));
         else
             event.respondWith(handleSameOriginRequest(event));
@@ -122,6 +124,20 @@ self.addEventListener('fetch', (event) => {
     }
     // Anything else goes straight to the network without the worker in the way
 });
+
+// The root is the landing page, for first-time visitors. This worker only exists once its visitor has
+// accepted the privacy notice, which counts as having been through the landing page, so it answers a
+// page load of "/" with the app at once, offline too: that is also what an installed app whose
+// manifest still names "/" as its start_url opens. The landing page's own head script does the same
+// without a worker (assets/landing/js/gate.js), and "/?home" shows the landing page regardless. The app
+// then moves the visitor into their stored language (assets/scripts/data/locale-redirect.js).
+const APP_HOME = '/en_US/';
+
+function isRootNavigation(request, url) {
+    return request.mode === 'navigate'
+        && (url.pathname === '/' || url.pathname === '/index.html')
+        && !url.searchParams.has('home');
+}
 
 // Cache key for a same-origin request. Query strings on this site are client-side state only —
 // /deck-edit-card/?new, ?edit=N and ?phrase-new all serve the byte-identical document, and the

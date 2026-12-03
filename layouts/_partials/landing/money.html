@@ -1,0 +1,52 @@
+{{- /* ---------------------------------------------------------------------
+     One price, in every currency.
+
+     Prices are fixed per currency, so a price on the page is not one figure
+     but one per entry of data/landing/currencies.yaml. This renders them all, each in
+     a `<span class="cur" data-cur="ID">`, and the stylesheet generated from
+     assets/landing/css-templates/currency.css hides every one but the currency picked
+     in the switcher (sections/pricing.html). Any price on the page has to go
+     through here.
+
+     Called with a dict:
+       plan    an entry of data/landing/plans.yaml with a `price` map (currency id to
+               monthly price) and a `yearly` map (currency id to yearly total)
+       show    which figure of func/price.html to print: "monthly", "yearly"
+               or "yearlyPerMonth". Or "billing", for the monthly price and
+               the yearly total in `.when-monthly` / `.when-yearly` spans, so
+               the price follows the billing toggle as well.
+
+     The build fails when either map misses a currency or names one that is
+     not in data/landing/currencies.yaml.
+
+     The output has no whitespace around or between the spans: a space there
+     would survive between the hidden ones and show up beside the visible
+     figure.
+     --------------------------------------------------------------------- */ -}}
+{{- $plan := .plan -}}
+{{- $show := .show -}}
+{{- $ids := slice -}}
+{{- range hugo.Data.landing.currencies }}{{ $ids = $ids | append .id }}{{ end -}}
+{{- range $key := slice "price" "yearly" -}}
+  {{- $map := index $plan $key -}}
+  {{- range $ids -}}
+    {{- if not (isset $map .) -}}
+      {{- errorf "data/landing/plans.yaml: %s has no %s in %q, but data/landing/currencies.yaml lists that currency" $plan.id $key . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $id, $_ := $map -}}
+    {{- if not (in $ids $id) -}}
+      {{- errorf "data/landing/plans.yaml: %s has a %s in %q, which is not a currency in data/landing/currencies.yaml" $plan.id $key $id -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- range hugo.Data.landing.currencies -}}
+  {{- $price := partial "landing/func/price.html" (dict "monthly" (index $plan.price .id) "yearly" (index $plan.yearly .id) "currency" .) -}}
+  <span class="cur" data-cur="{{ .id }}">
+    {{- if eq $show "billing" -}}
+      <span class="when-monthly">{{ $price.monthly }}</span><span class="when-yearly">{{ $price.yearly }}</span>
+    {{- else -}}
+      {{ index $price $show }}
+    {{- end -}}
+  </span>
+{{- end -}}

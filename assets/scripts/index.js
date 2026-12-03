@@ -158,8 +158,8 @@ function pageNameFromPath(path)
 }
 
 /**
- * The locale directory the current page is served from, or "" at the site root (which mirrors the
- * default locale). Reads the path rather than localStorage so it describes where the browser
+ * The locale directory the current page is served from, or "" at the site root (which only the
+ * landing page and redirects to the default locale live at; static/_redirects). Reads the path rather than localStorage so it describes where the browser
  * actually is, which is what building a sibling link needs. Always canonically cased: a lowercased
  * "/en_us/" (see localeFromSegment) is reported as "en_US", the directory that actually has pages.
  * @returns { string } - "en_US", "bg_BG", … or ""

@@ -1,0 +1,17 @@
+# The landing page's navigation (was [menus] in YouyinLanding's hugo.yaml;
+# kept as data so it stays out of the app's per-language menus).
+# A `section` is an anchor on the landing page: layouts/_partials/landing/
+# header.html writes it as "#id" on the landing page itself and as
+# "/?home#id" elsewhere, because a bare "/" sends a returning visitor
+# straight into the app (assets/landing/js/gate.js).
+main:
+  - { name: "How it works", section: how }
+  - { name: "Scripts", section: scripts }
+  - { name: "Decks", section: decks }
+  - { name: "Pricing", section: pricing }
+  - { name: "FAQ", section: faq }
+# The privacy link leads to the app's privacy policy, which also covers the
+# landing page.
+footer:
+  - { name: "Privacy", url: "/en_US/privacy/" }
+  - { name: "Licences", url: "/en_US/licenses/" }

@@ -23,6 +23,9 @@ CHROME=(layouts/baseof.html layouts/_partials data/translations)
         date=$(git log -1 --format=%cs -- "layouts/${slug}.html" "${CHROME[@]}" ${extra[@]+"${extra[@]}"} 2>/dev/null || true)
         echo "${slug}: \"${date:-$(date +%F)}\""
     done
+    # The landing page at the root has chrome and data of its own
+    date=$(git log -1 --format=%cs -- layouts/landing.html layouts/_partials/landing data/landing hugo.yaml 2>/dev/null || true)
+    echo "landing: \"${date:-$(date +%F)}\""
 } > data/lastmod.yaml
 
 # --- build ---------------------------------------------------------------------------------------
@@ -39,13 +42,17 @@ for dir in en_US bg_BG ro_RO; do
     [ -d "public/$lower" ] && mv "public/$lower" "public/$dir"
 done
 
-# --- root mirror ---------------------------------------------------------------------------------
-# The root serves a copy of the default locale, exactly as the old build did: it is the sitemap's
-# x-default and the landing page for crawlers and for visitors without JavaScript (setLanguage() in
-# language-selector.js redirects everyone else into their locale directory). Hugo leaves a meta
-# refresh stub at the root; replace it.
-rm -f public/index.html
-cp -r public/en_US/. public/
+# --- the root -----------------------------------------------------------------------------------
+# The root is the landing page (layouts/landing.html). Hugo can only render it inside a language,
+# at /en_US/landing/, so it is moved here over the meta refresh stub Hugo leaves at the root. Its
+# links and assets are root-relative (/landing/..., /en_US/...), so the move changes nothing in it.
+# Its own head script (assets/landing/js/gate.js) sends visitors who have already been through it
+# on into the app. The app's 404 page is copied to the root too: Cloudflare serves the nearest
+# 404.html for a missing path, and the service worker precaches /404.html as its offline fallback.
+mv public/en_US/landing/index.html public/index.html
+rmdir public/en_US/landing
+cp public/en_US/404.html public/404.html
+
 # Guard against a template directive reaching the output: a file that carries {{ ... }} but is not
 # run through resources.ExecuteAsTemplate fails silently, shipping the literal directive as content.
 if leaked=$(grep -rlE '\{\{[ -]*(site\.Params|partial|i18n|hugo\.)' public/ 2>/dev/null); then

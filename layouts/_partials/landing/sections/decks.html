@@ -1,0 +1,43 @@
+{{- /* The pre-made decks, beside three cards drawn as the app's deck page
+       draws them (YouyinWeb's deck.js): the character in its well, its
+       reading, a knowledge bar and its definitions. The cards' levels are
+       made up for the picture; the bars' widths are classes from
+       30-components.css. */ -}}
+{{- $cards := slice
+      (dict "key" "好" "level" "2.4" "fill" "fill-60" "partOf" (slice "你好" "好看"))
+      (dict "key" "学" "level" "1" "fill" "fill-25" "partOf" (slice "学生" "大学"))
+      (dict "key" "水" "level" "3.6" "fill" "fill-90" "partOf" (slice "水果"))
+-}}
+<section id="decks" class="container section decks">
+  <div class="split decks__split">
+    <div class="decks__copy">
+      <h2 class="display">Start from a deck. Grow your own.</h2>
+      <p class="lede">Import any of 50+ ready-made decks in one click, or build your own from 20,000+ characters and the phrases they make. Every deck is free, and so is every character in it.</p>
+    </div>
+
+    <ul class="decks__cards" aria-label="Cards in a deck">
+      {{- range $i, $card := $cards }}
+      {{- $c := partial "landing/func/character.html" $card.key }}
+      <li class="deck-card card card--lift" data-reveal data-replay>
+        <div class="deck-card__well">{{ partial "landing/glyph.html" (dict "key" $card.key "mode" "view" "size" "sm") }}</div>
+        <h3 class="deck-card__name">{{ $c.reading }}</h3>
+        <div class="deck-card__level">
+          <div class="deck-card__level-head"><span class="stat-label">Knowledge</span><span class="deck-card__level-value">{{ $card.level }}/4</span></div>
+          <div class="bar"><i class="{{ $card.fill }}"></i></div>
+        </div>
+        <p class="stat-label">Definitions</p>
+        <p class="deck-card__definitions">{{ delimit $c.meaning " · " }}</p>
+        <div class="deck-card__partof">
+          <p class="stat-label">Part of:</p>
+          <ul class="deck-card__chips">{{ range $card.partOf }}<li class="chip cjk">{{ . }}</li>{{ end }}</ul>
+        </div>
+      </li>
+      {{- end }}
+      <li class="deck-card deck-card--new" data-reveal>
+        <span class="deck-card__plus" aria-hidden="true">+</span>
+        <p class="deck-card__new-title">New card</p>
+        <p class="deck-card__new-body">Any of 20,000+ characters, or a phrase they make.</p>
+      </li>
+    </ul>
+  </div>
+</section>

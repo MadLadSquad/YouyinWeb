@@ -1,0 +1,106 @@
+{{- /* "Try it": a practice round as the app shows one, which the visitor can
+       play. The frame copies the app's practice screen (YouyinWeb's
+       layouts/index.html): its header chips, the round's progress strip, the
+       card's sidebar and the writer on its grid. assets/landing/js/modules/practice.js
+       runs the round and writes every figure; the markup holds the state
+       before it boots, which is also what shows without a script.
+
+       The level picker's descriptions are shown by CSS from the checked
+       radio (42-practice.css), one rule per level: keep $levels and those
+       rules in step. */ -}}
+{{- $keys := slice "大" "口" "中" "好" -}}
+{{- $first := partial "landing/func/character.html" (index $keys 0) -}}
+{{- $levels := slice
+      "New card: the outline is there to trace, and the radical is coloured."
+      "The outline is there to trace."
+      "From memory: no outline. A hint comes after three misses."
+      "From memory, and the hint comes after one miss, which counts as an error."
+      "Mastered: from memory, and one miss counts. These cards come round least often."
+-}}
+<section id="try" class="practice band section">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <h2 class="display">Don't just read characters. Write them.</h2>
+      <p class="lede">Draw each stroke with your mouse, finger or stylus. Youyin checks its shape, direction and order as you go, and shows you the way when you're stuck.</p>
+    </div>
+
+    <div class="practice__app card card--white" data-practice data-keys="{{ delimit $keys " " }}">
+      <div class="practice__bar">
+        <span class="practice__brand">{{ partial "landing/brand-mark.html" . }}<span>{{ site.Title }}</span></span>
+        <span class="practice__tab">Practise</span>
+        <span class="practice__chips">
+          <span class="chip chip--accent" title="Streak">{{ partial "landing/emoji.html" (dict "name" "flame") }}<b>12</b><span class="sr-only"> day streak</span></span>
+          <span class="chip" title="Gems">{{ partial "landing/emoji.html" (dict "name" "gem") }}<b data-gems>340</b><span class="sr-only"> gems</span></span>
+          <span class="chip" title="Lives left today">{{ partial "landing/emoji.html" (dict "name" "heart") }}<b data-lives>10</b><span class="sr-only"> lives left today</span></span>
+        </span>
+      </div>
+
+      <div class="practice__strip">
+        <span class="practice__strip-label">Round in progress</span>
+        <span class="bar practice__progress"><i data-progress></i></span>
+        <span class="practice__count" data-count>1 / {{ len $keys }}</span>
+        <span class="chip"><b data-errors>0</b>&nbsp;<span data-errors-unit>errors</span></span>
+      </div>
+
+      <div class="practice__body">
+        <aside class="practice__side" aria-label="The card">
+          <p class="practice__spelling">Spelling: <b data-reading>{{ $first.reading }}</b></p>
+          <p class="stat-label practice__label">Definitions</p>
+          <ol class="practice__meaning" data-meaning>
+            {{- range $first.meaning }}<li>{{ . }}</li>{{ end -}}
+          </ol>
+
+          <fieldset class="practice__levels">
+            <legend class="stat-label practice__label">Knowledge level</legend>
+            <div class="practice__level-picker">
+              {{- range $i, $_ := $levels }}
+              <label class="practice__level">
+                <input class="sr-only" type="radio" name="level" id="level-{{ $i }}" value="{{ $i }}"{{ if eq $i 0 }} checked{{ end }}>
+                {{ $i }}
+              </label>
+              {{- end }}
+            </div>
+            {{- range $i, $text := $levels }}
+            <p class="practice__level-text" data-level-text="{{ $i }}">{{ $text }}</p>
+            {{- end }}
+          </fieldset>
+
+          <p class="practice__tools">
+            <button class="btn btn--secondary btn--sm" type="button" data-action="show">{{ partial "landing/icon.html" (dict "name" "eye") }}Show me</button>
+          </p>
+        </aside>
+
+        <div class="practice__stage">
+          {{ partial "landing/glyph.html" (dict "key" (index $keys 0) "keys" $keys "mode" "quiz" "size" "lg" "label" "Practice grid: draw the character here, stroke by stroke.") }}
+          <span class="practice__float" data-float aria-hidden="true">{{ partial "landing/emoji.html" (dict "name" "gem") }}+10</span>
+          <p class="practice__status" data-status aria-live="polite">Draw {{ $first.char }} on the grid, stroke by stroke.</p>
+          <noscript><p class="practice__status">This demo needs JavaScript. The app has the same practice, with every character.</p></noscript>
+
+          <div class="practice__panel" data-done hidden>
+            <p class="eyebrow">Round complete</p>
+            <p class="practice__big" data-accuracy>100%</p>
+            <p class="stat-label">accuracy</p>
+            <p class="practice__summary">
+              <span class="chip chip--accent">{{ partial "landing/emoji.html" (dict "name" "gem") }}<b data-earned>+40</b>&nbsp;gems</span>
+              <span class="chip"><b data-done-errors>0</b>&nbsp;<span data-done-errors-unit>errors</span></span>
+            </p>
+            <p class="practice__panel-actions">
+              <button class="btn btn--secondary" type="button" data-action="again">Practise again</button>
+              <a class="btn btn--accent" href="{{ site.Params.landing.app_url }}" data-start>Keep going in the app</a>
+            </p>
+          </div>
+
+          <div class="practice__panel" data-out hidden>
+            <p class="practice__panel-icon">{{ partial "landing/emoji.html" (dict "name" "heart" "class" "emoji--off") }}</p>
+            <p class="practice__panel-title">Out of lives for today</p>
+            <p class="practice__panel-text">The free tier gives you 10 lives a day, and they come back tomorrow. With the Plus subscription, they never run out.</p>
+            <p class="practice__panel-actions">
+              <a class="btn btn--accent" href="#pricing">See Plus</a>
+              <button class="btn btn--secondary" type="button" data-action="refill">Refill this demo</button>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

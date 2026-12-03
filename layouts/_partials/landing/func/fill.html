@@ -1,0 +1,9 @@
+{{- /* Fills the placeholder of data/landing/faq.yaml: {off} with the yearly
+       discount (func/yearly-off.html). Called with the text; returns it
+       filled. The build fails on any other placeholder, which would
+       otherwise reach the page as written. */ -}}
+{{- $text := replace . "{off}" (string (partialCached "landing/func/yearly-off.html" "off")) -}}
+{{- with findRE `\{[a-z]+\}` $text -}}
+  {{- errorf "func/fill.html: unknown placeholder %s in %q" (index . 0) $ -}}
+{{- end -}}
+{{- return $text -}}

@@ -1,0 +1,29 @@
+{{- /* ---------------------------------------------------------------------
+     The stroke data of one character, fetched at build time.
+
+     Called with a key of data/landing/characters.yaml ("永", "骨-jp"). Returns the
+     character's hanzi-writer data as a map: `strokes` (one SVG path per
+     stroke, on hanzi-writer's 1024-unit grid with the y axis pointing up),
+     `medians` (the line through each stroke, which grades a drawn stroke)
+     and `radStrokes` (the indices of the radical's strokes, when it has one).
+
+     The files come from `vendor.stroke_data` in hugo.yaml, the open data
+     repository behind the app's own database, and are cached by Hugo under
+     resources/ between builds. The build fails on a key with no file, so a
+     character the page shows always has its strokes.
+     --------------------------------------------------------------------- */ -}}
+{{- $url := printf "%s/%s.json" site.Params.landing.vendor.stroke_data (urlquery .) -}}
+{{- $data := dict -}}
+{{- with try (resources.GetRemote $url) -}}
+  {{- with .Err -}}
+    {{- errorf "data/landing/characters.yaml: no stroke data for %q at %s: %s" $ $url . -}}
+  {{- else with .Value -}}
+    {{- $data = .Content | transform.Unmarshal -}}
+  {{- else -}}
+    {{- errorf "data/landing/characters.yaml: no stroke data for %q at %s" $ $url -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $data.strokes -}}
+  {{- errorf "data/landing/characters.yaml: the stroke data for %q at %s has no strokes" . $url -}}
+{{- end -}}
+{{- return $data -}}

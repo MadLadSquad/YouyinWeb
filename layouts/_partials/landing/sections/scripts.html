@@ -1,0 +1,39 @@
+{{- /* One character per writing system, each writing itself in view, and a
+       character whose Chinese and Japanese forms differ, side by side. The
+       characters are keys of data/landing/characters.yaml; each tile's labels come
+       from there. Hangul has no stroke data yet, so Korean is named in the
+       copy only. */ -}}
+{{- $tiles := slice "中" "書-jp" "た" "カ" "ㄅ" "Ω" "Б" "A" -}}
+<section id="scripts" class="scripts band section">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="display">Every script you're learning, in one place.</h2>
+      <p class="lede">Chinese hanzi, Japanese hiragana, katakana and kanji, Korean, Zhuyin, Greek, Cyrillic and Latin. Each one is drawn from real stroke data, so you learn the order and direction a fluent writer uses.</p>
+    </div>
+    <ul class="scripts__grid">
+      {{- range $tiles }}
+      {{- $c := partial "landing/func/character.html" . }}
+      <li class="scripts__tile card card--white card--lift" data-reveal data-replay>
+        {{ partial "landing/glyph.html" (dict "key" . "mode" "view" "size" "sm") }}
+        <p class="scripts__name">{{ $c.script }}</p>
+        <p class="scripts__reading"><span class="cjk">{{ $c.char }}</span> · {{ $c.reading }}</p>
+      </li>
+      {{- end }}
+    </ul>
+
+    <div class="variants card card--white" data-reveal>
+      <div class="variants__copy">
+        <h3 class="variants__title">Same character, different hands.</h3>
+        <p class="variants__body">Some characters are written differently in Chinese, Japanese and Korean. Youyin keeps each form apart, so the strokes you practise are the ones of the language you're learning.</p>
+      </div>
+      <div class="variants__pair">
+        {{- range slice (dict "key" "骨" "label" "Chinese") (dict "key" "骨-jp" "label" "Japanese") }}
+        <figure class="variants__item" data-replay>
+          {{ partial "landing/glyph.html" (dict "key" .key "mode" "view" "size" "md" "plain" true "label" (printf "骨, bone, as written in %s" .label)) }}
+          <figcaption><span class="cjk">骨</span> in {{ .label }}</figcaption>
+        </figure>
+        {{- end }}
+      </div>
+    </div>
+  </div>
+</section>

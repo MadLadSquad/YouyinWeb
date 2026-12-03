@@ -1,0 +1,12 @@
+Twemoji Mozilla (https://github.com/mozilla/twemoji-colr), version 0.7.0
+
+Copyright 2019 Twitter, Inc and other contributors.
+
+The glyphs of this font are the Twemoji graphics
+(https://github.com/twitter/twemoji), which are licensed under the Creative
+Commons Attribution 4.0 International License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Changes: the copy this site serves, /fonts/twemoji-flags.*.woff2, has been cut
+down to the regional indicator symbols and the flags of the currencies the
+site lists, and converted to WOFF2. The graphics themselves are unchanged.

@@ -1,0 +1,57 @@
+# The plans of the pricing section (layouts/_partials/landing/sections/pricing.html),
+# in the order of their cards. Also read by the structured data
+# (layouts/_partials/landing/schema.html) and /llms.txt (layouts/home.llms.txt).
+#
+#   id        the join key: `landing.highlight_tier` in hugo.yaml names a plan by it
+#   name      the card's heading
+#   blurb     one line under the name
+#   free      true for the free plan: its card reads "Free" and has no prices
+#   price     a priced plan's monthly price, per currency id of
+#             data/landing/currencies.yaml. Every currency needs one.
+#   yearly    a priced plan's yearly total, per currency id. Written down, not
+#             derived, so each is a round figure in its own currency. The
+#             billing toggle's "% off" sticker is the default currency's
+#             discount, and the build fails if another currency's is smaller.
+#   cta       the button's label; its link is `landing.app_url` for the free plan and
+#             `landing.plus_url` for a priced one (hugo.yaml)
+#   features  the card's list. The first of a priced plan is its "Everything
+#             in …" line. The FAQ (data/landing/faq.yaml) and the practice demo's
+#             out-of-lives panel repeat the free plan's 10 lives: change them
+#             together.
+tiers:
+  - id: free
+    name: Free
+    blurb: Everything you need to learn to write, for as long as you like.
+    free: true
+    cta: Start writing
+    features:
+      - Unlimited characters and phrases
+      - The full 20,000+ character catalogue
+      - The full selection of pre-made decks
+      - Streak tracking
+      - 10 lives per day
+      - Works offline
+
+  - id: plus
+    name: Plus
+    blurb: No daily limit, every device in sync, and our mission behind you.
+    cta: Get Plus
+    price:
+      { eur: 2.99, usd: 2.99, gbp: 2.49, chf: 2.99, cad: 3.99, aud: 4.49,
+        sek: 35, nok: 35, dkk: 22, czk: 75, pln: 12.99, huf: 1190,
+        ron: 14.99, rsd: 349, jpy: 490, mxn: 59, ils: 10.99, brl: 15.99,
+        thb: 99, krw: 3900, twd: 99 }
+    yearly:
+      { eur: 29.99, usd: 29.99, gbp: 24.99, chf: 29.99, cad: 39.99, aud: 44.99,
+        sek: 349, nok: 349, dkk: 219, czk: 749, pln: 129.99, huf: 11900,
+        ron: 149.99, rsd: 3490, jpy: 4900, mxn: 589, ils: 109.99, brl: 159.99,
+        thb: 990, krw: 39000, twd: 990 }
+    features:
+      - Everything in the free tier
+      - No ads
+      - Unlimited lives
+      - Decks and settings synced across all your devices
+      - Improved account statistics and revision plans
+      - Import your progress from Anki decks
+      - Notifications and reminders
+      - Supports our mission to build the largest handwriting database for every writing system in the world

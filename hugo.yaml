@@ -54,11 +54,70 @@ params:
     driver_css:   https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css
     twemoji:      https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js
 
+  # The landing page at "/" (layouts/landing.html, layouts/coming-soon.html and everything under
+  # layouts/_partials/landing/, assets/landing/ and data/landing/). Keys are snake_case for the
+  # same reason as `vendor`: Hugo lowercases nested config keys.
+  landing:
+    # The hero's headline and lede.
+    tagline: "Learn to write, one stroke at a time."
+    description: "Youyin teaches you to handwrite Chinese, Japanese, Korean, Greek, Cyrillic and more. Draw every character yourself, stroke by stroke, and get graded as you go. Spaced revision brings each one back just before you forget it."
+    # The <meta name="theme-color">: the app's accent.
+    theme_color: "#c87e74"
+    # The landing page's <title> and meta description, written for search results. Keep the
+    # description under 160 characters.
+    seo_title: "Youyin — Learn to handwrite Chinese, Japanese and more"
+    meta_description: "Learn to handwrite Chinese hanzi, Japanese kana and kanji, Greek and Cyrillic stroke by stroke, with spaced revision and 20,000+ characters. Free."
+    # Where the buttons go. Every link to app_url carries `data-start`, which is what marks a
+    # visitor as having been through the landing page (assets/landing/js/gate.js). The app opens
+    # in English and moves a first visitor into their own language itself. Plus is not on sale
+    # yet, so its buttons lead to the coming soon page: on launch day, change plus_url to the
+    # checkout.
+    app_url: /en_US/
+    plus_url: /en_US/coming-soon/
+    # TODO: confirm the address that the coming soon page invites email to.
+    contact_email: youyin@heapforge.com
+    repo_url: https://github.com/MadLadSquad/YouyinWeb
+    decks_url: https://github.com/MadLadSquad/YouyinPublicDeckRepository
+    # The plan whose card is featured (a plan id from data/landing/plans.yaml, or "none"), and
+    # the billing period the toggle starts on ("monthly" or "yearly").
+    highlight_tier: plus
+    default_billing: yearly
+    # Whether Plus is still to come. Read by the structured data (which says PreOrder while it is
+    # set) and llms.txt. Set it to false on launch day, and change the "coming soon" copy of the
+    # pricing section, the coming soon page and the FAQ.
+    plus_coming_soon: true
+    company:
+      name: Heapforge
+      legal_name: Heapforge Ltd.
+      url: https://heapforge.com/
+      number: "17418393"
+      street: 82A James Carter Road
+      locality: Mildenhall, Bury St. Edmunds
+      region: Suffolk
+      postcode: IP28 7DE
+      country: GB
+    # Base URLs the landing page fetches files from at build time. Not in `params.vendor`, whose
+    # every entry layouts/_partials/assets.html fetches as a file: these are directories.
+    vendor:
+      # The stroke data of the characters the landing page draws, one JSON file per character
+      # (`{key}.json`). The app's own CDN only answers its own pages, and jsDelivr refuses this
+      # repository (over its 50 MB limit), so the files come from GitHub.
+      stroke_data: https://raw.githubusercontent.com/MadLadSquad/hanzi-writer-data-youyin/master/data
+      # The Ubuntu webfont files of data/landing/font.yaml (the app's own come from data/font.yaml).
+      fonts: https://cdn.jsdelivr.net/npm/@fontsource/ubuntu@5.3.0/files
+
 # The pages are pure app shell with no article content, so they are declared once in
 # layouts/_partials/pages.gotmpl and instantiated per language by content/<locale>/_content.gotmpl.
 outputs:
   home: [html]
   page: [html]
+
+# Carried over from the landing page's config: the minified HTML keeps its attribute quotes.
+minify:
+  disableHTML: false
+  tdewolff:
+    html:
+      keepQuotes: true
 
 markup:
   goldmark:

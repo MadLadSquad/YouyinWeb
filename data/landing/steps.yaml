@@ -1,0 +1,12 @@
+# The three steps of "How it works" (layouts/_partials/landing/sections/how.html).
+# `key` is the character the step's writer draws, a key of
+# data/landing/characters.yaml.
+- title: Pick what to learn
+  body: Import a ready-made deck in one click, from HSK and TOCFL levels to the kana and the Kangxi radicals, or add characters and phrases of your own.
+  key: 学
+- title: Write every stroke
+  body: A round is eight cards. You draw each one on a practice grid, and every stroke is checked for its shape, direction and order as you write it.
+  key: 写
+- title: Keep it for good
+  body: Each card has a knowledge level from 0 to 4. As it rises the aids fall away, from a coloured radical to an outline to a blank grid, and revision brings the card back before you forget it.
+  key: 字

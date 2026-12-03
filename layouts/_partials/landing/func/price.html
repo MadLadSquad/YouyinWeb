@@ -1,0 +1,33 @@
+{{- /* ---------------------------------------------------------------------
+     Formats a plan's price in one currency.
+
+     Called with a dict: `monthly`, the price a month on monthly billing,
+     `yearly`, what a year costs on yearly billing (both numbers, from the
+     `price` and `yearly` maps of data/landing/plans.yaml), and `currency`, an entry
+     of data/landing/currencies.yaml. Returns a dict (shown here for Plus in euro):
+       monthly         "€2.99"   the monthly price as given
+       yearly          "€29.99"  the yearly total as given
+       yearlyPerMonth  "€2.50"   the yearly total over twelve, rounded to
+                                 the currency's decimals
+       off             16.4      how much less a year costs on yearly billing
+                                 than twelve months of monthly, in per cent
+
+     Yearly prices are written down per currency, not derived from the
+     monthly ones, so each can be a round figure in its own currency.
+
+     A figure is the currency's `prefix`, then the number with its `decimals`
+     and a comma between thousands.
+     --------------------------------------------------------------------- */ -}}
+{{- $m := float .monthly -}}
+{{- $y := float .yearly -}}
+{{- $prefix := .currency.prefix -}}
+{{- $decimals := int .currency.decimals -}}
+{{- $off := 0.0 -}}
+{{- if gt $m 0.0 -}}
+  {{- $off = mul (sub 1.0 (div $y (mul $m 12.0))) 100.0 -}}
+{{- end -}}
+{{- return dict
+      "monthly" (print $prefix (lang.FormatNumberCustom $decimals $m "- . ,"))
+      "yearly" (print $prefix (lang.FormatNumberCustom $decimals $y "- . ,"))
+      "yearlyPerMonth" (print $prefix (lang.FormatNumberCustom $decimals (div $y 12.0) "- . ,"))
+      "off" $off -}}

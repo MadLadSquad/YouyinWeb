@@ -555,7 +555,7 @@ privacy_hero_eyebrow:
 privacy_hero_title:
   other: "Privacy Policy"
 privacy_last_updated:
-  other: "Last updated: 5 October 2026"
+  other: "Last updated: 3 December 2026"
 privacy_hero_lead:
   other: "{brand} is built with a local-first, privacy-by-design architecture. Your learning progress, custom flashcards, and preferences are stored exclusively on your own device and are never transmitted to a remote server."
 privacy_hl_local_title:
@@ -684,6 +684,8 @@ privacy_s6_title:
   other: "6. Cookies and similar technologies"
 privacy_s6_p1:
   other: "We only use cookies and similar technologies that are strictly necessary for our website to function securely, such as security cookies to distinguish genuine visitors from automated bots. These do not require your consent under UK and EU law, and we do not use them to track you across other websites."
+privacy_s6_p3:
+  other: "The landing page at the root of this website stores two small values in your browser's local storage before you accept this policy, because each one only remembers a choice you made there. When you click one of its buttons into the app, it stores \"landingDone\", so that next time it takes you straight to the app; once you have accepted this policy, that alone does the same. When you pick a currency in its pricing section, it stores \"currency\", so the page shows that currency next time. Neither value ever leaves your device, and you can remove both by clearing this website's data in your browser."
 privacy_s6_p2:
   other: "If we introduce non-essential cookies (for example, for analytics or advertising), we will update this policy and, where required by law, ask for your consent before setting them."
 privacy_s7_title:
@@ -806,6 +808,8 @@ licenses_used_for_twemoji:
   other: "Replaces emoji with consistent images on every device. The code is bundled with the site; the emoji graphics are downloaded from jsDelivr as they are needed."
 licenses_used_for_ubuntu_font:
   other: "The Ubuntu typeface used for the site's text, served from our own host."
+licenses_used_for_twemoji_mozilla:
+  other: "The flags of the landing page's currency switcher and the emoji for lives, streaks and gems, cut from the Twemoji Mozilla font and served from our own host."
 licenses_used_for_char_data:
   other: "The merged character stroke database, compiled by MadLadSquad from the sources listed below."
 licenses_used_for_hanzi_writer_data:

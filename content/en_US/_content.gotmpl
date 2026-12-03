@@ -1,2 +1,21 @@
 {{/* Instantiates the shared page list for this locale (see hugo.yaml: contentDir). */}}
 {{ partial "pages.gotmpl" . }}
+
+{{/* The landing page and its coming soon page, in English only, so they are
+     declared here rather than in pages.gotmpl. The landing page renders at
+     /en_US/landing/ and build.sh moves it to the site root; both use the
+     standalone landing templates (layouts/landing.html,
+     layouts/coming-soon.html), not the app's baseof.html. */}}
+{{ $.AddPage (dict
+    "path"   "landing"
+    "kind"   "page"
+    "title"  "Youyin"
+    "layout" "landing"
+) }}
+{{ $.AddPage (dict
+    "path"   "coming-soon"
+    "kind"   "page"
+    "title"  "Plus is coming soon"
+    "layout" "coming-soon"
+    "params" (dict "description" "Youyin Plus is on its way. Everything in the free tier is open today: start writing now, with no account.")
+) }}

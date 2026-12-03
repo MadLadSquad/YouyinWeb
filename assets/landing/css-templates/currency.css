@@ -1,0 +1,100 @@
+/* ---------------------------------------------------------------------------
+   Currency-dependent text
+
+   This file is a Hugo template: layouts/_partials/landing/head.html runs it and adds
+   the result to the end of the stylesheet. It is outside assets/landing/css/ because
+   it needs one selector per currency in data/landing/currencies.yaml.
+
+   Every price is rendered once per currency, each in a `.cur` span with the
+   currency's id in data-cur (layouts/_partials/landing/money.html), and the radio
+   checked in the switcher (#currency-<id>, in the pricing section) decides
+   which one shows. The switcher's button holds every currency's label in the
+   same way and shows the checked one, but hides the rest with `visibility`:
+   they are stacked to give the button its width (assets/landing/css/48-pricing.css).
+   The @supports block covers a browser without :has(): it follows
+   data-currency on <html> instead, which the page is built with and
+   assets/landing/js/modules/currency.js keeps in step with the switcher.
+
+   The flag font is declared here too, because its URL carries a fingerprint:
+   assets/landing/fonts/twemoji-flags.woff2 is Twemoji Mozilla cut down to the flags
+   of the currencies (scripts/twemoji-fonts.sh; licence in
+   static/landing/fonts/CC-BY-twemoji.txt). The unicode-range is the regional
+   indicators that spell a flag emoji, so the file is fetched only where one
+   is shown, and nothing else is ever set in it. `font-display: block` keeps
+   the system's own flag, or on Windows a pair of letters, from showing first.
+   The switcher that uses it is in assets/landing/css/48-pricing.css.
+
+   The last rules here give each currency the width of its widest plan price,
+   which is what the size of the pricing cards' headline price is worked out
+   from (.plan__amount in assets/landing/css/48-pricing.css).
+   --------------------------------------------------------------------------- */
+{{ range $i, $c := hugo.Data.landing.currencies -}}
+{{ if $i }},
+{{ end -}}
+body:has(#currency-{{ $c.id }}:checked) .cur:not([data-cur="{{ $c.id }}"])
+{{- end }} {
+  display: none;
+}
+
+{{ range $i, $c := hugo.Data.landing.currencies -}}
+{{ if $i }},
+{{ end -}}
+body:has(#currency-{{ $c.id }}:checked) .currency__label:not([data-cur="{{ $c.id }}"])
+{{- end }} {
+  visibility: hidden;
+}
+
+@supports not selector(:has(a)) {
+  {{ range $i, $c := hugo.Data.landing.currencies -}}
+  {{ if $i }},
+  {{ end -}}
+  [data-currency="{{ $c.id }}"] .cur:not([data-cur="{{ $c.id }}"])
+  {{- end }} {
+    display: none;
+  }
+
+  {{ range $i, $c := hugo.Data.landing.currencies -}}
+  {{ if $i }},
+  {{ end -}}
+  [data-currency="{{ $c.id }}"] .currency__label:not([data-cur="{{ $c.id }}"])
+  {{- end }} {
+    visibility: hidden;
+  }
+}
+
+{{- /* The font has no more flags than twemoji-flags.txt lists, and a pair of
+       indicators it cannot join shows as two boxed letters. */}}
+{{- $have := split (strings.TrimSpace (resources.Get "landing/fonts/twemoji-flags.txt").Content) "\n" }}
+{{- range $c := hugo.Data.landing.currencies }}
+  {{- if not (in $have $c.flag) }}
+    {{- errorf "data/landing/currencies.yaml: %s has the flag %q, which is not in assets/landing/fonts/twemoji-flags.woff2: run scripts/twemoji-fonts.sh" $c.id $c.flag }}
+  {{- end }}
+{{- end }}
+{{- $font := resources.Get "landing/fonts/twemoji-flags.woff2" | fingerprint }}
+@font-face {
+  font-family: "Twemoji Flags";
+  src: url("{{ $font.RelPermalink }}") format("woff2");
+  font-display: block;
+  unicode-range: U+1F1E6-1F1FF;
+}
+
+
+{{- /* A plan's headline price is set large, and how large it can be depends
+       on how long the figures of the chosen currency are: "€29.99" fits a
+       card at the full size and "KRW 39,000" may not. So each currency gets
+       --amount-em, the width in em of the widest price of any plan on either
+       billing period (func/figure-width.html), rounded up. */}}
+{{ range $c := hugo.Data.landing.currencies }}
+  {{- $widest := 0.0 }}
+  {{- range hugo.Data.landing.plans.tiers }}
+    {{- if .price }}
+      {{- $price := partial "landing/func/price.html" (dict "monthly" (index .price $c.id | default 0) "yearly" (index .yearly $c.id | default 0) "currency" $c) }}
+      {{- range slice $price.monthly $price.yearly }}
+        {{- $widest = math.Max $widest (partial "landing/func/figure-width.html" .) }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+.plan__amount [data-cur="{{ $c.id }}"] {
+  --amount-em: {{ printf "%.2f" (div (math.Ceil (mul $widest 100)) 100) }};
+}
+{{ end -}}

@@ -1,0 +1,89 @@
+{{- /* The plans of data/landing/plans.yaml, with the billing toggle
+       (billing.html) and the currency switcher. Both are plain radios that
+       CSS follows; assets/landing/js/modules/currency.js only picks the starting
+       currency and gives the switcher's popup a menu's manners.
+
+       A free plan reads "0" in every currency; a priced plan's figures go
+       through money.html, once per currency. Under the price: "/mo" or
+       "/yr", and a note that follows the billing toggle too. */ -}}
+{{- $plans := hugo.Data.landing.plans -}}
+{{- $highlight := site.Params.landing.highlight_tier | default "none" -}}
+{{- $off := partialCached "landing/func/yearly-off.html" "off" -}}
+{{- $choices := slice -}}
+{{- range $c := hugo.Data.landing.currencies -}}
+  {{- if not (findRE `^[a-z]{2}$` (string $c.flag)) -}}
+    {{- errorf "data/landing/currencies.yaml: %s needs a `flag`, a two-letter region code in lower case" $c.id -}}
+  {{- end -}}
+  {{- /* A flag emoji is the region code spelt in regional indicator
+         symbols, which sit 127397 above the capital letters. */ -}}
+  {{- $emoji := "" -}}
+  {{- range findRE `..` (printf "%x" (upper $c.flag)) -}}
+    {{- $emoji = printf "%s%c" $emoji (add 127397 (int (printf "0x%s" .))) -}}
+  {{- end -}}
+  {{- $choices = $choices | append (dict "id" $c.id "flag" $emoji "label" (printf "%s · %s" $c.code $c.name)) -}}
+{{- end -}}
+<section id="pricing" class="container pricing">
+  <div class="pricing__head">
+    <div>
+      <h2 class="display">Free to learn. Plus to go further.</h2>
+    </div>
+    <div class="pricing__controls">
+      {{ partial "landing/billing.html" (dict "legend" "Billing period" "off" $off) }}
+      <details class="currency" id="currency">
+        <summary class="currency__button">
+          <span class="sr-only">Currency:</span>
+          <span class="currency__current">
+            {{- range $choices }}
+            <span class="currency__label" data-cur="{{ .id }}"><span class="flag" aria-hidden="true">{{ .flag }}</span><span class="currency__name">{{ .label }}</span></span>
+            {{- end }}
+          </span>
+        </summary>
+        <div class="currency__list" role="radiogroup" aria-label="Currency">
+          {{- range $i, $choice := $choices }}
+          <label class="currency__option">
+            <input class="sr-only" type="radio" name="currency" id="currency-{{ .id }}" value="{{ .id }}"{{ if eq $i 0 }} checked{{ end }}>
+            <span class="flag" aria-hidden="true">{{ .flag }}</span>
+            <span class="currency__name">{{ .label }}</span>
+          </label>
+          {{- end }}
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="pricing__grid">
+    {{- range $plan := $plans.tiers }}
+    {{- $featured := eq $plan.id $highlight }}
+    <article class="plan{{ if $featured }} plan--featured{{ end }}" data-reveal>
+      {{- if $featured }}<span class="plan__badge">Supports the mission</span>{{- end }}
+      <div class="plan__head">
+        <h3 class="plan__name">{{ $plan.name }}</h3>
+        <p class="plan__blurb">{{ $plan.blurb }}</p>
+      </div>
+      <div class="plan__buy">
+        {{- if $plan.free }}
+        <p class="plan__price">
+          <span class="plan__amount">
+            {{- range hugo.Data.landing.currencies }}<span class="cur" data-cur="{{ .id }}">{{ .prefix }}0</span>{{ end -}}
+          </span>
+          <span class="plan__unit">forever</span>
+        </p>
+        <p class="plan__note">No account, no card details</p>
+        <a class="plan__cta" href="{{ site.Params.landing.app_url }}" data-start>{{ $plan.cta }}</a>
+        {{- else }}
+        <p class="plan__price">
+          <span class="plan__amount">{{ partial "landing/money.html" (dict "plan" $plan "show" "billing") }}</span>
+          <span class="plan__unit"><span class="when-monthly"><span aria-hidden="true">/mo</span><span class="sr-only"> per month</span></span><span class="when-yearly"><span aria-hidden="true">/yr</span><span class="sr-only"> per year</span></span></span>
+        </p>
+        <p class="plan__note"><span class="when-monthly">Billed monthly</span><span class="when-yearly">{{ partial "landing/money.html" (dict "plan" $plan "show" "yearlyPerMonth") }} a month, billed yearly</span></p>
+        <a class="plan__cta" href="{{ site.Params.landing.plus_url | relURL }}">{{ $plan.cta }}</a>
+        {{- end }}
+      </div>
+      <ul class="plan__features">
+        {{- range $plan.features }}<li>{{ partial "landing/icon.html" (dict "name" "check") }}<span>{{ . }}</span></li>{{ end -}}
+      </ul>
+    </article>
+    {{- end }}
+  </div>
+  <p class="pricing__foot">Prices are listed in euro (EUR). Prices in other currencies are examples, for reference only.</p>
+</section>

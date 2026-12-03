@@ -1,0 +1,317 @@
+/* ---------------------------------------------------------------------------
+   Buttons: the app's .card-button-edit (accent fill, 10px radius) and its
+   secondary and ghost variants. The fill is --accent-strong rather than the
+   app's accent so that the white label passes WCAG AA.
+   --------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-button);
+  background: none;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.btn--sm {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.btn--lg {
+  min-height: 52px;
+  padding: 0 26px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.btn--accent {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+}
+
+.btn--accent:hover {
+  background: var(--accent-strong-hover);
+  color: var(--on-accent);
+}
+
+.btn--secondary {
+  border-color: var(--hairline);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.btn--secondary:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.btn--ghost {
+  color: var(--text-2);
+}
+
+.btn--ghost:hover {
+  background: var(--accent-quiet);
+  color: var(--ink);
+}
+
+.btn .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------------------------------------------------------------------------
+   The app's chip and progress bar (YouyinWeb's base.css).
+   --------------------------------------------------------------------------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--sunken);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.chip--accent {
+  background: var(--accent-soft);
+}
+
+.chip--outline {
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.chip .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.chip .emoji {
+  font-size: 15px;
+}
+
+.chip b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  overflow: hidden;
+}
+
+.bar > i {
+  display: block;
+  width: var(--fill, 0%);
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+/* A bar's fill is a class, not a style attribute (the CSP forbids those):
+   one per step of the app's 0–4 knowledge scale, and a few more for the
+   demo's progress. The script sets --fill through the CSSOM instead. */
+.fill-10 { --fill: 10%; }
+.fill-25 { --fill: 25%; }
+.fill-40 { --fill: 40%; }
+.fill-60 { --fill: 60%; }
+.fill-75 { --fill: 75%; }
+.fill-90 { --fill: 90%; }
+.fill-100 { --fill: 100%; }
+
+/* ---------------------------------------------------------------------------
+   The app's card.
+   --------------------------------------------------------------------------- */
+.card {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-resting);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.card--white {
+  background: var(--bg);
+}
+
+.card--lift:hover {
+  border-color: var(--accent-tint);
+  box-shadow: var(--shadow-raised);
+}
+
+/* ---------------------------------------------------------------------------
+   Icons (layouts/_partials/landing/icon.html)
+   --------------------------------------------------------------------------- */
+.icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon--accent {
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------------
+   Emoji (layouts/_partials/landing/emoji.html), in the Twemoji subset that
+   assets/landing/css-templates/fonts.css declares. A colour glyph ignores `color`,
+   so an emoji that is used up is greyed out with a filter.
+   --------------------------------------------------------------------------- */
+.emoji {
+  display: inline-block;
+  flex: none;
+  font-family: "Twemoji";
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.emoji--off {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+/* ---------------------------------------------------------------------------
+   Writers (layouts/_partials/landing/glyph.html, assets/landing/js/modules/writers.js)
+
+   A character on a 米字格 practice grid: two diagonals and a cross, dashed,
+   inside a white well, as in the app. The static drawing and the live
+   hanzi-writer fill the same square, one over the other.
+   --------------------------------------------------------------------------- */
+.writer {
+  position: relative;
+  flex: none;
+  width: var(--writer-size, 140px);
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.writer--hero {
+  --writer-size: min(100%, 380px);
+  border-width: 2px;
+  border-radius: 20px;
+}
+
+.writer--lg {
+  --writer-size: min(100%, 300px);
+  border-width: 2px;
+  border-radius: 18px;
+}
+
+.writer--md {
+  --writer-size: 140px;
+}
+
+.writer--sm {
+  --writer-size: 104px;
+}
+
+.writer--xs {
+  --writer-size: 72px;
+  border-radius: 10px;
+}
+
+.writer > svg,
+.writer__live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.writer__live svg {
+  display: block;
+}
+
+.writer__grid line {
+  stroke: var(--writer-grid);
+  stroke-width: 1;
+  stroke-dasharray: 5 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.writer__static path {
+  fill: var(--writer-stroke);
+}
+
+.writer__static path.is-radical {
+  fill: var(--writer-radical);
+}
+
+/* While a live writer is on, the static drawing makes way. */
+.writer.is-live .writer__static {
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------------------
+   Billing-dependent text
+
+   Anything that reads differently per billing period is rendered twice, and
+   the radio checked in the billing toggle (layouts/_partials/landing/billing.html)
+   decides which copy shows. The @supports block covers a browser without
+   :has(): it cannot follow the toggle, so it shows the period the page was
+   built with (data-billing on <html>, from `landing.default_billing` in hugo.yaml).
+
+   Prices also differ per currency, on the same principle: one `.cur` span per
+   currency, and the switcher next to the toggle picks which shows. Those rules
+   need a selector per currency, so they are generated from the data; see
+   assets/landing/css-templates/currency.css.
+   --------------------------------------------------------------------------- */
+body:has(#billing-monthly:checked) .when-yearly,
+body:has(#billing-yearly:checked) .when-monthly {
+  display: none;
+}
+
+@supports not selector(:has(a)) {
+  [data-billing="monthly"] .when-yearly,
+  [data-billing="yearly"] .when-monthly {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Reveal on scroll (assets/landing/js/modules/reveal.js)
+
+   The script marks what starts below the fold with .reveal-ready and adds
+   .is-in as each piece scrolls into view. Without the script, or for a
+   visitor who asked for less motion, nothing is ever hidden.
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.6s ease, transform 0.6s var(--ease-pop);
+    transition-delay: calc(var(--reveal-order, 0) * 90ms);
+  }
+
+  .reveal-ready.is-in {
+    opacity: 1;
+    transform: none;
+  }
+}

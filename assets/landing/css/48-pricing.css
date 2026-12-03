@@ -1,0 +1,423 @@
+.pricing {
+  padding-block: clamp(72px, 9vw, 128px) clamp(48px, 6vw, 80px);
+}
+
+.pricing__head,
+.pricing__grid,
+.pricing__foot {
+  max-width: 920px;
+  margin-inline: auto;
+}
+
+.pricing__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 48px;
+}
+
+/* A billing toggle (layouts/_partials/landing/billing.html): two radios in a pill.
+   Its ids drive the .when-monthly / .when-yearly rules in 30-components.css.
+    */
+.billing {
+  display: flex;
+  padding: 4px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--bg);
+}
+
+.billing__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.billing__option:has(:checked) {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+}
+
+/* Forced colours (Windows High Contrast) drop the background, which is all
+   that marks the checked side, so it is filled with the system's own
+   highlight colours instead. */
+@media (forced-colors: active) {
+  .billing__option:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+.billing__option:has(:focus-visible) {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+/* The sticker: what yearly billing takes off, stuck on the top corner of the
+   Yearly side at a slight angle. It is part of the label, so it reads out
+   with it and a click on it picks Yearly. */
+.billing__sticker {
+  position: absolute;
+  top: -13px;
+  right: -10px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: var(--yellow);
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.25);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(5deg);
+}
+
+/* The billing toggle and the currency switcher, side by side. */
+.pricing__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* The currency switcher: a <details> whose <summary> is a pill like the
+   toggle's and whose content is a popup of radios, one row per currency. The
+   radios' ids drive the rules generated from
+   assets/landing/css-templates/currency.css, which also declares "Twemoji Flags": the
+   font of the flag emoji each row starts with, and of nothing else. Opening
+   and choosing need no script; assets/landing/js/modules/currency.js adds the closing
+   (on a choice, on Escape, on a click elsewhere). */
+.currency {
+  position: relative;
+}
+
+/* The gap is wider than the arrow needs. A row of the popup has to fit the
+   same label, its tick and the list's scrollbar into the button's width. */
+.currency__button {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 54px;
+  padding: 0 20px 0 18px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.currency__button::-webkit-details-marker {
+  display: none;
+}
+
+.currency__button:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.currency[open] .currency__button {
+  border-color: var(--accent);
+}
+
+/* The arrow: two borders of a square, turned. It follows the native [open]
+   state, so it is right with no script. */
+.currency__button::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border: solid var(--text-3);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.currency[open] .currency__button::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+/* Every currency's label in the same grid cell, so the button is as wide as
+   the longest and keeps that width whichever is chosen. The generated rules
+   hide all but the chosen one, with `visibility` so the rest still take up
+   their room. */
+.currency__current {
+  display: grid;
+}
+
+.currency__label {
+  grid-area: 1 / 1;
+}
+
+.currency__label,
+.currency__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+/* Safari leaves the fill colour on the last colour of a colour glyph and
+   only sets it again for text of a different `color`, so a label that shared
+   its flag's colour came out in the flag's red or blue. The flag's own colour
+   is never seen (Twemoji's layers carry their own), so it is set to one the
+   names do not use, and the names get theirs explicitly. */
+.flag {
+  flex: none;
+  font-family: "Twemoji Flags";
+  font-size: 21px;
+  line-height: 1;
+  color: var(--text-3);
+}
+
+.currency__name {
+  color: var(--ink);
+}
+
+/* The popup: as wide as the button, which the longest label sized, so it
+   cannot reach past the edge of the page wherever the button wraps to. It
+   sits under the header (z-index 20) and over the cards and their badge. */
+.currency__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 10;
+  max-height: min(432px, 60vh);
+  padding: 6px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-popup);
+  background: var(--bg);
+  box-shadow: var(--shadow-raised);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline) transparent;
+}
+
+.currency[open] .currency__list {
+  animation: currency-open 0.14s ease-out;
+}
+
+@keyframes currency-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .currency[open] .currency__list {
+    animation: none;
+  }
+}
+
+/* position: relative keeps the hidden radio inside its row, so focusing it
+   scrolls the list to the row. */
+.currency__option {
+  position: relative;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.currency__option:hover {
+  background: var(--accent-quiet);
+}
+
+.currency__option:has(:focus-visible) {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -2px;
+}
+
+.currency__option:has(:checked) {
+  font-weight: 700;
+}
+
+.currency__option:has(:checked)::after {
+  content: "✓";
+  margin-left: auto;
+  color: var(--accent-text);
+}
+
+/* Two plans, side by side from 720px, kept to a readable width. */
+.pricing__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+@media (min-width: 720px) {
+  .pricing__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 26px 26px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-resting);
+}
+
+.plan--featured {
+  border: 2px solid var(--accent);
+  background: var(--bg);
+  box-shadow: var(--shadow-float);
+}
+
+.plan__badge {
+  position: absolute;
+  top: -13px;
+  left: 24px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-strong);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.plan__name {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.plan__blurb {
+  min-height: 48px;
+  margin-top: 6px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* A size container, so the amount in it can be sized from the room the card
+   has for it (below). */
+.plan__price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 18px;
+  container-type: inline-size;
+}
+
+.plan__amount {
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A price is set at the full size where its card has room for it and no
+   larger than fits where it has not. --amount-em is the width in em of the
+   widest plan price of the currency, set per currency by the rules generated
+   from assets/landing/css-templates/currency.css. The room is the line less 72px,
+   the gap and the unit beside the price ("forever" is the widest). The size
+   is set on the inner span so the line keeps the height and baseline the
+   full size gives it.
+
+   The first declaration is for a browser without container units: the size
+   that fits the narrowest card, 260px inside on a 320px phone. */
+.plan__amount .cur {
+  font-size: min(1em, 188px / var(--amount-em, 3));
+  font-size: min(1em, (100cqi - 72px) / var(--amount-em, 3));
+}
+
+.plan__unit {
+  color: var(--text-3);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.plan__note {
+  min-height: 22px;
+  margin-top: 2px;
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.plan__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 22px;
+  border: 2px solid var(--hairline);
+  border-radius: var(--radius-button);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.plan__cta:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.plan--featured .plan__cta {
+  border-color: transparent;
+  background: var(--accent-strong);
+  color: var(--on-accent);
+}
+
+.plan--featured .plan__cta:hover {
+  background: var(--accent-strong-hover);
+  color: var(--on-accent);
+}
+
+.plan__features {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.plan__features li {
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.plan__features .icon {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--accent);
+  stroke-width: 2.4;
+}
+
+.pricing__foot {
+  margin-top: 20px;
+  color: var(--text-3);
+  font-size: 14px;
+}

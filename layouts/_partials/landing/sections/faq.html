@@ -1,0 +1,21 @@
+{{- /* Native <details>, so the accordion opens and closes with no script. The
+       shared `name` makes the set exclusive: opening one entry closes the
+       others, and the open one can still be closed. The +/− sign is drawn by
+       assets/landing/css/50-faq.css from the [open] state. Answers may hold the
+       placeholders that func/fill.html fills. */ -}}
+<section id="faq" class="faq band">
+  <div class="container faq__grid">
+    <div>
+      <h2 class="display faq__title">Questions, answered.</h2>
+      <p class="faq__contact">Something missing? <a href="mailto:{{ site.Params.landing.contact_email }}">Ask us</a>, or come and talk on <a href="https://discord.gg/4wgH8ZE">Discord</a>.</p>
+    </div>
+    <div class="faq__list">
+      {{- range $i, $f := hugo.Data.landing.faq }}
+      <details class="faq__item" name="faq"{{ if eq $i 0 }} open{{ end }}>
+        <summary>{{ $f.q }}</summary>
+        <p>{{ partial "landing/func/fill.html" $f.a }}</p>
+      </details>
+      {{- end }}
+    </div>
+  </div>
+</section>

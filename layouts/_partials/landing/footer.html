@@ -1,0 +1,10 @@
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <span>A <a href="{{ site.Params.landing.company.url }}">{{ site.Params.landing.company.name }}</a> and <a href="https://madladsquad.com/">MadLadSquad</a> project. Copyright &copy; 2026 {{ site.Params.landing.company.legal_name }}</span>
+    <nav class="site-footer__links" aria-label="Footer">
+      {{- range hugo.Data.landing.menu.footer }}
+      <a href="{{ .url }}">{{ .name }}</a>
+      {{- end }}
+    </nav>
+  </div>
+</footer>

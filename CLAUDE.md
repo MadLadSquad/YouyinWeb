@@ -8,7 +8,7 @@ To understand this file, interpret all strings that mention (except when explici
 
 The web page is a static, multipage language-learning website that teaches users to *write* characters from various scripts (Chinese Hanzi, Japanese Kana/Kanji, Greek, Zhuyin, etc.). The application code is plain CSS/vanilla JS — no frameworks, no module system, no runtime bundler. The pages are built by **Hugo** (a single Go binary), which also concatenates, minifies and fingerprints every asset.
 
-The deployed site is a static-assets Cloudflare Worker (`wrangler.jsonc`) serving `{{ cannonical_url }}/`.
+The deployed site is a static-assets Cloudflare Worker (`wrangler.jsonc`) serving `{{ cannonical_url }}/`. Its root (`/`) is the **landing page**, a marketing page for first-time visitors (see "Landing page" below); the app itself lives in the locale directories (`/en_US/`, `/bg_BG/`, `/ro_RO/`).
 
 ## Build / develop / deploy
 
@@ -25,6 +25,11 @@ package.json, no submodule and no compile step.
   code; `not_found_handling` serves the 404 page). `./build.sh` is the build command and must run
   before `wrangler deploy` — plain `hugo` is not enough, see below. Nothing else — no
   post-processing, no `sed` passes. The only GitHub workflow is `release.yml`, which archives a tag.
+  `static/_headers` (the landing page's CSP, on the landing paths only) and `static/_redirects` (the
+  old root URLs of the app) are published with it; `run.sh`'s Python server ignores both.
+- **The build needs the network.** Besides the app's vendored libraries, the landing page fetches
+  hanzi-writer, the stroke data of every character it draws and its Ubuntu font files at build time.
+  All of it is cached under `resources/`; the build fails if a fetch fails.
 
 `build.sh` does three things around the Hugo run:
 
@@ -35,9 +40,11 @@ package.json, no submodule and no compile step.
    (`SUPPORTED_LOCALES` in `language-selector.js`, the `language` localStorage value, existing
    bookmarks). Every link in the templates is built from `params.dir` rather than `.RelPermalink`,
    so the rename is all that is needed.
-3. Copies the default locale over the root, so `/` mirrors `/en_US/` exactly as the old build did.
-   The root is the sitemap's `x-default` and the landing page for crawlers and for visitors without
-   JavaScript; `setLanguage()` redirects everyone else into their locale directory.
+3. Moves the landing page to the root. Hugo can only render it inside a language, at
+   `/en_US/landing/`, so `public/en_US/landing/index.html` becomes `public/index.html` (over Hugo's
+   meta-refresh stub), and `public/en_US/404.html` is copied to `public/404.html` for Cloudflare's
+   root 404 and the service worker's offline fallback. (Until the landing page moved in, this step
+   copied the whole English app over the root; those root URLs now redirect, `static/_redirects`.)
 
 It then fails the build if any `{{ ... }}` directive reached the output — a file that carries one
 but is not run through `resources.ExecuteAsTemplate` would otherwise silently ship the literal text.
@@ -95,7 +102,8 @@ directives out of first position and leave all of our code in sloppy mode.
 - **`boot`** — `browser-support.js` + `locale-redirect.js` + `theme.js`. A blocking `<script>` in
   `<head>`: the gate must run before any storage access, a visitor with a stored language is sent
   into their locale directory before the page renders or the app starts (this is what makes the
-  installed app's `start_url: "/"` cheap), and the theme is applied before the stylesheet paints.
+  installed app's `start_url: "/en_US/"` cheap for a non-English user), and the theme is applied
+  before the stylesheet paints.
 - **`app.css`** — every stylesheet plus the vendored `driver.css` and the generated `@font-face`
   rules, in one locale-independent bundle. `driver.css` must stay before `tutorial.css` so the
   theme-aware `.tutorial-popover` overrides win the cascade.
@@ -121,7 +129,7 @@ in a template (use `url.html`) or in JS (use `window.pageUrl(slug, query)`).
 
 The app is a set of independent pages (`index`, `deck`, `marketplace`, `account`, `privacy`, `licenses`, `404`, plus `deck-edit-card` opened from the deck page). There is **no module system**: the scripts communicate through globals on `window`, and the bundler simply concatenates them in a fixed order (no two of them declare the same top-level name). Every page loads `assets/scripts/index.js` via the shared core bundle, which defines the globals the page scripts rely on:
 
-- **Storage:** All deck/session *profile* state lives in **IndexedDB** (database `site`, object store `profile`) under two keys. UI-only settings (`theme`, `language`), the onboarding-tutorial state (`tutorialDone`, `tutorialStep`, `tutorialMode`) and the privacy-consent answer (`privacyAccepted`) deliberately stay in `localStorage` — they're tiny and read synchronously before render.
+- **Storage:** All deck/session *profile* state lives in **IndexedDB** (database `site`, object store `profile`) under two keys. UI-only settings (`theme`, `language`), the onboarding-tutorial state (`tutorialDone`, `tutorialStep`, `tutorialMode`) and the privacy-consent answer (`privacyAccepted`) deliberately stay in `localStorage` — they're tiny and read synchronously before render. The landing page shares the origin and adds two keys of its own, `landingDone` and `currency` (see "Landing page"); `privacyAccepted` and `language` are read by it too, so don't rename them without updating `assets/landing/js/gate.js`.
   - `cardData` — `{ sessions, streak, lastDate, lastStreakDay, lastLevelReduceDay, totalTimeInSessions, activityByDay, gems, streakFreezes, streakGoal, streakGoalPeak, frozenDays, cards: [...], phrases: [...] }`. See `example-schema.json`. `cards` are single characters; `phrases` are multi-character sequences. `activityByDay` is a flat `localDayIndex -> session-count` map (written by `recordSessionActivity` in `assets/scripts/pages/main-page.js`) that powers the account-page activity heatmap. `gems`/`streakFreezes`/`streakGoal` back the gem economy (see the streak-freeze section below); a `streakGoal` of `0` means the user has never chosen one. The lists keep the user's order: a practice session shuffles its own copies (`window.sessionCards` / `window.sessionPhrases` in `main-page.js`), never the profile's, because the deck page and the editor's `?edit=N` links index the stored order. Card objects have a `variant` field that distinguishes Chinese/Kanji/Hanja rendering of the same codepoint (legacy decks without it are migrated by `fixLegacyCharacterVariants` in `assets/scripts/index.js`).
   - `gameModifiers` — `{ extensive, levelReduce }`. `assets/scripts/index.js#main()` defensively initializes both keys in memory if either is missing. `saveProfileData(obj)` / `saveGameModifiers()` write the in-memory global to IndexedDB and **return a promise** — `await` it (or `.then`) before navigating/reloading, otherwise the page teardown can abort the write, and give fire-and-forget calls a `.catch(() => {})` because a failed write rejects. A save the user asked for should `.catch(reportSaveFailure)` instead, which tells them it failed. Both are **no-ops until the privacy policy has been accepted** (`privacyConsentGiven()`), which is what keeps the consent-exempt privacy and licenses pages from writing anything.
   - **Startup repairs:** `main()` fills in defaults and runs the field migrations in memory only, recording whether anything changed; `persistStartupChanges` writes them (and moves legacy `localStorage` data into IndexedDB) once consent has been given.
@@ -163,12 +171,80 @@ The app is a set of independent pages (`index`, `deck`, `marketplace`, `account`
 
 When adding strings that get rendered from JS into the DOM, you must (a) add the translation entry to every `data/translations/<locale>.yaml`, and (b) expose it through `assets/scripts/data/i18n.js` as `lc.<key> = {{ partial "t.html" (dict "k" "<key>" "loc" $.loc) | jsonify }};`. Strings used only inside layouts need step (a) only. A key missing from a locale falls back to `en_US` with a build warning; a key missing everywhere fails the build.
 
+## Landing page
+
+The landing page at `/` and its "Plus is coming soon" page (`/en_US/coming-soon/`) are a separate,
+English-only (en-GB copy) marketing site folded into this Hugo project. Everything it owns is
+namespaced so it never meets the app's files: `layouts/landing.html`, `layouts/coming-soon.html`,
+`layouts/_partials/landing/`, `assets/landing/`, `data/landing/` (read as `hugo.Data.landing.*`),
+`params.landing` in `hugo.yaml` (snake_case keys) and the hand-run tools in `scripts/landing/`.
+
+- **Declared for en_US only**, by two `$.AddPage` calls in `content/en_US/_content.gotmpl` (not in
+  `pages.gotmpl`). Both templates are **standalone** (no `{{ define }}`), so the app's `baseof.html`,
+  its bundles and `root-files.html` never wrap them; they call `layouts/_partials/landing/shell.html`,
+  which writes the whole document. The landing page renders at `/en_US/landing/` and `build.sh`
+  moves it to the root, so its canonical URL, `og:url` and JSON-LD `@id`s are built from
+  `cannonical_url`, never from `.Permalink` or `site.Home` (which is `/en_US/`).
+- **Who sees it.** `assets/landing/js/gate.js`, render-blocking and first in the landing `<head>`:
+  - A click (or middle click) on any link marked `data-start` — every button into the app,
+    `landing.app_url` — stores `landingDone=1`. Give any new app link `data-start` too.
+  - On `/` (without `?home`), a visitor with `landingDone` **or** `privacyAccepted` is sent with
+    `location.replace` to `/<stored language>/` (`en_US` if none is stored) before anything paints.
+    So existing app users and installed apps skip the landing page as well.
+  - `/?home` always shows the landing page: link to the landing page from anywhere else as
+    `/?home#section`, never bare `/` (`layouts/_partials/landing/func/anchor.html`). On the
+    landing page itself, section links are bare `#section` fragments so they never reload it.
+  - Without JavaScript, with storage blocked and for crawlers, the landing page always shows. The
+    service worker covers offline launches (see the service-worker note above).
+  - Both keys, and `currency` (the pricing section's saved currency), are stored before privacy
+    consent; privacy policy section 6 (`privacy_s6_p3`) says so. Change both together.
+- **Its own CSP.** `static/_headers` sends `default-src 'none'`, `script-src 'self'`,
+  `style-src 'self'` and `connect-src 'none'` on `/`, `/en_US/coming-soon/*` and `/landing/*`
+  only (never `/*`: it would stop the app downloading its data). On those pages a `style`
+  attribute, a `<style>` block, an inline script, a `fetch` or anything from another origin is
+  blocked in the browser **without failing the build**. Styles set through the CSSOM are allowed,
+  which is all hanzi-writer does. Every third-party file is fetched at build time and gets an entry
+  in `data/licenses.yaml`.
+- **Characters** are drawn at build time from stroke data (`landing.vendor.stroke_data`, one JSON
+  per `key` of `data/landing/characters.yaml`) as static SVGs by `landing/glyph.html`, then animated
+  by hanzi-writer (`assets/landing/js/modules/writers.js`, `practice.js`), which `shell.html`
+  concatenates ahead of `js.Build` of `assets/landing/js/main.js`, on the landing page only. The
+  stroke data and currencies reach the bundle as `@params`; the page fetches nothing at run time.
+  Keep the static drawing's 1064-unit viewBox and the live writer's padding (`size × 20 / 1064`) in
+  step. Nothing animates under `prefers-reduced-motion`.
+- **Pricing** is CSS, not JavaScript: billing radios and a `<details id="currency">` popup, read
+  with `:has()` (fallbacks via `data-billing`/`data-currency` on `<html>`). Both prices of every
+  plan are written down per currency in `data/landing/plans.yaml`, never derived; templates never
+  print a price directly (`landing/money.html`, `landing/func/price.html`).
+- **CSS** is plain files in `assets/landing/css/`, concatenated in filename order (the prefix is the
+  cascade order), with `css-templates/fonts.css` first and `css-templates/currency.css` last. Colours
+  are tokens in `00-tokens.css`, from the app's light theme.
+- **Build-time checks** (`errorf`): a section naming a character missing from
+  `data/landing/characters.yaml` (`func/character.html`) or with no stroke data (`func/strokes.html`);
+  a plan's price maps lacking or naming an unknown currency (`money.html`); a currency's yearly
+  discount below the sticker's (`func/yearly-off.html`); an unknown FAQ placeholder
+  (`func/fill.html`), icon (`icon.html`) or emoji (`emoji.html`); a currency flag missing from the
+  flag font (`sections/pricing.html`, `css-templates/currency.css`).
+- **Checks after `./build.sh`** (no tests): `grep -c 'style=' public/index.html
+  public/en_US/coming-soon/index.html` must print 0 for each, and `grep -c '<span\|{off}\|&#'
+  public/llms.txt` must print 0. In a browser, with `static/_headers` applied: no CSP violation in
+  the console, the hero loops, the practice demo grades strokes, billing and currency switch,
+  reduced motion keeps every character static, and with JavaScript off every character is drawn
+  and the pricing still switches.
+- **Hand-run tools** in `scripts/landing/`: `og-image.sh` (renders `assets/landing/images/og.png`
+  with headless Chrome after a build), `twemoji-fonts.sh` (cuts the flag and emoji fonts; a new
+  emoji needs an entry there, in `landing/emoji.html` and in the `unicode-range` of
+  `css-templates/fonts.css`) and `figure-widths.py` (the price font's advance widths).
+- **Open TODOs:** the contact address (`landing.contact_email`, `static/.well-known/security.txt`)
+  and the Plus prices outside euro. On Plus launch day: set `landing.plus_url` to the checkout,
+  `landing.plus_coming_soon` to false, and change the "coming soon" copy.
+
 ## Other notable things
 
 - The character stroke database is downloaded once in chunks, cached in IndexedDB, and held in memory; there is no per-character network fetch during sessions, and no writer uses hanzi-writer's own CDN loader (the tutorial intro's writers wait for the local database too). An interrupted first download is resumed from `CharDownloadProgress` on the next visit; a failed one shows a notice (`showCharLoadError`).
 - Marketplace decks live in `YouyinPublicDeckRepository` (fetched at runtime from its mirror on `params.marketplace_cdn_url`).
-- Service worker (`assets/sw.js`) pre-caches the app shell for offline use as a PWA. Its `STATIC_ASSETS` list and its `CACHE_NAME` are **generated from the asset pipeline** — it enumerates every locale's bundles and hashes the result — so there is nothing to hand-maintain and no `CACHE_NAME` to bump. Third-party code is vendored into the bundles, so nothing cross-origin is precached. Runtime data from the hosts in `CDN_HOSTS` (jsDelivr plus `params.additional_cdn_hosts`, which must include the `char_data_url` and `marketplace_cdn_url` hosts) goes into a separate `data-v2` cache that survives deploys — except the character database, which the page already keeps in IndexedDB and the worker leaves alone. Fingerprinted bundles, stylesheets and fonts are served cache-first; pages and other same-origin files network-first, with a cached page served after a 3 s timeout on a slow connection. Of the root mirror only `/` and `/404.html` are cached, because JavaScript users are always redirected into a locale directory. The home page is listed as its directory URL (`/en_US/`) rather than a document: a duplicate URL would make `cache.addAll` reject and fail the whole install.
-- **SEO / AI discoverability:** `assets/robots.txt` (welcomes general and AI/LLM crawlers), `assets/llms.txt` (LLM-oriented site summary) and `assets/sitemap.xml` are templates published to the site root by `layouts/_partials/root-files.html`, alongside `sw.js` and `manifest.json`. `layouts/_partials/head.html` carries Open Graph/Twitter meta, `hreflang` alternates and JSON-LD structured data. Hugo's own sitemap is disabled: it emits Hugo's lowercased locale directories, and the `hreflang`/`x-default` entries have to be written by hand anyway. `<lastmod>` comes from `data/lastmod.yaml`, which `build.sh` regenerates from git (a page's date only moves when its layout, the shared chrome, or the translations changed).
+- Service worker (`assets/sw.js`) pre-caches the app shell for offline use as a PWA. Its `STATIC_ASSETS` list and its `CACHE_NAME` are **generated from the asset pipeline** — it enumerates every locale's bundles and hashes the result — so there is nothing to hand-maintain and no `CACHE_NAME` to bump. Third-party code is vendored into the bundles, so nothing cross-origin is precached. Runtime data from the hosts in `CDN_HOSTS` (jsDelivr plus `params.additional_cdn_hosts`, which must include the `char_data_url` and `marketplace_cdn_url` hosts) goes into a separate `data-v2` cache that survives deploys — except the character database, which the page already keeps in IndexedDB and the worker leaves alone. Fingerprinted bundles, stylesheets and fonts are served cache-first; pages and other same-origin files network-first, with a cached page served after a 3 s timeout on a slow connection. Of the root only `/404.html` is cached: a page load of `/` (without `?home`) is answered with a redirect to `/en_US/` (`isRootNavigation`), because the worker only exists after privacy consent and a consenting visitor has been through the landing page. That also covers installed apps whose manifest still names `/` as `start_url`; the manifest now has `"id": "/"` (keeping installed apps' identity) and `"start_url": "/en_US/"`. The home page is listed as its directory URL (`/en_US/`) rather than a document: a duplicate URL would make `cache.addAll` reject and fail the whole install.
+- **SEO / AI discoverability:** `assets/robots.txt` (welcomes general and AI/LLM crawlers), `assets/llms.txt` (LLM-oriented site summary) and `assets/sitemap.xml` are templates published to the site root by `layouts/_partials/root-files.html`, alongside `sw.js` and `manifest.json`. `layouts/_partials/head.html` carries Open Graph/Twitter meta, `hreflang` alternates and JSON-LD structured data. Hugo's own sitemap is disabled: it emits Hugo's lowercased locale directories, and the `hreflang`/`x-default` entries have to be written by hand anyway. `x-default` is the default locale's page (`/en_US/...`), not the root, which is the landing page; the sitemap lists the landing page and its coming soon page separately, without alternates. `llms.txt` also carries the landing page's content (plans, prices, FAQ) from `data/landing/`. `<lastmod>` comes from `data/lastmod.yaml`, which `build.sh` regenerates from git (a page's date only moves when its layout, the shared chrome, or the translations changed).
 - **Open-source licenses page:** `layouts/licenses.html` lists every third-party component from `data/licenses.yaml` with its full license text, fetched at build time by `layouts/_partials/license-text.html` (so the page makes no cross-origin request). Vendored entries (`vendor: <key>`, `font: true`) derive their version and license URL from `params.vendor` / `data/font.yaml`, so bumping a version updates the page automatically. **Adding a vendored library, a runtime data source or any other third-party asset means adding an entry there too**, plus its `licenses_used_for_<id>` translation in every locale. Like the privacy page, it is exempt from the privacy-consent modal (`onPrivacyPolicyPage` in `privacy-consent.js`).
 - `.gitignore` covers Hugo's outputs: `public/` (the build), `resources/` (Hugo's cache of the fetched vendor libraries and compiled assets) and the generated `data/lastmod.yaml`.
 

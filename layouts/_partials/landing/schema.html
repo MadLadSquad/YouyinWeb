@@ -1,0 +1,126 @@
+{{- /* ---------------------------------------------------------------------
+     Structured data for the landing page (schema.org, as JSON-LD), so search
+     engines and language models read the app, the company, the prices and
+     the FAQ as facts rather than out of the page's text, where every price
+     is written once per currency.
+
+     Everything comes from the data files and hugo.yaml, so it cannot drift
+     from the page: the company from `[params.company]`, the offers from
+     data/landing/plans.yaml in the default currency (the first of
+     data/landing/currencies.yaml), the features from the plans' lists, the FAQ from
+     data/landing/faq.yaml (filled by func/fill.html).
+
+     While `landing.plus_coming_soon` is set in hugo.yaml, Plus is not on sale yet and its
+     offers say PreOrder; Free is open and says InStock.
+
+     A <script type="application/ld+json"> is a data block, not a script: it
+     never runs, and the CSP's `script-src 'self'` does not apply to it.
+     --------------------------------------------------------------------- */ -}}
+{{- /* The landing page is served at the root, not at site.Home (/en_US/). */ -}}
+{{- $base := print site.Params.cannonical_url "/" -}}
+{{- $c := site.Params.landing.company -}}
+{{- $cur := index hugo.Data.landing.currencies 0 -}}
+{{- $plusAvailability := "https://schema.org/InStock" -}}
+{{- if site.Params.landing.plus_coming_soon }}{{ $plusAvailability = "https://schema.org/PreOrder" }}{{ end -}}
+
+{{- $orgID := dict "@id" (print $base "#organization") -}}
+{{- $appID := dict "@id" (print $base "#app") -}}
+
+{{- $org := dict
+      "@type" "Organization"
+      "@id" (print $base "#organization")
+      "name" $c.name
+      "legalName" $c.legal_name
+      "url" $c.url
+      "email" site.Params.landing.contact_email
+      "identifier" (dict "@type" "PropertyValue" "propertyID" "Companies House" "value" $c.number)
+      "address" (dict
+        "@type" "PostalAddress"
+        "streetAddress" $c.street
+        "addressLocality" $c.locality
+        "addressRegion" $c.region
+        "postalCode" $c.postcode
+        "addressCountry" $c.country) -}}
+
+{{- $website := dict
+      "@type" "WebSite"
+      "@id" (print $base "#website")
+      "url" $base
+      "name" site.Title
+      "description" site.Params.landing.meta_description
+      "inLanguage" "en-GB"
+      "publisher" $orgID -}}
+
+{{- $webpage := dict
+      "@type" "WebPage"
+      "@id" (print $base "#webpage")
+      "url" $base
+      "name" site.Params.landing.seo_title
+      "description" site.Params.landing.meta_description
+      "inLanguage" "en-GB"
+      "isPartOf" (dict "@id" (print $base "#website"))
+      "about" $appID -}}
+
+{{- $features := slice -}}
+{{- $offers := slice -}}
+{{- range hugo.Data.landing.plans.tiers -}}
+  {{- range .features }}{{ if not (hasPrefix . "Everything in") }}{{ $features = $features | append . }}{{ end }}{{ end -}}
+  {{- if .free -}}
+    {{- $offers = $offers | append (dict
+          "@type" "Offer"
+          "name" .name
+          "description" .blurb
+          "price" "0"
+          "priceCurrency" $cur.code
+          "availability" "https://schema.org/InStock"
+          "url" (site.Params.landing.app_url | absURL)) -}}
+  {{- else -}}
+    {{- $monthly := printf "%.*f" (int $cur.decimals) (float (index .price $cur.id)) -}}
+    {{- $yearly := printf "%.*f" (int $cur.decimals) (float (index .yearly $cur.id)) -}}
+    {{- range slice (dict "price" $monthly "period" "P1M" "unit" "month" "label" "monthly") (dict "price" $yearly "period" "P1Y" "unit" "year" "label" "yearly") -}}
+      {{- $offers = $offers | append (dict
+            "@type" "Offer"
+            "name" (printf "Youyin Plus, billed %s" .label)
+            "price" .price
+            "priceCurrency" $cur.code
+            "availability" $plusAvailability
+            "url" (print $base "#pricing")
+            "priceSpecification" (dict
+              "@type" "UnitPriceSpecification"
+              "price" .price
+              "priceCurrency" $cur.code
+              "billingDuration" .period
+              "unitText" .unit)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $app := dict
+      "@type" "WebApplication"
+      "@id" (print $base "#app")
+      "name" site.Title
+      "url" (site.Params.landing.app_url | absURL)
+      "description" site.Params.landing.description
+      "applicationCategory" "EducationalApplication"
+      "operatingSystem" "Web browser"
+      "inLanguage" (slice "en" "bg" "ro")
+      "featureList" $features
+      "publisher" $orgID
+      "offers" $offers -}}
+{{- with resources.Get "landing/images/og.png" }}{{ $app = merge $app (dict "image" (. | fingerprint).Permalink) }}{{ end -}}
+
+{{- $questions := slice -}}
+{{- range hugo.Data.landing.faq -}}
+  {{- $questions = $questions | append (dict
+        "@type" "Question"
+        "name" .q
+        "acceptedAnswer" (dict "@type" "Answer" "text" (partial "landing/func/fill.html" .a))) -}}
+{{- end -}}
+{{- $faq := dict
+      "@type" "FAQPage"
+      "@id" (print $base "#faq")
+      "url" (print $base "#faq")
+      "isPartOf" (dict "@id" (print $base "#website"))
+      "mainEntity" $questions -}}
+
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (slice $org $website $webpage $app $faq) | jsonify | safeJS }}</script>

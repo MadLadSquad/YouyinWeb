@@ -2,7 +2,8 @@
   // Static-assets-only Worker: no server code, `public/` is served directly.
   // `./build.sh` must run before `wrangler deploy` (it is the build command). Plain
   // `hugo --gc --minify` is not enough: build.sh also restores the cased locale directories
-  // (public/en_US/...) and the root mirror of the default locale.
+  // (public/en_US/...) and moves the landing page to the root. static/_headers (the landing page's
+  // CSP) and static/_redirects (the old root URLs) are published with it.
   "name": "youyin",
   "compatibility_date": "2026-06-01",
   "workers_dev": false,

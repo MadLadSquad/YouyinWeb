@@ -3,12 +3,12 @@
 //
 // setLanguage() (language-selector.js) is what decides the locale, but it runs from main(), after the
 // stylesheet, both app bundles and the IndexedDB read. A visitor whose language is already stored —
-// every returning user, and every launch of the installed app, whose start_url is "/" — would render
-// and boot the root page only to be sent elsewhere. This sends them straight on before the page
+// every returning user, and every launch of the installed app, whose start_url is "/en_US/" — would
+// render and boot the default locale's page only to be sent elsewhere. This sends them straight on before the page
 // renders. First visits (nothing stored yet) are still handled by setLanguage, which also owns language
 // detection; this only acts on a stored, supported choice, so the two can never disagree. (The
 // browser's preload scanner may already have requested the stylesheet and bundles, which the new page
-// then gets from cache; what this saves is rendering the root and running the app on it.)
+// then gets from cache; what this saves is rendering that page and running the app on it.)
 //
 // The locale list is the build's own (hugo.yaml `languages:`), injected by layouts/_partials/assets.html.
 

@@ -1,0 +1,196 @@
+# The currencies the site quotes prices in, in the order the switcher lists
+# them. The first is the default: it shows without JavaScript and whenever the
+# visitor's time zone matches none of the others.
+#
+# Prices are not converted. Every priced plan in plans.yaml carries a fixed
+# monthly `price` and a fixed `yearly` total per currency, keyed by the `id`
+# here, and the build fails if one is missing. Adding a currency means an
+# entry in this file, a figure in both of those maps and, for a flag the flag
+# font does not have yet, a run of scripts/twemoji-fonts.sh; the stylesheet
+# rules that show and hide a currency are generated from this list
+# (assets/landing/css-templates/).
+#
+#   id          the join key: price maps, the switcher's option values, the
+#               data-cur attributes and the generated CSS
+#   code, name  the switcher's label
+#   flag        the flag shown beside that label: a two-letter ISO 3166 region
+#               code in lower case. It spells the flag emoji, which is set in
+#               assets/landing/fonts/twemoji-flags.woff2. That font holds only the
+#               flags listed in twemoji-flags.txt beside it, and the build
+#               fails on one that is not there: scripts/twemoji-fonts.sh
+#               rebuilds both from this file.
+#   prefix      written before the number. Use a symbol only if the Ubuntu
+#               subsets of assets/landing/css-templates/fonts.css have the glyph and
+#               func/figure-width.html knows its width (so no ₪, ฿ or ₩);
+#               otherwise the code and a no-break space.
+#   decimals    2 or 0
+#   zones       IANA time zones whose visitors start on this currency
+#               (assets/landing/js/modules/currency.js). An entry ending in "/" matches
+#               every zone that begins with it. Old aliases are listed because
+#               some browsers still report them.
+- id: eur
+  code: EUR
+  name: Euro
+  flag: eu
+  prefix: "€"
+  decimals: 2
+
+- id: usd
+  code: USD
+  name: US dollar
+  flag: us
+  prefix: "$"
+  decimals: 2
+  zones: [America/New_York, America/Detroit, America/Chicago, America/Menominee, America/Denver, America/Boise, America/Phoenix, America/Los_Angeles, America/Anchorage, America/Juneau, America/Sitka, America/Metlakatla, America/Yakutat, America/Nome, America/Adak, Pacific/Honolulu, America/Puerto_Rico, Pacific/Guam, America/St_Thomas, Pacific/Pago_Pago, Pacific/Saipan, Pacific/Midway, Pacific/Wake, America/Indiana/, America/Kentucky/, America/North_Dakota/, US/, America/Indianapolis, America/Fort_Wayne, America/Louisville, America/Knox_IN, America/Shiprock, America/Atka, America/Virgin, Pacific/Samoa, Navajo]
+
+- id: gbp
+  code: GBP
+  name: Pound sterling
+  flag: gb
+  prefix: "£"
+  decimals: 2
+  zones: [Europe/London, Europe/Jersey, Europe/Guernsey, Europe/Isle_of_Man, Europe/Belfast, GB, GB-Eire]
+
+- id: chf
+  code: CHF
+  name: Swiss franc
+  flag: ch
+  prefix: "CHF "
+  decimals: 2
+  zones: [Europe/Zurich, Europe/Vaduz]
+
+- id: cad
+  code: CAD
+  name: Canadian dollar
+  flag: ca
+  prefix: "CA$"
+  decimals: 2
+  zones: [America/St_Johns, America/Halifax, America/Glace_Bay, America/Moncton, America/Goose_Bay, America/Blanc-Sablon, America/Toronto, America/Iqaluit, America/Atikokan, America/Winnipeg, America/Resolute, America/Rankin_Inlet, America/Regina, America/Swift_Current, America/Edmonton, America/Cambridge_Bay, America/Inuvik, America/Vancouver, America/Creston, America/Dawson_Creek, America/Fort_Nelson, America/Whitehorse, America/Dawson, Canada/, America/Montreal, America/Coral_Harbour, America/Thunder_Bay, America/Nipigon, America/Rainy_River, America/Pangnirtung, America/Yellowknife]
+
+- id: aud
+  code: AUD
+  name: Australian dollar
+  flag: au
+  prefix: "A$"
+  decimals: 2
+  zones: [Australia/, Antarctica/Macquarie]
+
+- id: sek
+  code: SEK
+  name: Swedish krona
+  flag: se
+  prefix: "SEK "
+  decimals: 0
+  zones: [Europe/Stockholm]
+
+- id: nok
+  code: NOK
+  name: Norwegian krone
+  flag: no
+  prefix: "NOK "
+  decimals: 0
+  zones: [Europe/Oslo, Arctic/Longyearbyen]
+
+- id: dkk
+  code: DKK
+  name: Danish krone
+  flag: dk
+  prefix: "DKK "
+  decimals: 0
+  zones: [Europe/Copenhagen, America/Nuuk, America/Danmarkshavn, America/Scoresbysund, America/Thule, Atlantic/Faroe, America/Godthab, Atlantic/Faeroe]
+
+- id: czk
+  code: CZK
+  name: Czech koruna
+  flag: cz
+  prefix: "CZK "
+  decimals: 0
+  zones: [Europe/Prague]
+
+- id: pln
+  code: PLN
+  name: Polish zloty
+  flag: pl
+  prefix: "PLN "
+  decimals: 2
+  zones: [Europe/Warsaw, Poland]
+
+- id: huf
+  code: HUF
+  name: Hungarian forint
+  flag: hu
+  prefix: "HUF "
+  decimals: 0
+  zones: [Europe/Budapest]
+
+- id: ron
+  code: RON
+  name: Romanian leu
+  flag: ro
+  prefix: "RON "
+  decimals: 2
+  zones: [Europe/Bucharest]
+
+- id: rsd
+  code: RSD
+  name: Serbian dinar
+  flag: rs
+  prefix: "RSD "
+  decimals: 0
+  zones: [Europe/Belgrade]
+
+- id: jpy
+  code: JPY
+  name: Japanese yen
+  flag: jp
+  prefix: "¥"
+  decimals: 0
+  zones: [Asia/Tokyo, Japan]
+
+- id: mxn
+  code: MXN
+  name: Mexican peso
+  flag: mx
+  prefix: "MX$"
+  decimals: 0
+  zones: [America/Mexico_City, America/Cancun, America/Merida, America/Monterrey, America/Matamoros, America/Chihuahua, America/Ciudad_Juarez, America/Ojinaga, America/Mazatlan, America/Bahia_Banderas, America/Hermosillo, America/Tijuana, Mexico/, America/Santa_Isabel, America/Ensenada]
+
+- id: ils
+  code: ILS
+  name: Israeli shekel
+  flag: il
+  prefix: "ILS "
+  decimals: 2
+  zones: [Asia/Jerusalem, Asia/Tel_Aviv, Israel]
+
+- id: brl
+  code: BRL
+  name: Brazilian real
+  flag: br
+  prefix: "R$"
+  decimals: 2
+  zones: [America/Noronha, America/Belem, America/Fortaleza, America/Recife, America/Araguaina, America/Maceio, America/Bahia, America/Sao_Paulo, America/Campo_Grande, America/Cuiaba, America/Santarem, America/Porto_Velho, America/Boa_Vista, America/Manaus, America/Eirunepe, America/Rio_Branco, Brazil/, America/Porto_Acre]
+
+- id: thb
+  code: THB
+  name: Thai baht
+  flag: th
+  prefix: "THB "
+  decimals: 0
+  zones: [Asia/Bangkok]
+
+- id: krw
+  code: KRW
+  name: South Korean won
+  flag: kr
+  prefix: "KRW "
+  decimals: 0
+  zones: [Asia/Seoul, ROK]
+
+- id: twd
+  code: TWD
+  name: New Taiwan dollar
+  flag: tw
+  prefix: "NT$"
+  decimals: 0
+  zones: [Asia/Taipei, ROC]

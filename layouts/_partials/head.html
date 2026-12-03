@@ -30,7 +30,8 @@
 {{- range hugo.Sites }}
 <link rel="alternate" hreflang="{{ substr .Params.dir 0 2 }}" href="{{ site.Params.cannonical_url }}{{ partial "url.html" (dict "slug" $.slug "loc" .Params.dir) }}">
 {{- end }}
-<link rel="alternate" hreflang="x-default" href="{{ site.Params.cannonical_url }}/{{ with .slug }}{{ . }}/{{ end }}">
+{{- /* x-default is the default locale's page: the root is the landing page, not a copy of the app */}}
+<link rel="alternate" hreflang="x-default" href="{{ site.Params.cannonical_url }}{{ partial "url.html" (dict "slug" .slug "loc" (index hugo.Sites 0).Params.dir) }}">
 
 <!-- Structured data: helps search engines and LLMs understand the site -->
 <script type="application/ld+json">

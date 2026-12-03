@@ -555,7 +555,7 @@ privacy_hero_eyebrow:
 privacy_hero_title:
   other: "Politică de confidențialitate"
 privacy_last_updated:
-  other: "Ultima actualizare: 5 octombrie 2026"
+  other: "Ultima actualizare: 3 decembrie 2026"
 privacy_hero_lead:
   other: "{brand} este construit pe o arhitectură orientată spre stocare locală și confidențialitate prin design. Progresul tău de învățare, cardurile personalizate și preferințele sunt stocate exclusiv pe propriul dispozitiv și nu sunt niciodată transmise către un server la distanță."
 privacy_hl_local_title:
@@ -684,6 +684,8 @@ privacy_s6_title:
   other: "6. Cookie-uri și tehnologii similare"
 privacy_s6_p1:
   other: "Folosim doar cookie-uri și tehnologii similare strict necesare pentru funcționarea în siguranță a site-ului nostru, precum cookie-uri de securitate care disting vizitatorii reali de boții automați. Conform legislației Regatului Unit și a UE, acestea nu necesită consimțământul dumneavoastră și nu le folosim pentru a vă urmări pe alte site-uri."
+privacy_s6_p3:
+  other: "Pagina de prezentare de la rădăcina acestui site stochează două valori mici în spațiul de stocare local al browserului dvs. înainte să acceptați această politică, deoarece fiecare doar reține o alegere pe care ați făcut-o acolo. Când apăsați unul dintre butoanele sale care duc în aplicație, stochează „landingDone”, ca data viitoare să vă ducă direct în aplicație; după ce ați acceptat această politică, doar acest lucru are același efect. Când alegeți o monedă în secțiunea de prețuri, stochează „currency”, ca pagina să afișeze acea monedă data viitoare. Niciuna dintre valori nu părăsește dispozitivul dvs. și le puteți șterge pe amândouă golind datele acestui site din browser."
 privacy_s6_p2:
   other: "Dacă vom introduce cookie-uri neesențiale (de exemplu, pentru analiză sau publicitate), vom actualiza această politică și, acolo unde legea o impune, vă vom cere consimțământul înainte de a le seta."
 privacy_s7_title:
@@ -806,6 +808,8 @@ licenses_used_for_twemoji:
   other: "Înlocuiește emoji-urile cu imagini uniforme pe toate dispozitivele. Codul este inclus în site, iar imaginile emoji sunt descărcate de pe jsDelivr atunci când este nevoie."
 licenses_used_for_ubuntu_font:
   other: "Fontul Ubuntu folosit pentru textul site-ului, servit de pe propriul nostru server."
+licenses_used_for_twemoji_mozilla:
+  other: "Steagurile din selectorul de monede și emoji-urile pentru vieți, serii și pietre prețioase de pe pagina de prezentare, decupate din fontul Twemoji Mozilla și servite de pe propriul nostru server."
 licenses_used_for_char_data:
   other: "Baza de date combinată cu liniile caracterelor, compilată de MadLadSquad din sursele de mai jos."
 licenses_used_for_hanzi_writer_data:

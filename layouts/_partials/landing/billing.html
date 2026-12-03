@@ -1,0 +1,28 @@
+{{- /* ---------------------------------------------------------------------
+     The billing toggle: two radios in a pill, Monthly and Yearly, with a
+     yellow sticker on the Yearly side that says what yearly billing takes
+     off.
+
+     The radios' ids, `billing-monthly` and `billing-yearly`, are what the
+     .when-monthly / .when-yearly rules in assets/landing/css/30-components.css match
+     on.
+
+     Called with a dict:
+       legend  what the toggle sets, for a screen reader
+       off     the sticker's percentage, a whole number. sections/pricing.html
+               works it out from the default currency and checks that no
+               currency takes off less.
+     --------------------------------------------------------------------- */ -}}
+{{- $yearly := ne (site.Params.landing.default_billing | default "yearly") "monthly" -}}
+<fieldset class="billing">
+  <legend class="sr-only">{{ .legend }}</legend>
+  <label class="billing__option">
+    <input class="sr-only" type="radio" name="billing" id="billing-monthly" value="monthly"{{ if not $yearly }} checked{{ end }}>
+    Monthly
+  </label>
+  <label class="billing__option">
+    <input class="sr-only" type="radio" name="billing" id="billing-yearly" value="yearly"{{ if $yearly }} checked{{ end }}>
+    Yearly
+    <span class="billing__sticker">{{ .off }}% off</span>
+  </label>
+</fieldset>

@@ -40,6 +40,11 @@ groups:
         license: UFL-1.0
         font: true
         files: [LICENSE]
+      - id: twemoji_mozilla
+        name: Twemoji Mozilla (landing page)
+        homepage: https://github.com/mozilla/twemoji-colr
+        license: CC-BY-4.0
+        local: static/landing/fonts/CC-BY-twemoji.txt
 
   - id: runtime
     entries:

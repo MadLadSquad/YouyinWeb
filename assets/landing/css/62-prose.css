@@ -1,0 +1,106 @@
+/* Text pages (layouts/page.html): the privacy policy and the licences. The body is rendered Markdown, which has no
+   classes, so its elements are styled by descent from .prose__body. */
+.prose {
+  padding-block: clamp(56px, 8vw, 112px);
+}
+
+.prose__date {
+  margin-top: 20px;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+
+/* A URL written out as a link's text is longer than a phone is wide. */
+.prose__body {
+  max-width: 72ch;
+  margin-top: 48px;
+  color: var(--text-2);
+  font-size: 17px;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+.prose__body > * + * {
+  margin-top: 16px;
+}
+
+.prose__body h2 {
+  margin-top: 56px;
+  color: var(--ink);
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.prose__body h3 {
+  margin-top: 32px;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* 10-base.css strips every list; these are the site's only bulleted ones. */
+.prose__body ul,
+.prose__body ol {
+  padding-left: 1.25em;
+}
+
+.prose__body ul {
+  list-style: disc;
+}
+
+.prose__body ol {
+  list-style: decimal;
+}
+
+.prose__body li + li {
+  margin-top: 8px;
+}
+
+.prose__body li::marker {
+  color: var(--text-3);
+}
+
+.prose__body a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose__body strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.prose__body table {
+  width: 100%;
+  margin-block: 24px;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.prose__body th,
+.prose__body td {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.prose__body th {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.prose__body :is(th, td):first-child {
+  width: 45%;
+  padding-right: 24px;
+}

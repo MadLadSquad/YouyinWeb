@@ -18,8 +18,9 @@ function redirectWithLanguage(localStorageLang)
     const url = new URL(location.href);
     const segments = url.pathname.split("/").filter((segment) => segment !== "");
 
-    // A path may or may not already carry a locale: the site root mirrors the default locale, so
-    // "/deck/" is as valid an origin for the switch as "/en_US/deck/". Matched case-insensitively so
+    // A path may or may not already carry a locale: the root URLs of the old build (/deck/, ...) now
+    // redirect to the default locale (static/_redirects), but "/deck/" stays as valid an origin for the
+    // switch as "/en_US/deck/". Matched case-insensitively so
     // a lowercased "/en_us/" is replaced rather than nested ("/en_US/en_us/")
     if (segments.length > 0 && localeFromSegment(segments[0]) !== null)
         segments.shift();

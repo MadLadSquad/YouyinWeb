@@ -2,7 +2,9 @@
 
   Hugo's built-in sitemap is disabled (see disableKinds in hugo.yaml) because it emits
   .RelPermalink, which carries Hugo's lowercased locale directories — and because the hreflang
-  alternates and the x-default entry pointing at the root mirror have to be written by hand anyway.
+  alternates and the x-default entry (the default locale's page) have to be written by hand anyway.
+  The landing page at the root and its coming soon page are English only, so they have no
+  alternates.
 
   <lastmod> comes from data/lastmod.yaml, which build.sh regenerates from git: a page's date only
   moves when its own layout, the shared chrome, or the translations changed. */ -}}
@@ -21,8 +23,20 @@
     {{- range $alt := hugo.Sites }}
         <xhtml:link rel="alternate" hreflang="{{ substr $alt.Params.dir 0 2 }}" href="{{ $base }}{{ partial "url.html" (dict "slug" $s "loc" $alt.Params.dir) }}"/>
     {{- end }}
-        <xhtml:link rel="alternate" hreflang="x-default" href="{{ $base }}/{{ with $s }}{{ . }}/{{ end }}"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="{{ $base }}{{ partial "url.html" (dict "slug" $s "loc" (index hugo.Sites 0).Params.dir) }}"/>
     </url>
   {{- end }}
+{{- end }}
+{{- $landing := index hugo.Data.lastmod "landing" | default (index hugo.Data.lastmod "index") }}
+    <url>
+        <loc>{{ $base }}/</loc>
+        <lastmod>{{ $landing }}</lastmod>
+    </url>
+{{- /* Only while plus_url is the coming soon page; on launch day it becomes the checkout */}}
+{{- if hasPrefix site.Params.landing.plus_url "/" }}
+    <url>
+        <loc>{{ $base }}{{ site.Params.landing.plus_url }}</loc>
+        <lastmod>{{ $landing }}</lastmod>
+    </url>
 {{- end }}
 </urlset>

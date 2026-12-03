@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- The share image (og:image) of the site: rendered to assets/landing/images/og.png
+     by scripts/og-image.sh, which copies this page and the Ubuntu files of a
+     build into a folder of their own first. Not part of the build, so the
+     inline <style> never meets the site's CSP. The colours are the tokens of
+     assets/landing/css/00-tokens.css. The character is 永 from the stroke data
+     (vendor.stroke_data in hugo.yaml), pasted in by hand. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Youyin share image</title>
+<style>
+@font-face { font-family: "Ubuntu"; src: url("ubuntu-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Ubuntu"; src: url("ubuntu-700.woff2") format("woff2"); font-weight: 700; }
+
+:root {
+  --bg: #fff;
+  --ink: #070707;
+  --text-2: #444;
+  --accent: #c87e74;
+  --accent-text: #9c5a52;
+  --accent-soft: #f8f0ee;
+  --border: #ccc;
+  --writer-stroke: #545454;
+  --writer-grid: #ddd;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 430px;
+  gap: 56px;
+  align-items: center;
+  padding: 0 80px;
+  background: radial-gradient(60% 80% at 85% 40%, var(--accent-soft), transparent 70%), var(--bg);
+  color: var(--ink);
+  font-family: "Ubuntu", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.brand { display: flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+.brand svg { width: 42px; height: 42px; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.brand svg path { stroke-width: 1.9; }
+h1 { margin: 56px 0 0; font-size: 70px; font-weight: 700; line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance; }
+.tagline { margin: 28px 0 0; color: var(--text-2); font-size: 28px; line-height: 1.4; }
+.grid { width: 430px; height: 430px; border: 3px solid var(--border); border-radius: 28px; background: var(--bg); box-shadow: 0 30px 70px -30px rgba(60, 30, 25, 0.35); }
+.grid line { stroke: var(--writer-grid); stroke-width: 6; stroke-dasharray: 22 22; }
+.grid path { fill: var(--writer-stroke); }
+.grid path.radical { fill: var(--accent); }
+.rule { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: var(--accent); }
+</style>
+</head>
+<body>
+  <div>
+    <div class="brand"><svg viewBox="0 0 20 20"><rect x="2.6" y="2.6" width="14.8" height="14.8" rx="4.4"/><path d="M6.4 13.6c1.5.5 2.6 0 3.2-1.3l3.4-4.2"/></svg><span>Youyin</span></div>
+    <h1>Learn to write, one stroke at a time.</h1>
+    <p class="tagline">Chinese, Japanese, Korean, Greek, Cyrillic and more</p>
+  </div>
+  <svg class="grid" viewBox="-20 -20 1064 1064">
+    <line x1="-20" y1="-20" x2="1044" y2="1044"/><line x1="1044" y1="-20" x2="-20" y2="1044"/><line x1="512" y1="-20" x2="512" y2="1044"/><line x1="-20" y1="512" x2="1044" y2="512"/>
+    <g transform="translate(0 900) scale(1 -1)">
+      <path d="M 440 788 Q 497 731 535 718 Q 553 717 562 732 Q 569 748 564 767 Q 546 815 477 828 Q 438 841 421 834 Q 414 831 418 817 Q 421 804 440 788 Z"/>
+      <path class="radical" d="M 532 448 Q 532 547 546 570 Q 559 589 546 601 Q 524 620 486 636 Q 462 645 413 615 Q 371 599 306 589 Q 290 588 299 578 Q 309 568 324 562 Q 343 558 370 565 Q 406 575 441 587 Q 460 594 467 584 Q 473 566 475 538 Q 482 271 470 110 Q 469 80 459 67 Q 453 61 369 82 Q 342 95 344 79 Q 411 27 450 -13 Q 463 -32 480 -38 Q 490 -42 499 -32 Q 541 16 540 77 Q 533 207 532 403 L 532 448 Z"/>
+      <path class="radical" d="M 117 401 Q 104 401 102 392 Q 101 385 117 377 Q 163 352 192 363 Q 309 397 320 395 Q 333 392 323 365 Q 280 256 240 205 Q 200 147 126 86 Q 111 73 122 71 Q 132 70 153 80 Q 220 114 275 172 Q 327 224 394 362 Q 404 384 416 397 Q 431 409 422 419 Q 412 432 374 445 Q 353 455 305 434 Q 215 412 117 401 Z"/>
+      <path class="radical" d="M 567 407 Q 639 452 745 526 Q 767 542 793 552 Q 817 562 806 582 Q 793 601 765 618 Q 740 634 725 632 Q 712 631 715 616 Q 719 582 641 505 Q 601 465 556 420 C 535 399 542 391 567 407 Z"/>
+      <path class="radical" d="M 556 420 Q 543 436 532 448 C 512 470 515 427 532 403 Q 737 114 799 116 Q 871 126 933 135 Q 960 138 960 145 Q 961 152 930 165 Q 777 217 733 253 Q 678 296 567 407 L 556 420 Z"/>
+    </g>
+  </svg>
+  <div class="rule"></div>
+</body>
+</html>

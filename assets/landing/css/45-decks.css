@@ -1,0 +1,100 @@
+.decks__split {
+  align-items: center;
+}
+
+/* The app's deck cards (YouyinWeb's card.css and deck.css). */
+.decks__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.deck-card {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px;
+}
+
+.deck-card__well {
+  display: flex;
+  justify-content: center;
+  padding: 4px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.deck-card__well .writer {
+  border: 0;
+}
+
+.deck-card__name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+
+.deck-card__level-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.deck-card__level-value {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-card__definitions {
+  margin-top: -6px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.deck-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.deck-card__chips .chip {
+  min-height: 26px;
+  font-size: 13px;
+}
+
+/* The fourth tile: the app's button for a new card, dashed. */
+.deck-card--new {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 200px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-card);
+  color: var(--text-3);
+  text-align: center;
+}
+
+.deck-card__plus {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 26px;
+  line-height: 1;
+}
+
+.deck-card__new-title {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.deck-card__new-body {
+  max-width: 20ch;
+  font-size: 14px;
+}

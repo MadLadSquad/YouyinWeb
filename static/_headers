@@ -1,0 +1,55 @@
+# Cloudflare response headers (Workers static assets).
+#
+# These are the landing page's, and only the landing page's: the root (the
+# landing page, moved there by build.sh), the coming soon page and the
+# landing assets under /landing/. The app's pages get none of them: the
+# CSP below allows no connection and no script from anywhere else, which
+# would stop the app downloading its character database and decks.
+#
+# The CSP is the point of the block: loading the landing page makes no
+# request to any third party, and this makes the browser enforce it.
+# hanzi-writer, the stroke data and the Ubuntu font are all fetched at build
+# time and served from here. `style-src 'self'` also blocks inline `style`
+# attributes and <style> blocks, so every piece of styling has to be a class
+# in assets/landing/css/ (the scripts may still set styles through the
+# CSSOM, which the CSP allows, and which is all hanzi-writer does).
+#
+# Cloudflare applies every block whose path matches, so the same block is
+# repeated per path rather than written once for /*.
+/
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), interest-cohort=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()
+
+/en_US/coming-soon/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), interest-cohort=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()
+
+# Fingerprinted by Hugo Pipes, so the filename changes whenever the bytes do.
+/landing/css/*
+  X-Content-Type-Options: nosniff
+  Cache-Control: public, max-age=31536000, immutable
+/landing/js/*
+  X-Content-Type-Options: nosniff
+  Cache-Control: public, max-age=31536000, immutable
+/landing/images/*
+  X-Content-Type-Options: nosniff
+  Cache-Control: public, max-age=31536000, immutable
+/landing/fonts/*
+  X-Content-Type-Options: nosniff
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+
+# The Twemoji licence next to the fonts, which is not fingerprinted.
+/landing/fonts/*.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=86400

@@ -1,0 +1,18 @@
+{{- /* ---------------------------------------------------------------------
+     One entry of data/landing/characters.yaml, with its stroke data.
+
+     Called with a key ("永", "骨-jp"). Returns the entry's fields (key, char,
+     script, reading, meaning) plus `data`, the stroke data from
+     func/strokes.html. The build fails on a key that data/landing/characters.yaml
+     does not list: a section or data/landing/steps.yaml naming a character is the
+     only way for it to be drawn, and the script only gets the data of the
+     listed ones.
+     --------------------------------------------------------------------- */ -}}
+{{- $entry := dict -}}
+{{- range hugo.Data.landing.characters -}}
+  {{- if eq .key $ }}{{ $entry = . }}{{ end -}}
+{{- end -}}
+{{- if not $entry -}}
+  {{- errorf "%q is drawn on the page but is not in data/landing/characters.yaml" . -}}
+{{- end -}}
+{{- return merge $entry (dict "data" (partialCached "landing/func/strokes.html" . .)) -}}

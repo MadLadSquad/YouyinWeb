@@ -1,0 +1,17 @@
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="{{ partial "landing/func/anchor.html" (dict "isHome" .isHome "id" "top") }}">
+      {{- partial "landing/brand-mark.html" .page }}
+      <span>{{ site.Title }}</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      {{- range hugo.Data.landing.menu.main }}
+      <a class="site-nav__link" href="{{ partial "landing/func/anchor.html" (dict "isHome" $.isHome "id" .section) }}">{{ .name }}</a>
+      {{- end }}
+    </nav>
+    <div class="site-header__actions">
+      <a class="btn btn--secondary btn--sm site-header__open" href="{{ site.Params.landing.app_url }}" data-start>Open the app</a>
+      <a class="btn btn--accent btn--sm" href="{{ site.Params.landing.app_url }}" data-start>Start writing</a>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,86 @@
+.faq {
+  padding-block: clamp(72px, 9vw, 128px);
+}
+
+.faq__item summary:hover {
+  color: var(--accent-text);
+}
+
+/* Stacked until three 320px columns fit, then the heading takes one and the
+   questions take two. 1136px is where that happens: 3 × 320 + 2 × 48 of
+   content plus the two 40px gutters. */
+.faq__grid {
+  display: grid;
+  gap: 48px;
+}
+
+@media (min-width: 1136px) {
+  .faq__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .faq__list {
+    grid-column: span 2;
+  }
+}
+
+.faq__title {
+  margin-bottom: 16px;
+}
+
+.faq__contact {
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.faq__contact a {
+  font-weight: 700;
+}
+
+.faq__list {
+  min-width: 0;
+  border-top: 2px solid var(--accent);
+}
+
+.faq__item {
+  border-bottom: 1px solid var(--border);
+}
+
+.faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 0;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq__item summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The sign follows the native [open] state, so it is right with no script. */
+.faq__item summary::after {
+  content: "+";
+  flex-shrink: 0;
+  color: var(--accent-text);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.faq__item[open] summary::after {
+  content: "−";
+}
+
+.faq__item p {
+  padding: 0 48px 24px 0;
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}

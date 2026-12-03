@@ -1,0 +1,137 @@
+.hero {
+  position: relative;
+  padding-block: clamp(48px, 7vw, 96px) clamp(56px, 8vw, 112px);
+  overflow: hidden;
+  background:
+    radial-gradient(60% 70% at 85% 30%, var(--accent-soft), transparent 70%),
+    var(--bg);
+}
+
+.hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .hero__inner {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+.hero__copy .display {
+  max-width: 13ch;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.hero__visual {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 440px);
+  margin: 0;
+  padding: 28px 12px;
+}
+
+.hero__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: clamp(16px, 4vw, 28px);
+  border-radius: 24px;
+  box-shadow: var(--shadow-float);
+}
+
+.hero__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 12px;
+  min-height: 32px;
+  text-align: center;
+}
+
+.hero__char {
+  font-size: 22px;
+}
+
+.hero__reading {
+  color: var(--accent-text);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.hero__meaning {
+  color: var(--text-3);
+  font-size: 15px;
+}
+
+.hero__caption > * {
+  transition: opacity 0.25s ease;
+}
+
+.hero__caption.is-changing > * {
+  opacity: 0;
+}
+
+/* The chips that float round the card. */
+.hero__float {
+  position: absolute;
+  z-index: 1;
+  box-shadow: var(--shadow-raised);
+}
+
+.hero__float--streak {
+  top: 4px;
+  left: -4px;
+  background: var(--bg);
+}
+
+.hero__float--gems {
+  right: -2px;
+  top: 38%;
+}
+
+.hero__float--level {
+  bottom: 70px;
+  left: -14px;
+  gap: 10px;
+}
+
+.hero__bar {
+  width: 64px;
+}
+
+@media (max-width: 480px) {
+  .hero__float--level {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__float {
+    animation: hero-float 6s ease-in-out infinite;
+  }
+
+  .hero__float--gems {
+    animation-delay: -2s;
+  }
+
+  .hero__float--level {
+    animation-delay: -4s;
+  }
+}
+
+@keyframes hero-float {
+  50% {
+    transform: translateY(-8px);
+  }
+}

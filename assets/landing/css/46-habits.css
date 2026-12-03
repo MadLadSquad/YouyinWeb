@@ -1,0 +1,63 @@
+.habits__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 14px;
+}
+
+.habit {
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+}
+
+.habit__art {
+  display: flex;
+  flex-wrap: wrap;
+  place-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 92px;
+  margin-bottom: 18px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.habit__title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+
+.habit__body {
+  margin-top: 6px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.habit__week {
+  display: flex;
+  gap: 4px;
+}
+
+.habit__day {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--sunken);
+  color: var(--text-3);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.habit__day.is-done {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.habit__day.is-today {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
