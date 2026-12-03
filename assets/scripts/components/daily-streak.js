@@ -33,9 +33,9 @@ function renderStreakField()
 }
 
 /**
- * Fills the streak and gem readouts in the app bar. These live in the shared header, so this runs on
- * every page; both spans are value-only (their icon and label are separate elements), which keeps
- * the write idempotent and safe to repeat whenever either number changes.
+ * Fills the streak, heart and gem readouts in the app bar. These live in the shared header, so this
+ * runs on every page; the spans are value-only (their icon and label are separate elements), which
+ * keeps the write idempotent and safe to repeat whenever any of the numbers changes.
  */
 function renderHeaderStats()
 {
@@ -54,6 +54,15 @@ function renderHeaderStats()
     if (streakEmoji !== null)
         streakEmoji.classList.toggle("is-dormant", !streakCountedToday());
 
+    const heartsEl = $("header-hearts-value");
+    if (heartsEl !== null)
+        heartsEl.textContent = window.profileData.hearts;
+
+    // An empty heart greys out like an unbanked flame, for the same reason: it says "not now"
+    const heartsEmoji = $("header-hearts-emoji");
+    if (heartsEmoji !== null)
+        heartsEmoji.classList.toggle("is-dormant", window.profileData.hearts <= 0);
+
     const gemsEl = $("header-gems-value");
     if (gemsEl !== null)
         gemsEl.textContent = window.profileData.gems;
@@ -63,12 +72,12 @@ window.renderHeaderStats = renderHeaderStats;
 
 // ------------------------------ App-bar streak / gems panel ------------------------------
 // Every render function the panels installed, so a purchase (or a freeze spent at midnight) can
-// repaint each open one. Both app-bar chips build a panel of their own, so there are two.
+// repaint each open one. Every app-bar chip builds a panel of its own (hearts.js adds the third).
 const streakPanelRenderers = [];
 
 /**
- * Repaints every streak- or gem-derived readout on the page after the numbers change: the app bar,
- * the account page's profile card and shop if we happen to be on it, and any app-bar panel.
+ * Repaints every streak-, heart- or gem-derived readout on the page after the numbers change: the
+ * app bar, the account page's profile card and shop if we happen to be on it, and any app-bar panel.
  * renderGemsField / renderShopFields are globals defined by scripts/pages/account.js and are simply
  * absent everywhere else
  */
@@ -188,11 +197,62 @@ function renderStreakWeek(week)
 }
 
 /**
+ * Wraps an app-bar chip in the popup plumbing every chip panel shares and returns the empty panel
+ * for the caller to fill. The render function repaints the panel's contents: it runs whenever the
+ * panel opens and, through streakPanelRenderers, whenever the numbers change underneath it
+ * @param { HTMLElement } button - The chip that opens the panel
+ * @param { string } label - The panel's accessible name
+ * @param { Function } render - Repaints the panel's contents
+ * @returns { HTMLElement } - The panel
+ */
+function createAppBarPanel(button, label, render)
+{
+    // Same wrapper createCustomSelect uses, so the popup anchors to the chip and inherits the
+    // shared open/close, outside-click and Escape handling
+    const container = document.createElement("div");
+    container.className = "list-select-container";
+    button.parentNode.insertBefore(container, button);
+    container.appendChild(button);
+
+    const popup = addElement("div", "", "", "list-select-popup streak-panel", "", container);
+    popup.setAttribute("role", "dialog");
+    popup.setAttribute("aria-label", label);
+
+    streakPanelRenderers.push(render);
+
+    createPopupController(button, popup, function() {
+        // The chips sit at the top-right of the viewport, so the popup always drops below and
+        // usually needs pulling back from the right edge
+        const rect = button.getBoundingClientRect();
+        render();
+
+        // Below the phone breakpoint header.css turns the panel into a viewport-anchored sheet: its
+        // left and right come from the screen, so the centring correction has nothing to correct and
+        // the vertical flip has nothing to flip - it always hangs under the bar. Reading the computed
+        // position rather than re-testing the width keeps the breakpoint written once, in the CSS.
+        if (window.getComputedStyle(popup).position === "fixed")
+        {
+            popup.classList.remove("drop-below");
+            popup.style.removeProperty("margin-left");
+            popup.style.setProperty("top", `${Math.round(rect.bottom + 8)}px`);
+            return;
+        }
+
+        popup.style.removeProperty("top");
+        clampPopupHorizontally(popup, rect);
+        positionPopupVertically(popup, rect);
+    }, null);
+
+    return popup;
+}
+
+/**
  * Builds the panel behind an app-bar chip. The two chips ask different questions, so they get
  * different panels off the same builder:
  *   "streak" - the current week, how the streak stands, the freeze wallet backing it, and the shop
  *              underneath
- *   "gems"   - the balance and the one thing it buys; no streak count and no status line, because
+ *   "gems"   - the balance and the freezes it buys (hearts have a panel of their own, see
+ *              hearts.js); no streak count and no status line, because
  *              a gem balance says nothing about the streak and repeating it made the two chips
  *              indistinguishable
  * @param { HTMLElement } button - The chip that opens it
@@ -205,16 +265,8 @@ function createStreakPanel(button, mode)
 
     const bStreak = mode === "streak";
 
-    // Same wrapper createCustomSelect uses, so the popup anchors to the chip and inherits the
-    // shared open/close, outside-click and Escape handling
-    const container = document.createElement("div");
-    container.className = "list-select-container";
-    button.parentNode.insertBefore(container, button);
-    container.appendChild(button);
-
-    const popup = addElement("div", "", "", "list-select-popup streak-panel", "", container);
-    popup.setAttribute("role", "dialog");
-    popup.setAttribute("aria-label", bStreak ? lc.streak_field : lc.gems_label);
+    // render is a function declaration below, so it is hoisted and can be handed over here
+    const popup = createAppBarPanel(button, bStreak ? lc.streak_field : lc.gems_label, render);
 
     // The streak panel opens on the current week. Hidden from screen readers: the status line under
     // the count says where the streak stands in words
@@ -315,30 +367,6 @@ function createStreakPanel(button, mode)
         }
     }
 
-    streakPanelRenderers.push(render);
-
-    createPopupController(button, popup, function() {
-        // The chips sit at the top-right of the viewport, so the popup always drops below and
-        // usually needs pulling back from the right edge
-        const rect = button.getBoundingClientRect();
-        render();
-
-        // Below the phone breakpoint header.css turns the panel into a viewport-anchored sheet: its
-        // left and right come from the screen, so the centring correction has nothing to correct and
-        // the vertical flip has nothing to flip - it always hangs under the bar. Reading the computed
-        // position rather than re-testing the width keeps the breakpoint written once, in the CSS.
-        if (window.getComputedStyle(popup).position === "fixed")
-        {
-            popup.classList.remove("drop-below");
-            popup.style.removeProperty("margin-left");
-            popup.style.setProperty("top", `${Math.round(rect.bottom + 8)}px`);
-            return;
-        }
-
-        popup.style.removeProperty("top");
-        clampPopupHorizontally(popup, rect);
-        positionPopupVertically(popup, rect);
-    }, null);
 }
 
 /**
@@ -469,15 +497,16 @@ function applyDailyLevelReduction()
 }
 
 /**
- * Runs both daily systems and saves once if either changed anything. They used to save separately,
- * so the first load of every day wrote the whole profile twice
+ * Runs every daily system and saves once if any of them changed anything. They used to save
+ * separately, so the first load of every day wrote the whole profile several times
  */
 function runDailyChecks()
 {
-    // Both run unconditionally: || would skip the streak check whenever the reduction changed something
+    // All run unconditionally: || would skip the later checks whenever an earlier one changed something
     const bReduced = applyDailyLevelReduction();
     const bStreakChanged = checkStreakExpiry();
-    if (bReduced || bStreakChanged)
+    const bRefilled = refillDailyHearts();
+    if (bReduced || bStreakChanged || bRefilled)
         saveProfileData(window.profileData).catch(() => {});
 }
 
@@ -532,6 +561,7 @@ window.profileReady.then(() => {
     renderHeaderStats();
     createStreakPanel($("header-streak"), "streak");
     createStreakPanel($("header-gems"), "gems");
+    createHeartsPanel($("header-hearts"));
 });
 
 // Timers are throttled or paused in background tabs and across system sleep, and the timezone may

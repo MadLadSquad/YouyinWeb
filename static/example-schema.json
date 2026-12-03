@@ -15,6 +15,8 @@
    "frozenDays":[
       19648
    ],
+   "hearts":7,
+   "lastHeartsRefillDay":19651,
    "activityByDay":{
       "19649":1,
       "19650":3,

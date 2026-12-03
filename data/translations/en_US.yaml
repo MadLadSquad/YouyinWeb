@@ -62,7 +62,7 @@ streak_freeze_held_one:
 gems_label:
   other: "Gems"
 gems_panel_hint:
-  other: "Earned by finishing cards and phrases. Spend them on streak freezes."
+  other: "Earned by finishing cards and phrases. Spend them on streak freezes and hearts."
 streak_panel_none:
   other: "Meet your daily goal to start a streak."
 streak_panel_safe:
@@ -858,3 +858,17 @@ input-mode-romaji-hiragana:
   other: "Romaji → Hiragana"
 input-mode-romaji-katakana:
   other: "Romaji → Katakana"
+hearts-field:
+  other: "Hearts"
+hearts_panel_hint:
+  other: "Each mistake costs a heart. Refills to {max} at midnight."
+heart_cost_field:
+  other: "Price per heart"
+buy_heart_button:
+  other: "Buy a heart"
+hearts_full:
+  other: "Your hearts are already full"
+heart_too_expensive:
+  other: "You need {gems} more 💎"
+out_of_hearts_note:
+  other: "You're out of hearts. They refill at midnight, or you can buy one with gems."

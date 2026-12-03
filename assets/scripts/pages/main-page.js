@@ -252,7 +252,32 @@ function renderSessionIdle()
             .replace("{cards}", (cards === 1 ? lc.count_cards_one : lc.count_cards).replace("{count}", cards))
             .replace("{phrases}", (phrases === 1 ? lc.count_phrases_one : lc.count_phrases).replace("{count}", phrases));
     }
+
+    // Out of hearts: no new round until they refill at midnight or one is bought, so the start
+    // button is held back and the shop is offered right here instead
+    const bOutOfHearts = data.hearts <= 0;
+    const start = $("start-button");
+    if (start !== null)
+    {
+        start.disabled = bOutOfHearts;
+        start.title = bOutOfHearts ? lc.out_of_hearts_note : "";
+    }
+
+    const heartsNote = $("session-hearts-note");
+    if (heartsNote !== null)
+        heartsNote.hidden = !bOutOfHearts;
+
+    const buyHeartButton = $("session-buy-heart");
+    if (buyHeartButton !== null)
+    {
+        buyHeartButton.hidden = !bOutOfHearts;
+        buyHeartButton.textContent = `${lc.buy_heart_button} (${lc.gems_amount.replace("{gems}", heartCost())})`;
+        const blocker = heartPurchaseBlocker();
+        buyHeartButton.disabled = blocker !== "";
+        buyHeartButton.title = blocker;
+    }
 }
+window.renderSessionIdle = renderSessionIdle;
 
 /**
  * Updates the round progress strip under the header. The same counts the sidebar renders as text,
@@ -343,6 +368,13 @@ function writerOnMistake(strokeData)
         window.errors++;
         window.totalPhraseErrors++;
         window.totalSessionErrors++;
+
+        // Every counted error costs a heart, and the last one ends the round
+        if (spendHeart())
+        {
+            endRoundOutOfHearts();
+            return;
+        }
     }
 
     // Either use the number of cards or the phrase-local number
@@ -1480,6 +1512,35 @@ function writerBorderWidth()
     return (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.borderRightWidth) || 0);
 }
 
+let bEndingOutOfHearts = false;
+
+/**
+ * Ends the round the moment the last heart is spent. Leaves exactly the way the "End round" control
+ * does (see setupSessionEndButton below): the progress made so far is saved, but the round is not
+ * counted as completed. The idle screen it lands on holds the start button back until there are
+ * hearts again
+ */
+function endRoundOutOfHearts()
+{
+    // Further mistakes can still arrive while the write is in flight
+    if (bEndingOutOfHearts)
+        return;
+    bEndingOutOfHearts = true;
+
+    // Stop the writer taking strokes, so nothing else is scored on the way out
+    try
+    {
+        if (window.writer)
+            window.writer.cancelQuiz();
+    }
+    catch (e) {}
+
+    flushSessionTime();
+    saveProfileData(window.profileData).catch(() => {}).then(() => {
+        location.href = window.pageUrl("index");
+    });
+}
+
 /**
  * Wires the progress strip's "End round" control. Leaving mid-round navigates back to the landing
  * page, like the mobile Exit link. The progress made so far (time, knowledge changes, gems) is saved
@@ -1519,9 +1580,18 @@ function createStartButton()
     // pixel block. It is a normal button now.
     renderSessionIdle();
 
+    const buyHeartButton = $("session-buy-heart");
+    if (buyHeartButton !== null)
+        runEventAfterAnimation(buyHeartButton, "click", () => buyHeart());
+
     // When the button is clicked, we will create the writer view
     runEventAfterAnimation(startButton, "click", function(_)
     {
+        // The button is disabled with no hearts left, but a click can still be in flight from just
+        // before the last one was spent in another tab
+        if (window.profileData.hearts <= 0)
+            return;
+
         // On a phone, make the experience more immersive by removing all buttons from the header, except
         // for the main page link. Also, add an exit button, even though it does the same as clicking
         // the main page link. Decided by the layout breakpoint rather than the user agent, so tablets

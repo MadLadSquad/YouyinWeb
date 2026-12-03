@@ -124,7 +124,8 @@
       "scripts/components/char-loading-ui.js"
       "scripts/components/privacy-consent.js"
       "scripts/index.js"
-      "scripts/components/daily-streak.js") -}}
+      "scripts/components/daily-streak.js"
+      "scripts/components/hearts.js") -}}
   {{- $r := resources.Get . -}}
   {{- if not $r -}}{{- errorf "missing core script %s" . -}}{{- end -}}
   {{- $core = $core | append $r -}}

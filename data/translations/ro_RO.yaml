@@ -62,7 +62,7 @@ streak_freeze_held_one:
 gems_label:
   other: "Nestemate"
 gems_panel_hint:
-  other: "Câștigate prin finalizarea cardurilor și frazelor. Cheltuiește-le pe înghețări de serie."
+  other: "Câștigate prin finalizarea cardurilor și frazelor. Cheltuiește-le pe înghețări de serie și inimi."
 streak_panel_none:
   other: "Atinge-ți obiectivul zilnic pentru a începe o serie."
 streak_panel_safe:
@@ -858,3 +858,17 @@ input-mode-romaji-hiragana:
   other: "Romaji → Hiragana"
 input-mode-romaji-katakana:
   other: "Romaji → Katakana"
+hearts-field:
+  other: "Inimi"
+hearts_panel_hint:
+  other: "Fiecare greșeală costă o inimă. Se reumplu până la {max} la miezul nopții."
+heart_cost_field:
+  other: "Preț per inimă"
+buy_heart_button:
+  other: "Cumpără o inimă"
+hearts_full:
+  other: "Ai deja toate inimile"
+heart_too_expensive:
+  other: "Mai ai nevoie de {gems} 💎"
+out_of_hearts_note:
+  other: "Ai rămas fără inimi. Se reumplu la miezul nopții sau poți cumpăra una cu nestemate."

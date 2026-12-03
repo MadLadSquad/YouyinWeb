@@ -133,6 +133,15 @@ lc.streak_panel_protected = {{ partial "t.html" (dict "k" "streak_panel_protecte
 lc.streak_panel_at_risk = {{ partial "t.html" (dict "k" "streak_panel_at_risk" "loc" $.loc) | jsonify }};
 lc.theme_search_placeholder = {{ partial "t.html" (dict "k" "theme_search_placeholder" "loc" $.loc) | jsonify }};
 
+// app-bar hearts panel (hearts.js) and the practice page's out-of-hearts idle screen (main-page.js)
+lc.hearts_label = {{ partial "t.html" (dict "k" "hearts-field" "loc" $.loc) | jsonify }};
+lc.hearts_panel_hint = {{ partial "t.html" (dict "k" "hearts_panel_hint" "loc" $.loc) | jsonify }};
+lc.heart_cost_field = {{ partial "t.html" (dict "k" "heart_cost_field" "loc" $.loc) | jsonify }};
+lc.buy_heart_button = {{ partial "t.html" (dict "k" "buy_heart_button" "loc" $.loc) | jsonify }};
+lc.hearts_full = {{ partial "t.html" (dict "k" "hearts_full" "loc" $.loc) | jsonify }};
+lc.heart_too_expensive = {{ partial "t.html" (dict "k" "heart_too_expensive" "loc" $.loc) | jsonify }};
+lc.out_of_hearts_note = {{ partial "t.html" (dict "k" "out_of_hearts_note" "loc" $.loc) | jsonify }};
+
 // browser-support gate (browser-support.js). Read by key through window.lc[key] rather than as
 // lc.<key>, so a search for their uses won't find them. The nojs_* keys are HTML-only (noscript) and
 // are not needed here.

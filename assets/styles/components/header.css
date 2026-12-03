@@ -144,6 +144,38 @@ header {
     opacity: 0.55;
 }
 
+/* The hearts chip. A literal red rather than a palette colour, for the same reason the frozen days
+   are a literal ice blue: no palette field means "health", and it has to read as red on every
+   theme. Only the fill is tinted - the text stays --main-text-colour, which every palette already
+   guarantees against its own background, and a light tint of it keeps that contrast. */
+.chip.app-bar-stat-hearts {
+    --heart-colour: #e5484d;
+    background-color: color-mix(in srgb, var(--heart-colour) 16%, var(--main-background-colour));
+    color: var(--main-text-colour);
+}
+
+.app-bar-stat-hearts:hover,
+.app-bar-stat-hearts[aria-expanded="true"] {
+    background-color: color-mix(in srgb, var(--heart-colour) 26%, var(--main-background-colour));
+}
+
+/* A heart spent on a stroke error (spendHeart in hearts.js) */
+.app-bar-stat-hearts.is-losing {
+    animation: heart-lost 0.5s ease-out;
+}
+
+@keyframes heart-lost {
+    0%   { transform: scale(1); }
+    30%  { transform: scale(1.12); background-color: color-mix(in srgb, var(--heart-colour) 45%, var(--main-background-colour)); }
+    100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-bar-stat-hearts.is-losing {
+        animation: none;
+    }
+}
+
 /* The container select-box.js wraps a popup trigger in must not disturb the bar's flex row */
 .app-bar-end .list-select-container {
     display: inline-flex;
@@ -318,6 +350,12 @@ header {
 
 .streak-panel-slot-filled {
     background-color: var(--main-accent-colour);
+}
+
+/* The hearts panel's pips, in the chip's red */
+.heart-panel-slot-filled {
+    background-color: #e5484d;
+    box-shadow: none;
 }
 
 /* Styled here rather than borrowing .card-button-edit: button.css is a per-page stylesheet and this

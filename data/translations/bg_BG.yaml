@@ -62,7 +62,7 @@ streak_freeze_held_one:
 gems_label:
   other: "Диаманти"
 gems_panel_hint:
-  other: "Печелят се със завършване на карти и фрази. Харчат се за замразявания."
+  other: "Печелят се със завършване на карти и фрази. Харчат се за замразявания и сърца."
 streak_panel_none:
   other: "Изпълнете дневната си цел, за да започнете поредица."
 streak_panel_safe:
@@ -857,3 +857,17 @@ input-mode-romaji-hiragana:
   other: "Ромаджи → Хирагана"
 input-mode-romaji-katakana:
   other: "Ромаджи → Катакана"
+hearts-field:
+  other: "Сърца"
+hearts_panel_hint:
+  other: "Всяка грешка струва едно сърце. Попълват се до {max} в полунощ."
+heart_cost_field:
+  other: "Цена за сърце"
+buy_heart_button:
+  other: "Купи сърце"
+hearts_full:
+  other: "Сърцата Ви вече са пълни"
+heart_too_expensive:
+  other: "Нужни са Ви още {gems} 💎"
+out_of_hearts_note:
+  other: "Нямате повече сърца. Те се попълват в полунощ, или можете да купите сърце с диаманти."

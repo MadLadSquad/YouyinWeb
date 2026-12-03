@@ -509,6 +509,49 @@
     color: var(--muted-text);
 }
 
+/* Shown instead of a usable start button once the day's hearts are spent */
+#session-hearts-note {
+    max-width: 46ch;
+    margin-bottom: 1rem;
+    color: var(--main-text-colour);
+}
+
+#session-buy-heart {
+    margin: 0 0 1rem;
+    min-height: 44px;
+    padding: 0 1.25rem;
+}
+
+/* .card-button-edit sets a display of its own, which would beat the hidden attribute */
+#session-hearts-note[hidden],
+#session-buy-heart[hidden] {
+    display: none;
+}
+
+/* Both stay visibly dead while disabled, like the account shop's buy button (account.css): faded,
+   and with .card-button-edit's hover recolour and click ripple neutralised. pointer-events stays on
+   so the title explaining why still shows */
+#start-button:disabled,
+#session-buy-heart:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#start-button:disabled:hover,
+#start-button:disabled:active,
+#session-buy-heart:disabled:hover,
+#session-buy-heart:disabled:active {
+    color: var(--main-background-colour);
+    background-color: var(--main-accent-colour);
+    border-color: transparent;
+}
+
+#start-button:disabled:active::after,
+#session-buy-heart:disabled:active::after {
+    opacity: 0;
+    transition: 0s;
+}
+
 /* The start button used to be sized to the writer's square footprint by JS, which made it a
    several-hundred-pixel block. It is a normal (if generous) button now. */
 #start-button {

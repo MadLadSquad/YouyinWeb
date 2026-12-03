@@ -49,6 +49,10 @@
                     <p class="t-eyebrow">{{ partial "t.html" (dict "k" "session_ready_eyebrow") }}</p>
                     <h2 class="t-display" id="session-idle-title">{{ partial "t.html" (dict "k" "session_next_round") }}</h2>
                     <p class="t-body" id="session-queue-note"></p>
+                    <!-- Out-of-hearts state: renderSessionIdle in main-page.js shows these and holds the
+                         start button back while profileData.hearts is 0 -->
+                    <p class="t-body" id="session-hearts-note" hidden>{{ partial "t.html" (dict "k" "out_of_hearts_note") }}</p>
+                    <button type="button" id="session-buy-heart" class="card-button-edit centered" hidden></button>
                     <button id="start-button" class="card-button-edit centered large-button-text" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" spellcheck="false">
                         {{ partial "t.html" (dict "k" "start-button") }}
                     </button>

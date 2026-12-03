@@ -32,15 +32,21 @@
             </ul>
         </nav>
         <div class="app-bar-end">
-            <!-- Streak and gems are read from the profile that every page already loads; daily-streak.js
-                 and account.js write the two spans below on profileReady. The two marks are emoji rather
-                 than drawn icons, matching the fire burst the finished round throws and the ice cube in
-                 the freeze shop; the twemoji observer swaps each glyph for an SVG (see emoji.js).
-                 The flame carries an id of its own: renderHeaderStats greys it out until the day is
-                 banked, and it has to address the wrapper because the glyph inside is replaced. -->
+            <!-- Streak, hearts and gems are read from the profile that every page already loads;
+                 daily-streak.js and account.js write the spans below on profileReady. The marks are
+                 emoji rather than drawn icons, matching the fire burst the finished round throws and
+                 the ice cube in the freeze shop; the twemoji observer swaps each glyph for an SVG (see
+                 emoji.js). The flame and the heart carry ids of their own: renderHeaderStats greys the
+                 flame out until the day is banked and the heart once none are left, and it has to
+                 address the wrapper because the glyph inside is replaced. The heart chip opens the
+                 panel hearts.js builds. -->
             <button type="button" class="chip chip-accent app-bar-stat" id="header-streak" aria-haspopup="dialog" aria-expanded="false" title="{{ partial "t.html" (dict "k" "streak-field") }}">
                 <span class="app-bar-stat-emoji" id="header-streak-emoji" aria-hidden="true">🔥</span>
                 <b id="header-streak-value">0</b>
+            </button>
+            <button type="button" class="chip app-bar-stat app-bar-stat-hearts" id="header-hearts" aria-haspopup="dialog" aria-expanded="false" title="{{ partial "t.html" (dict "k" "hearts-field") }}">
+                <span class="app-bar-stat-emoji" id="header-hearts-emoji" aria-hidden="true">❤️</span>
+                <b id="header-hearts-value">10</b>
             </button>
             <button type="button" class="chip app-bar-stat" id="header-gems" aria-haspopup="dialog" aria-expanded="false" title="{{ partial "t.html" (dict "k" "gems-field") }}">
                 <span class="app-bar-stat-emoji" aria-hidden="true">💎</span>

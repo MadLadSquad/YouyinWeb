@@ -28,6 +28,10 @@ window.STREAK_GOAL_MAX = 30;
 
 // A streak freeze costs this many days of practice at the user's own daily goal
 window.STREAK_FREEZE_COST_DAYS = 4;
+
+// Hearts the user starts every day with. Each counted stroke error in a round costs one, a round
+// ends when they run out, and bought hearts never take the count past this
+window.MAX_HEARTS = 10;
 // ---------------------------------- CONSTANT BLOCK END ----------------------------------
 
 // In-memory copy of the user's profile data. It is loaded from IndexedDB once at startup (see
@@ -460,7 +464,7 @@ function mergeProfileEntries(base, local, fresh, keyOf)
 }
 
 // Profile fields that accumulate, so concurrent changes from two tabs add up instead of one winning
-const PROFILE_COUNTERS = ["sessions", "totalTimeInSessions", "gems", "streakFreezes"];
+const PROFILE_COUNTERS = ["sessions", "totalTimeInSessions", "gems", "streakFreezes", "hearts"];
 
 /**
  * Three-way merge of a stale tab's profile into the one stored by another tab. Counters (and the
@@ -485,6 +489,8 @@ function mergeProfiles(base, local, fresh)
     }
     merged.gems = Math.max(0, merged.gems || 0);
     merged.streakFreezes = Math.min(Math.max(merged.streakFreezes || 0, 0), window.MAX_STREAK_FREEZES);
+    // Two tabs that both refilled at midnight add up past the maximum; the clamp brings it back
+    merged.hearts = Math.min(Math.max(merged.hearts || 0, 0), window.MAX_HEARTS);
 
     const activity = Object.assign({}, fresh.activityByDay);
     const localActivity = local.activityByDay || {};
@@ -616,6 +622,16 @@ function streakFreezeCost(goal)
 {
     return window.STREAK_FREEZE_COST_DAYS * window.GEMS_PER_ITEM *
         (window.MAX_SESSION_REVISION_ITEMS * 2) * goal;
+}
+
+/**
+ * Price of one heart, in gems: everything a full round can pay out, a whole batch of cards and
+ * phrases. A heart therefore costs one round's worth of work, whatever the deck's size
+ * @returns { number } - The cost in gems
+ */
+function heartCost()
+{
+    return window.GEMS_PER_ITEM * window.MAX_SESSION_REVISION_ITEMS * 2;
 }
 
 /**
@@ -928,6 +944,8 @@ async function main()
             streakFreezes: 0,
             streakGoal: 0,
             frozenDays: [],
+            hearts: window.MAX_HEARTS,
+            lastHeartsRefillDay: localDayIndex(new Date()),
         };
         bProfileChanged = true;
     }
@@ -992,6 +1010,14 @@ async function main()
     if (!Array.isArray(window.profileData["frozenDays"]))
     {
         window.profileData["frozenDays"] = [];
+        bProfileChanged = true;
+    }
+
+    // Users from before hearts: a full set, counted as today's refill
+    if (typeof window.profileData["hearts"] !== "number")
+    {
+        window.profileData["hearts"] = window.MAX_HEARTS;
+        window.profileData["lastHeartsRefillDay"] = localDayIndex(new Date());
         bProfileChanged = true;
     }
 
