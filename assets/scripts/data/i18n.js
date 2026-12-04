@@ -142,6 +142,14 @@ lc.hearts_full = {{ partial "t.html" (dict "k" "hearts_full" "loc" $.loc) | json
 lc.heart_too_expensive = {{ partial "t.html" (dict "k" "heart_too_expensive" "loc" $.loc) | jsonify }};
 lc.out_of_hearts_note = {{ partial "t.html" (dict "k" "out_of_hearts_note" "loc" $.loc) | jsonify }};
 
+// the out-of-hearts popup that pauses a round (showOutOfHeartsModal in main-page.js)
+lc.out_of_hearts_title = {{ partial "t.html" (dict "k" "out_of_hearts_title" "loc" $.loc) | jsonify }};
+lc.out_of_hearts_body = {{ partial "t.html" (dict "k" "out_of_hearts_body" "loc" $.loc) | jsonify }};
+lc.out_of_hearts_continue = {{ partial "t.html" (dict "k" "out_of_hearts_continue" "loc" $.loc) | jsonify }};
+lc.out_of_hearts_continue_blocked = {{ partial "t.html" (dict "k" "out_of_hearts_continue_blocked" "loc" $.loc) | jsonify }};
+lc.out_of_hearts_cannot_buy = {{ partial "t.html" (dict "k" "out_of_hearts_cannot_buy" "loc" $.loc) | jsonify }};
+lc.session_end_round = {{ partial "t.html" (dict "k" "session_end_round" "loc" $.loc) | jsonify }};
+
 // browser-support gate (browser-support.js). Read by key through window.lc[key] rather than as
 // lc.<key>, so a search for their uses won't find them. The nojs_* keys are HTML-only (noscript) and
 // are not needed here.

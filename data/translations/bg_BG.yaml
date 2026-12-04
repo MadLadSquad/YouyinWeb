@@ -93,8 +93,6 @@ marketplace_subtitle:
   other: "Готови тестета, поддържани в публичното хранилище."
 new_deck_upload_title:
   other: "Имате тесте за споделяне?"
-session_ready_eyebrow:
-  other: "Готови ли сте?"
 session_next_round:
   other: "Следваща серия"
 session_queue_note:
@@ -871,3 +869,13 @@ heart_too_expensive:
   other: "Нужни са Ви още {gems} 💎"
 out_of_hearts_note:
   other: "Нямате повече сърца. Те се попълват в полунощ, или можете да купите сърце с диаманти."
+out_of_hearts_title:
+  other: "Нямате повече сърца"
+out_of_hearts_body:
+  other: "С тази грешка изразходихте последното си сърце. Купете още с диаманти, за да продължите, или прекратете серията тук. Напредъкът Ви дотук се запазва и в двата случая."
+out_of_hearts_continue:
+  other: "Продължи серията"
+out_of_hearts_continue_blocked:
+  other: "Купете сърце, за да продължите"
+out_of_hearts_cannot_buy:
+  other: "Нямате достатъчно диаманти за сърце. Сърцата Ви се попълват в полунощ."

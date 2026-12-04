@@ -495,10 +495,6 @@
     gap: 0.125rem;
 }
 
-#session-idle .t-eyebrow {
-    margin-bottom: 0.75rem;
-}
-
 #session-idle-title {
     margin-bottom: 0.75rem;
 }
@@ -548,6 +544,162 @@
 
 #start-button:disabled:active::after,
 #session-buy-heart:disabled:active::after {
+    opacity: 0;
+    transition: 0s;
+}
+
+/* ------------------------------- Out-of-hearts popup -------------------------------- */
+/* Raised mid-round when the last heart is spent (showOutOfHeartsModal in main-page.js). Reuses the
+   .char-load-* modal chrome; sits with the streak-goal prompt (2100), below the privacy gate (2200)
+   and the tutorial (3000). The hearts are the app-bar chip's literal red, for the reason given in
+   header.css. */
+.out-of-hearts-overlay {
+    z-index: 2100;
+}
+
+.out-of-hearts-box {
+    --heart-colour: #e5484d;
+}
+
+/* Sized so all ten fit one row of the 420px box; a phone too narrow for that gets two even rows of
+   five rather than a lone heart wrapping onto a line of its own */
+.out-of-hearts-slots {
+    --slot-size: 1.75rem;
+    --slot-gap: 0.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--slot-gap);
+    margin: 0 auto 0.25rem;
+}
+
+@media (max-width: 30rem) {
+    .out-of-hearts-slots {
+        max-width: calc(5 * var(--slot-size) + 4 * var(--slot-gap));
+    }
+}
+
+/* The glyph inside is swapped for a twemoji <img> by the emoji observer, so everything is set on the
+   wrapper: the filter and the transforms apply to whichever of the two it holds */
+.out-of-hearts-slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--slot-size);
+    height: var(--slot-size);
+    font-size: 1.35rem;
+    line-height: 1;
+    transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
+.out-of-hearts-slot img {
+    width: 1.35rem;
+    height: 1.35rem;
+}
+
+.out-of-hearts-slot.is-empty {
+    filter: grayscale(1);
+    opacity: 0.25;
+}
+
+/* A heart just bought: it pops into its slot with a little overshoot while a red ring bursts out
+   behind it */
+.out-of-hearts-slot.is-new {
+    animation: heart-gained 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.out-of-hearts-slot.is-new::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--heart-colour);
+    opacity: 0;
+    pointer-events: none;
+    animation: heart-gained-ring 0.6s ease-out;
+}
+
+@keyframes heart-gained {
+    0%   { transform: scale(0.2) rotate(-18deg); opacity: 0; }
+    55%  { transform: scale(1.35) rotate(6deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+@keyframes heart-gained-ring {
+    0%   { transform: scale(0.4); opacity: 0.9; }
+    100% { transform: scale(1.9); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .out-of-hearts-slot.is-new,
+    .out-of-hearts-slot.is-new::after {
+        animation: none;
+    }
+}
+
+.out-of-hearts-count {
+    margin: 0 0 1rem;
+    color: var(--main-text-colour);
+}
+
+.out-of-hearts-wallet {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+#out-of-hearts-buy {
+    min-height: 44px;
+    padding: 0 1.25rem;
+}
+
+.out-of-hearts-blocker {
+    margin: 0 0 0.5rem;
+    color: var(--muted-text);
+}
+
+.out-of-hearts-blocker[hidden] {
+    display: none;
+}
+
+.out-of-hearts-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--hairline);
+}
+
+.out-of-hearts-actions .card-button-edit {
+    flex: 1 1 9rem;
+    min-height: 44px;
+    margin: 0;
+}
+
+/* Visibly dead while disabled, like the idle screen's buttons above: faded, with .card-button-edit's
+   hover recolour and click ripple neutralised. pointer-events stays on so the title still shows */
+#out-of-hearts-buy:disabled,
+#out-of-hearts-continue:disabled,
+#out-of-hearts-end:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#out-of-hearts-buy:disabled:hover,
+#out-of-hearts-buy:disabled:active,
+#out-of-hearts-continue:disabled:hover,
+#out-of-hearts-continue:disabled:active {
+    color: var(--on-accent);
+    background-color: var(--main-accent-colour);
+    border-color: transparent;
+}
+
+#out-of-hearts-buy:disabled:active::after,
+#out-of-hearts-continue:disabled:active::after,
+#out-of-hearts-end:disabled:active::after {
     opacity: 0;
     transition: 0s;
 }

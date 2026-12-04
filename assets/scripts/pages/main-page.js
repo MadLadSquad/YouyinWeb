@@ -356,6 +356,8 @@ function setSessionProgressVisible(visible)
 
 function writerOnMistake(strokeData)
 {
+    let bOutOfHearts = false;
+
     // Error calculation and display
     if (strokeData.isBackwards)
         window.backwardsErrors++;
@@ -369,12 +371,9 @@ function writerOnMistake(strokeData)
         window.totalPhraseErrors++;
         window.totalSessionErrors++;
 
-        // Every counted error costs a heart, and the last one ends the round
-        if (spendHeart())
-        {
-            endRoundOutOfHearts();
-            return;
-        }
+        // Every counted error costs a heart. The last one pauses the round on the out-of-hearts
+        // popup, raised below once the counters have caught up with this error
+        bOutOfHearts = spendHeart();
     }
 
     // Either use the number of cards or the phrase-local number
@@ -392,6 +391,9 @@ function writerOnMistake(strokeData)
     // widget already shows it, so omit it here to avoid two identical counters
     $("character-info-widget-errors").textContent = cardSidebarText(num);
     renderSessionProgress();
+
+    if (bOutOfHearts)
+        showOutOfHeartsModal();
 }
 
 function writerOnCorrectStroke(_)
@@ -1238,6 +1240,13 @@ function flushSessionTime()
     if (!window.bInTest)
         return;
 
+    // Paused on the out-of-hearts popup: that time is not practice
+    if (bRoundPausedForHearts)
+    {
+        window.sessionTime = Date.now();
+        return;
+    }
+
     const now = Date.now();
     const elapsed = now - window.sessionTime;
     window.profileData.totalTimeInSessions += elapsed;
@@ -1514,15 +1523,21 @@ function writerBorderWidth()
 
 let bEndingOutOfHearts = false;
 
+// True while the out-of-hearts popup is up. The round is paused for as long as it is: the writer
+// sits underneath the overlay and the time spent deciding is not counted (see flushSessionTime)
+let bRoundPausedForHearts = false;
+
+const OUT_OF_HEARTS_OVERLAY_ID = "out-of-hearts-prompt";
+
 /**
- * Ends the round the moment the last heart is spent. Leaves exactly the way the "End round" control
- * does (see setupSessionEndButton below): the progress made so far is saved, but the round is not
- * counted as completed. The idle screen it lands on holds the start button back until there are
- * hearts again
+ * Leaves the round after the last heart was spent and the user chose not to buy more. Leaves exactly
+ * the way the "End round" control does (see setupSessionEndButton below): the progress made so far is
+ * saved, but the round is not counted as completed. The idle screen it lands on holds the start
+ * button back until there are hearts again
  */
-function endRoundOutOfHearts()
+function leaveRoundOutOfHearts()
 {
-    // Further mistakes can still arrive while the write is in flight
+    // A second click can still arrive while the write is in flight
     if (bEndingOutOfHearts)
         return;
     bEndingOutOfHearts = true;
@@ -1535,10 +1550,150 @@ function endRoundOutOfHearts()
     }
     catch (e) {}
 
+    // Still paused here, so this banks nothing for the time the popup was up
     flushSessionTime();
     saveProfileData(window.profileData).catch(() => {}).then(() => {
         location.href = window.pageUrl("index");
     });
+}
+
+/**
+ * Pauses the round the moment the last heart is spent and offers the shop: hearts can be bought one
+ * at a time, each popping into its slot, and once there is at least one the round can carry on from
+ * the very stroke it stopped at. With no hearts the continue button stays disabled, so ending the
+ * round is the only way out. There is deliberately no Esc handler and no close affordance.
+ *
+ * The writer's quiz is left running underneath: the overlay covers the whole page, so no stroke can
+ * reach it, and continuing needs nothing more than taking the overlay down. Reuses the .char-load-*
+ * modal chrome the streak-goal prompt and the download modal share
+ */
+function showOutOfHeartsModal()
+{
+    if (!document.body || $(OUT_OF_HEARTS_OVERLAY_ID) !== null || bEndingOutOfHearts)
+        return;
+
+    // Bank the time up to the last stroke; the clock stays stopped until the round continues
+    flushSessionTime();
+    bRoundPausedForHearts = true;
+
+    const overlay = document.createElement("div");
+    overlay.id = OUT_OF_HEARTS_OVERLAY_ID;
+    overlay.className = "char-load-overlay out-of-hearts-overlay";
+    overlay.setAttribute("role", "alertdialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "out-of-hearts-title");
+    overlay.setAttribute("aria-describedby", "out-of-hearts-body");
+
+    const box = addElement("div", "", "", "char-load-box out-of-hearts-box", "", overlay);
+    addElement("h2", lc.out_of_hearts_title, "out-of-hearts-title", "char-load-title", "", box);
+    addElement("p", lc.out_of_hearts_body, "out-of-hearts-body", "char-load-subtitle", "", box);
+
+    // One slot per heart the wallet can hold. Built once and only re-classed afterwards, so the
+    // twemoji observer swaps each glyph a single time and a newly filled slot can animate
+    const slots = addElement("div", "", "", "out-of-hearts-slots", "", box);
+    slots.setAttribute("aria-hidden", "true");
+    const slotEls = [];
+    for (let i = 0; i < window.MAX_HEARTS; i++)
+        slotEls.push(addElement("span", "❤️", "", "out-of-hearts-slot", "", slots));
+
+    // Announced on every purchase, since the slots themselves are hidden from assistive tech
+    const count = addElement("p", "", "", "t-num out-of-hearts-count", "", box);
+    count.setAttribute("aria-live", "polite");
+
+    const wallet = addElement("div", "", "", "out-of-hearts-wallet", "", box);
+    addElement("span", lc.gems_label, "", "stat-label", "", wallet);
+    const gems = addElement("span", "", "", "chip chip-accent", "", wallet);
+
+    const buy = addElement("button", "", "out-of-hearts-buy", "card-button-edit", "", box);
+    buy.type = "button";
+
+    // Why nothing can be bought, spelled out rather than left to a disabled button's tooltip, which
+    // touch screens never show
+    const blockerNote = addElement("p", "", "", "t-meta out-of-hearts-blocker", "", box);
+
+    const actions = addElement("div", "", "", "out-of-hearts-actions", "", box);
+    const end = addElement("button", lc.session_end_round, "out-of-hearts-end", "card-button-edit card-button-secondary", "", actions);
+    end.type = "button";
+    const resume = addElement("button", lc.out_of_hearts_continue, "out-of-hearts-continue", "card-button-edit", "", actions);
+    resume.type = "button";
+
+    let shownHearts = window.profileData.hearts;
+
+    function render()
+    {
+        const data = window.profileData;
+
+        slotEls.forEach((slot, i) => {
+            const bFilled = i < data.hearts;
+            slot.classList.toggle("is-empty", !bFilled);
+
+            // Only hearts that were not there at the last render pop in. Restarted the same way as the
+            // app-bar chip's loss pulse (spendHeart): drop the class and force a reflow
+            if (bFilled && i >= shownHearts)
+            {
+                slot.classList.remove("is-new");
+                void slot.offsetWidth;
+                slot.classList.add("is-new");
+            }
+            else if (!bFilled)
+                slot.classList.remove("is-new");
+        });
+        shownHearts = data.hearts;
+
+        count.textContent = `${data.hearts}/${window.MAX_HEARTS}`;
+        gems.textContent = data.gems;
+        buy.textContent = `${lc.buy_heart_button} (${lc.gems_amount.replace("{gems}", heartCost())})`;
+
+        const blocker = heartPurchaseBlocker();
+        buy.disabled = blocker !== "";
+        buy.title = blocker;
+
+        // A wallet too poor for a heart while none are left is the dead end: say so plainly
+        blockerNote.textContent = data.hearts <= 0 && blocker !== "" ? lc.out_of_hearts_cannot_buy : "";
+        blockerNote.hidden = blockerNote.textContent === "";
+
+        resume.disabled = data.hearts <= 0;
+        resume.title = resume.disabled ? lc.out_of_hearts_continue_blocked : "";
+    }
+
+    // Repaint with every readout on the page, so a midnight refill (runDailyChecks) or a heart bought
+    // from the app-bar panel in the meantime shows up here too
+    streakPanelRenderers.push(render);
+
+    function close()
+    {
+        const index = streakPanelRenderers.indexOf(render);
+        if (index !== -1)
+            streakPanelRenderers.splice(index, 1);
+        overlay.remove();
+    }
+
+    buy.addEventListener("click", function() {
+        // buyHeart repaints through refreshStreakReadouts, which now includes render above
+        if (buyHeart() && !resume.disabled)
+            resume.focus();
+    });
+
+    end.addEventListener("click", function() {
+        end.disabled = true;
+        resume.disabled = true;
+        leaveRoundOutOfHearts();
+    });
+
+    resume.addEventListener("click", function() {
+        // Checked again rather than trusted from the button: another tab may have spent the hearts
+        if (window.profileData.hearts <= 0)
+            return;
+
+        close();
+        bRoundPausedForHearts = false;
+        window.sessionTime = Date.now();
+    });
+
+    render();
+    document.body.appendChild(overlay);
+    trapModalFocus(overlay);
+    (buy.disabled ? end : buy).focus();
 }
 
 /**

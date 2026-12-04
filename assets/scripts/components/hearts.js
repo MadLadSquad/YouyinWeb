@@ -27,7 +27,7 @@ function refillDailyHearts()
 /**
  * Spends one heart for a counted stroke error. Mutates the profile in place without saving, like
  * awardItemGems - the round saves when it ends, when the tab is hidden, or when this empties the
- * wallet (see endRoundOutOfHearts in main-page.js)
+ * wallet (see showOutOfHeartsModal in main-page.js)
  * @returns { boolean } - True when the user is now out of hearts
  */
 function spendHeart()
@@ -50,7 +50,8 @@ function spendHeart()
 
 /**
  * Buys one heart. The checks are repeated here rather than trusted from a disabled button, the same
- * way buyStreakFreeze does: both the app-bar panel and the practice page's idle screen sell them
+ * way buyStreakFreeze does: the app-bar panel, the practice page's idle screen and its out-of-hearts
+ * popup all sell them
  * @returns { boolean } - True when a heart was actually bought
  */
 function buyHeart()
@@ -67,7 +68,8 @@ function buyHeart()
     saveProfileData(data).catch(reportSaveFailure);
     refreshStreakReadouts();
 
-    // The practice page's idle screen holds the start button back at zero hearts; let it go
+    // The practice page's idle screen holds the start button back at zero hearts; let it go. The
+    // out-of-hearts popup mid-round repaints through refreshStreakReadouts above
     if (window.renderSessionIdle)
         window.renderSessionIdle();
     return true;

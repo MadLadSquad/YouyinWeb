@@ -93,8 +93,6 @@ marketplace_subtitle:
   other: "Pachete gata făcute, menținute în depozitul public de pachete."
 new_deck_upload_title:
   other: "Ai un pachet de împărtășit?"
-session_ready_eyebrow:
-  other: "Gata oricând ești pregătit"
 session_next_round:
   other: "Runda următoare"
 session_queue_note:
@@ -872,3 +870,13 @@ heart_too_expensive:
   other: "Mai ai nevoie de {gems} 💎"
 out_of_hearts_note:
   other: "Ai rămas fără inimi. Se reumplu la miezul nopții sau poți cumpăra una cu nestemate."
+out_of_hearts_title:
+  other: "Ai rămas fără inimi"
+out_of_hearts_body:
+  other: "Greșeala aceasta ți-a consumat ultima inimă. Cumpără mai multe cu nestemate ca să continui sau încheie runda aici. Progresul de până acum se păstrează oricum."
+out_of_hearts_continue:
+  other: "Continuă runda"
+out_of_hearts_continue_blocked:
+  other: "Cumpără o inimă ca să continui"
+out_of_hearts_cannot_buy:
+  other: "Nu ai destule nestemate pentru o inimă. Inimile se reumplu la miezul nopții."
