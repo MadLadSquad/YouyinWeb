@@ -151,7 +151,7 @@ streak_goal_sessions_one:
 streak_goal_modal_title:
   other: "Setează-ți obiectivul zilnic"
 streak_goal_modal_body:
-  other: "Câte runde de recapitulare pe zi îți propui? {brand} folosește acest număr pentru a stabili prețul înghețărilor de serie și îl poți schimba oricând din pagina contului tău."
+  other: "Câte runde de recapitulare pe zi îți propui? {brand} folosește acest număr pentru a stabili prețul înghețărilor de serie și îl poți schimba oricând din Setări."
 streak_goal_modal_confirm:
   other: "Setează obiectivul"
 streak_freeze_needs_goal:
@@ -553,17 +553,17 @@ privacy_hero_eyebrow:
 privacy_hero_title:
   other: "Politică de confidențialitate"
 privacy_last_updated:
-  other: "Ultima actualizare: 3 decembrie 2026"
+  other: "Ultima actualizare: 16 decembrie 2026"
 privacy_hero_lead:
-  other: "{brand} este construit pe o arhitectură orientată spre stocare locală și confidențialitate prin design. Progresul tău de învățare, cardurile personalizate și preferințele sunt stocate exclusiv pe propriul dispozitiv și nu sunt niciodată transmise către un server la distanță."
+  other: "{brand} este construit cu stocarea locală pe primul loc. Fără cont, progresul tău de învățare, cardurile personalizate și preferințele sunt stocate exclusiv pe propriul dispozitiv și nu sunt niciodată transmise către serverele noastre. Dacă alegi să te autentifici cu un Heapforge ID, pachetul, progresul și setările tale sunt păstrate în contul tău, pentru a te urma și pe celelalte dispozitive."
 privacy_hl_local_title:
-  other: "Stocare 100% locală"
+  other: "Local în mod implicit"
 privacy_hl_local_desc:
-  other: "Toate cardurile, frazele, statisticile și istoricul seriei se află în IndexedDB-ul browserului tău."
+  other: "Fără cont, toate cardurile, frazele, statisticile și istoricul seriei se află în IndexedDB-ul browserului tău."
 privacy_hl_noacct_title:
-  other: "Fără conturi sau înregistrare"
+  other: "Contul este opțional"
 privacy_hl_noacct_desc:
-  other: "Folosește {brand} liber, fără a crea un cont, fără a furniza o adresă de e-mail sau a seta o parolă."
+  other: "Folosește {brand} liber, fără cont. Autentifică-te cu un Heapforge ID doar dacă vrei ca progresul să fie în contul tău sau dacă vrei Plus."
 privacy_hl_notrack_title:
   other: "Fără urmărire sau reclame"
 privacy_hl_notrack_desc:
@@ -669,7 +669,7 @@ privacy_s5_2_p1:
 privacy_s5_2_p2:
   other: "Pentru mai multe informații, consultați Politica de confidențialitate Google ({google_policy}) și Notificarea privind confidențialitatea Google Cloud ({google_cloud_notice})."
 privacy_s5_3_title:
-  other: "5.3 Alți destinatari"
+  other: "5.6 Alți destinatari"
 privacy_s5_3_p1:
   other: "De asemenea, putem partaja anumite date cu caracter personal cu:"
 privacy_s5_3_li1:
@@ -880,3 +880,388 @@ out_of_hearts_continue_blocked:
   other: "Cumpără o inimă ca să continui"
 out_of_hearts_cannot_buy:
   other: "Nu ai destule nestemate pentru o inimă. Inimile se reumplu la miezul nopții."
+
+# Accounts and Plus (scripts/components/account.js, sync.js, plus-gate.js, server-round.js,
+# scripts/pages/account-plus.js)
+account_log_in:
+  other: "Autentificare"
+account_register:
+  other: "Înregistrare"
+account_sign_out:
+  other: "Deconectare"
+account_banner_dismiss:
+  other: "Închide"
+account_billing_updated:
+  other: "Datele de facturare au fost actualizate."
+account_checkout_success:
+  other: "Bun venit în Plus! Îți mulțumim că susții {brand}."
+account_checkout_cancelled:
+  other: "Plata a fost anulată. Nu s-a perceput nimic."
+account_checkout_unavailable:
+  other: "Plata nu a putut fi deschisă acum. Ești autentificat: încearcă din nou să iei Plus din pagina contului."
+account_error_generic:
+  other: "Ceva nu a mers bine. Te rugăm să încerci din nou."
+account_error_network:
+  other: "Serverele {brand} nu au putut fi contactate. Verifică-ți conexiunea și încearcă din nou."
+account_error_rate_limited:
+  other: "Prea multe cereri. Așteaptă puțin și încearcă din nou."
+account_error_upstream:
+  other: "Un serviciu de care depinde {brand} nu răspunde. Te rugăm să încerci mai târziu."
+account_import_title:
+  other: "Aduci pachetul de pe acest dispozitiv în contul tău?"
+account_import_body:
+  other: "Pe acest dispozitiv există {cards} și {phrases} care nu sunt încă în contul tău."
+account_import_note:
+  other: "Pachetul și setările pot fi aduse o singură dată. Nestematele, seria și inimile aparțin contului și nu sunt transferate."
+account_import_accept:
+  other: "Adaugă în contul meu"
+account_import_skip:
+  other: "Nu acum"
+account_import_button:
+  other: "Adu pachetul de pe acest dispozitiv"
+account_import_done:
+  other: "{count} elemente au fost adăugate în contul tău."
+account_loading_title:
+  other: "Se încarcă contul tău"
+account_loading_body:
+  other: "Se descarcă pachetele și progresul tău…"
+account_not_enough_gems:
+  other: "Nu ai destule nestemate."
+account_restricted_banned:
+  other: "Acest cont a fost blocat. Exersarea și modificările sunt dezactivate."
+account_restricted_suspended:
+  other: "Acest cont este suspendat până la {date}. Până atunci nu poți exersa sau face modificări."
+account_session_ended:
+  other: "Ai fost deconectat. Acest dispozitiv folosește din nou profilul său local."
+account_signed_in:
+  other: "Autentificat ca {name}."
+account_signin_failed:
+  other: "Autentificarea a eșuat. Te rugăm să încerci din nou."
+account_signin_expired:
+  other: "Autentificarea a durat prea mult. Te rugăm să încerci din nou."
+account_signin_cancelled:
+  other: "Autentificarea a fost anulată."
+account_unreachable:
+  other: "Contul tău nu a putut fi încărcat. Deocamdată folosești profilul local al acestui dispozitiv."
+anki_import_button:
+  other: "Importă un pachet Anki"
+anki_import_running:
+  other: "Se importă pachetul Anki…"
+anki_import_done:
+  other: "{count} elemente au fost adăugate din Anki ({skipped} omise)."
+anki_import_invalid:
+  other: "Acest fișier nu este un pachet Anki care poate fi citit."
+anki_import_too_large:
+  other: "Acest pachet Anki este prea mare pentru a fi importat."
+anki_needs_sync:
+  other: "Pachetele Anki sunt importate în contul tău. Activează sincronizarea între dispozitive în Setări pentru a le vedea aici."
+dialog_cancel:
+  other: "Anulează"
+out_of_hearts_plus:
+  other: "Cu Plus, greșelile nu te costă niciodată o inimă."
+out_of_hearts_plus_lapsed:
+  other: "Abonamentul Plus a expirat. Abonează-te din nou pentru vieți nelimitate."
+plus_badge:
+  other: "Plus"
+plus_get:
+  other: "Ia Plus"
+plus_already_subscribed:
+  other: "Ai deja Plus."
+plus_banner_grace:
+  other: "Ultima plată pentru Plus a eșuat. Actualizează metoda de plată până la {date} pentru a păstra viețile nelimitate, sincronizarea și celelalte funcții Plus."
+plus_banner_lapsed:
+  other: "Abonamentul Plus s-a încheiat. Sincronizarea, viețile nelimitate, mementourile și statisticile sunt suspendate până te abonezi din nou."
+plus_buy_monthly:
+  other: "Lunar · {price}"
+plus_buy_yearly:
+  other: "Anual · {price}"
+plus_cancel:
+  other: "Anulează abonamentul"
+plus_cancel_confirm_title:
+  other: "Anulezi Plus?"
+plus_cancel_confirm_body:
+  other: "Păstrezi Plus până la {date}, iar după aceea nu se va reînnoi. Îl poți relua oricând până atunci."
+plus_cancel_confirm_button:
+  other: "Anulează abonamentul"
+plus_cancel_done:
+  other: "Abonamentul a fost anulat. Plus rămâne activ până la {date}."
+plus_card_header:
+  other: "{brand} Plus"
+plus_device_last_seen:
+  other: "Văzut ultima dată: {date}"
+plus_device_remove:
+  other: "Elimină"
+plus_device_remove_title:
+  other: "Elimini acest dispozitiv?"
+plus_device_remove_body:
+  other: "{name} va fi deconectat din contul tău."
+plus_device_rename:
+  other: "Numele dispozitivului"
+plus_device_renamed:
+  other: "Dispozitivul a fost redenumit."
+plus_device_this:
+  other: "Acest dispozitiv"
+plus_devices_example:
+  other: "Acest browser"
+plus_devices_label:
+  other: "Dispozitive"
+plus_devices_description:
+  other: "Dispozitivele autentificate în contul tău."
+plus_email_label:
+  other: "Mementouri prin e-mail"
+plus_email_description:
+  other: "Un e-mail în zilele în care nu ai exersat încă, înainte ca seria ta să fie în pericol."
+plus_hearts_label:
+  other: "Inimi"
+plus_hearts_description:
+  other: "Joacă cu inimi: fiecare greșeală costă una. Dezactivează pentru vieți nelimitate."
+plus_invoice_paid:
+  other: "Plătită"
+plus_invoice_open:
+  other: "De plată"
+plus_invoice_void:
+  other: "Anulată"
+plus_invoice_uncollectible:
+  other: "Neplătită"
+plus_invoice_draft:
+  other: "Ciornă"
+plus_invoice_view:
+  other: "Vezi"
+plus_invoices_header:
+  other: "Facturi"
+plus_locked_free:
+  other: "Abonează-te la Plus pentru a debloca această funcție."
+plus_locked_lapsed:
+  other: "Abonamentul Plus a expirat. Abonează-te din nou pentru a recupera această funcție."
+plus_locked_signed_out:
+  other: "Autentifică-te și ia Plus pentru a folosi această funcție."
+plus_manage_billing:
+  other: "Gestionează facturarea"
+plus_perk_lives:
+  other: "Vieți nelimitate"
+plus_perk_sync:
+  other: "Pachete și setări sincronizate pe toate dispozitivele tale"
+plus_perk_stats:
+  other: "Statistici detaliate și un plan de recapitulare"
+plus_perk_anki:
+  other: "Importul pachetelor Anki"
+plus_perk_reminders:
+  other: "Mementouri prin e-mail și în browser"
+plus_plan_header:
+  other: "Plan de recapitulare"
+plus_plan_next:
+  other: "Urmează"
+plus_plan_due:
+  other: "{count} elemente trebuie recapitulate acum."
+plus_plan_due_one:
+  other: "1 element trebuie recapitulat acum."
+plus_plan_due_now:
+  other: "De recapitulat acum"
+plus_plan_empty:
+  other: "Nimic de recapitulat încă. Joacă o rundă pentru a-ți începe planul."
+plus_push_label:
+  other: "Notificări în browser"
+plus_push_description:
+  other: "Mementouri ca notificări pe acest dispozitiv."
+plus_push_blocked:
+  other: "Notificările sunt blocate pentru acest site. Permite-le din setările browserului."
+plus_push_failed:
+  other: "Notificările nu au putut fi activate pe acest dispozitiv."
+plus_push_unsupported:
+  other: "Acest browser nu poate primi notificări."
+plus_quiet_label:
+  other: "Ore de liniște"
+plus_quiet_description:
+  other: "Fără notificări între aceste ore."
+plus_quiet_from:
+  other: "Începutul orelor de liniște"
+plus_quiet_to:
+  other: "Sfârșitul orelor de liniște"
+plus_reminder_hour_label:
+  other: "Ora mementoului"
+plus_reminder_hour_description:
+  other: "Când sunt trimise mementourile, în fusul tău orar."
+plus_resubscribe:
+  other: "Abonează-te din nou"
+plus_resume:
+  other: "Reia abonamentul"
+plus_resume_done:
+  other: "Abonamentul se va reînnoi ca de obicei."
+plus_settings_header:
+  other: "Setări Plus"
+plus_stats_header:
+  other: "Statistici"
+plus_stats_levels:
+  other: "Carduri după nivelul de cunoaștere"
+plus_stats_weakest:
+  other: "Au nevoie de cel mai mult exercițiu"
+plus_stats_accuracy:
+  other: "Precizie (30 de zile)"
+plus_stats_active_days:
+  other: "Zile active (30 de zile)"
+plus_stats_error_rate:
+  other: "{rate}% greșeli"
+plus_stats_level:
+  other: "Nivelul {level}"
+plus_stats_mastered:
+  other: "Stăpânite"
+plus_stats_no_weak:
+  other: "Încă nu există puncte slabe."
+plus_stats_rounds_30:
+  other: "Runde (30 de zile)"
+plus_stats_rounds_total:
+  other: "Runde în total"
+plus_stats_time_30:
+  other: "Exersare (30 de zile)"
+plus_status_active:
+  other: "Plus este activ. Se reînnoiește pe {date}."
+plus_status_canceling:
+  other: "Plus este anulat și se încheie pe {date}."
+plus_status_free:
+  other: "Folosești planul gratuit."
+plus_status_grace:
+  other: "Plata a eșuat. Plus rămâne activ până la {date}: actualizează metoda de plată pentru a-l păstra."
+plus_status_lapsed:
+  other: "Abonamentul Plus s-a încheiat."
+plus_status_signed_out:
+  other: "Autentifică-te sau creează un Heapforge ID pentru a lua Plus."
+plus_sync_label:
+  other: "Sincronizare între dispozitive"
+plus_sync_description:
+  other: "Păstrează pachetele, progresul și setările acestui dispozitiv în contul tău, sincronizate cu celelalte dispozitive."
+plus_sync_local_note:
+  other: "Dezactivat: acest dispozitiv folosește propriul profil local, separat de contul tău."
+plus_sync_off_title:
+  other: "Dezactivezi sincronizarea pe acest dispozitiv?"
+plus_sync_off_body:
+  other: "Acest dispozitiv revine la propriul profil local, separat de contul tău. Contul își păstrează pachetele și progresul, iar celelalte dispozitive rămân sincronizate."
+plus_sync_off_button:
+  other: "Dezactivează sincronizarea"
+plus_unlimited_lives_on:
+  other: "Viețile nelimitate sunt activate: inimile nu se consumă"
+plus_update_payment:
+  other: "Actualizează plata"
+round_finish_pending:
+  other: "Ești offline. Rezultatele acestei runde vor fi trimise când revii online."
+round_needs_connection:
+  other: "Cât timp ești autentificat, exersarea necesită o conexiune."
+round_nothing_playable:
+  other: "Niciun card din pachet nu poate fi desenat încă. Așteaptă să se descarce baza de date cu caractere."
+round_rejected:
+  other: "Rezultatele acestei runde au fost respinse și nu au fost luate în calcul."
+
+# Privacy policy: accounts and Plus
+privacy_s3_li6:
+  other: "Date de cont – dacă vă autentificați cu un Heapforge ID: identificatorul dumneavoastră de utilizator Heapforge, numele de utilizator, adresa de e-mail, limba și fusul orar; dispozitivele dumneavoastră (un nume și user agent-ul browserului) și sesiunile de autentificare; pachetele, setările, progresul în joc și activitatea zilnică; rundele de exersare pe care le jucați, cu rezultatele lor, pe care le folosim pentru a le evalua și pentru a detecta trișarea; preferințele de notificare și, dacă le activați, abonamentele push ale browserelor dumneavoastră; precum și o evidență a modificărilor aduse contului."
+privacy_s3_li7:
+  other: "Informații despre abonament – dacă vă abonați la Plus: referința dumneavoastră de client Stripe, abonamentele și facturile. Numele, adresa și codul de TVA de pe facturi sunt preluate din contul dumneavoastră Heapforge."
+privacy_s4_row8_purpose:
+  other: "Menținerea contului, sincronizarea pachetelor și setărilor, funcționarea jocului și trimiterea mementourilor pe care le activați și a notificărilor de facturare ale abonamentului"
+privacy_s4_row8_basis:
+  other: "Contract"
+privacy_s4_row9_purpose:
+  other: "Detectarea trișării în rundele de exersare și ținerea unui jurnal de audit al modificărilor conturilor"
+privacy_s4_row9_basis:
+  other: "Interese legitime (joc corect și securitatea conturilor)"
+privacy_s5_4_title:
+  other: "5.3 Heapforge ID"
+privacy_s5_4_p1:
+  other: "Autentificarea folosește Heapforge ID, serviciul de conturi al Heapforge Ltd. Heapforge vă confirmă identitatea și transmite către {brand} identificatorul de utilizator, numele de utilizator și adresa de e-mail. {brand} verifică periodic starea contului dumneavoastră Heapforge și șterge datele contului {brand} atunci când vă ștergeți contul Heapforge. Puteți solicita un export al datelor {brand} din contul dumneavoastră Heapforge."
+privacy_s5_5_title:
+  other: "5.4 Stripe"
+privacy_s5_5_p1:
+  other: "Abonamentele Plus sunt plătite prin Stripe, Inc. (Stripe Checkout și Stripe Billing Portal). Introduceți datele de plată direct la Stripe; nu vedem și nu stocăm niciodată datele complete ale cardului. Stripe prelucrează datele dumneavoastră de plată conform politicii sale de confidențialitate: {stripe_policy}"
+privacy_s5_6_title:
+  other: "5.5 Servicii de notificări push"
+privacy_s5_6_p1:
+  other: "Dacă activați notificările în browser, browserul dumneavoastră se înregistrează la serviciul push al producătorului său (de exemplu Google, Mozilla sau Apple), iar mementourile noastre sunt livrate prin acesta. Conținutul fiecărei notificări este criptat de la un capăt la altul, astfel încât serviciul push nu îl poate citi."
+privacy_s6_p4:
+  other: "Dacă vă autentificați, {brand} setează două cookie-uri strict necesare pe domeniul API-ului său: „yy_refresh”, care vă menține autentificat (trimis doar către adresele de autentificare și păstrat până la 30 de zile după ultima vizită), și „yy_device”, care recunoaște acest dispozitiv printre dispozitivele dumneavoastră. Browserul păstrează și o copie a datelor contului („account” în local storage), alegerea dacă acest dispozitiv se sincronizează („syncMode”), un token de autentificare de scurtă durată („yyAccess” în session storage) și o copie a pachetului din cont în IndexedDB, pentru ca aplicația să funcționeze și offline. Deconectarea le elimină."
+privacy_s8_li4:
+  other: "Date de cont – păstrate cât timp contul există și șterse atunci când vă ștergeți contul Heapforge. Cardurile șterse sunt păstrate ca marcaje timp de 180 de zile, pentru a fi șterse și pe celelalte dispozitive; rundele de exersare sunt păstrate 400 de zile; dispozitivele nefolosite timp de 90 de zile sunt eliminate; înregistrările de audit sunt păstrate 400 de zile, iar adresa IP și detaliile browserului din ele 90 de zile."
+clear_account_confirm_signed_in:
+  other: "Aceasta elimină tot ce păstrează {brand} pe acest dispozitiv: profilul său local și copia contului tău. Contul tău își păstrează pachetele și progresul, care sunt descărcate din nou. Modificările nesincronizate se pierd. Continui?"
+
+# Settings page (layouts/settings.html, scripts/pages/settings.js, scripts/pages/settings-plus.js)
+settings_nav:
+  other: "Setări"
+settings_title:
+  other: "Setări"
+settings_subtitle:
+  other: "Reglează modul de exersare, personalizează aspectul și gestionează contul și facturarea."
+settings_sections_label:
+  other: "Secțiuni setări"
+settings_nav_game:
+  other: "Joc"
+settings_nav_appearance:
+  other: "Aspect"
+settings_nav_account:
+  other: "Cont"
+settings_nav_notifications:
+  other: "Notificări"
+settings_nav_billing:
+  other: "Facturare"
+settings_nav_about:
+  other: "Despre {brand}"
+settings_game_desc:
+  other: "Controlează ritmul de recapitulare, scăderea zilnică a nivelului și obiectivul zilnic."
+settings_streak_goal_desc:
+  other: "Câte runde pe zi contează pentru seria ta și stabilesc prețul înghețărilor de serie."
+settings_lives_header:
+  other: "Vieți"
+settings_appearance_desc:
+  other: "Alege limba interfeței și paleta de culori."
+settings_language_desc:
+  other: "Schimbă limba în care este afișat {brand}."
+settings_theme_desc:
+  other: "Alege din aproape 200 de teme de culori."
+settings_account_identity_header:
+  other: "Heapforge ID"
+settings_account_identity_desc:
+  other: "Gestionează sesiunea de autentificare și importul pachetului local."
+settings_account_signed_out_desc:
+  other: "Autentifică-te sau creează un Heapforge ID pentru a-ți păstra progresul în cont și a debloca {brand} Plus."
+settings_import_local_desc:
+  other: "Îmbină pachetul anonim stocat pe acest dispozitiv în contul tău."
+settings_sync_header:
+  other: "Sincronizare și dispozitive"
+settings_data_desc:
+  other: "Gestionează datele pe care {brand} le stochează pe acest dispozitiv."
+settings_clear_data_desc:
+  other: "Șterge pachetele, progresul și setările stocate pe acest dispozitiv. Exportă mai întâi pachetul dacă vrei o copie."
+settings_notifications_header:
+  other: "Mementouri și notificări"
+settings_invoices_desc:
+  other: "Facturile recente pentru abonamentul tău {brand} Plus."
+settings_about_lead:
+  other: "{brand} te învață să scrii de mână caractere trăsătură cu trăsătură pentru chineză, japoneză, coreeană, greacă, chirilică și altele — gratuit, local și funcțional offline."
+settings_about_help_header:
+  other: "Ajutor și linkuri"
+settings_about_tutorial_desc:
+  other: "Parcurge din nou turul ghidat al magazinului, editorului de pachete, sesiunii de exersare și setărilor."
+settings_about_home_label:
+  other: "Pagina principală {brand}"
+settings_about_home_desc:
+  other: "Vezi prezentarea generală, sistemele de scriere, planurile și întrebările frecvente."
+settings_about_visit_home:
+  other: "Vizitează pagina principală"
+settings_about_repo_desc:
+  other: "Explorează depozitul open-source al aplicației web pe GitHub."
+settings_about_open_repo:
+  other: "Vezi codul sursă"
+settings_about_decks_label:
+  other: "Depozit public de pachete"
+settings_about_decks_desc:
+  other: "Descoperă sau contribuie cu pachete gata făcute pentru magazin."
+settings_about_open_decks:
+  other: "Explorează pachetele"
+settings_about_contact_label:
+  other: "Contact"
+settings_about_contact_desc:
+  other: "Întrebări, feedback sau solicitări de suport."
+settings_about_legal_header:
+  other: "Juridic"
+settings_about_privacy_desc:
+  other: "Cum stochează {brand} datele tale și cum îți protejează confidențialitatea."
+settings_about_licenses_desc:
+  other: "Biblioteci terțe, fonturi și date despre caractere care susțin {brand}."

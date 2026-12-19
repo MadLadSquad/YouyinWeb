@@ -151,7 +151,7 @@ streak_goal_sessions_one:
 streak_goal_modal_title:
   other: "Задайте дневната си цел"
 streak_goal_modal_body:
-  other: "Колко серии на ден си поставяте за цел? {brand} използва това, за да определи цената на замразяванията на серията, а можете да я промените по всяко време от страницата на акаунта си."
+  other: "Колко серии на ден си поставяте за цел? {brand} използва това, за да определи цената на замразяванията на серията, а можете да я промените по всяко време в Настройки."
 streak_goal_modal_confirm:
   other: "Задай цел"
 streak_freeze_needs_goal:
@@ -552,17 +552,17 @@ privacy_hero_eyebrow:
 privacy_hero_title:
   other: "Политика за поверителност"
 privacy_last_updated:
-  other: "Последна актуализация: 3 декември 2026 г."
+  other: "Последна актуализация: 16 декември 2026 г."
 privacy_hero_lead:
-  other: "{brand} е изграден с фокус върху поверителността и локалното съхранение на данни. Вашият напредък в обучението, създадените карти и настройките се съхраняват единствено на вашето собствено устройство и никога не се изпращат към външен сървър."
+  other: "{brand} е изграден с приоритет върху локалното съхранение. Без профил вашият напредък в обучението, създадените карти и настройките се съхраняват единствено на вашето устройство и никога не се изпращат към нашите сървъри. Ако решите да влезете с Heapforge ID, тестето, напредъкът и настройките ви се пазят в профила ви, за да ви следват и на другите ви устройства."
 privacy_hl_local_title:
-  other: "100% локално съхранение"
+  other: "Локално по подразбиране"
 privacy_hl_local_desc:
-  other: "Всички карти, фрази, статистики и серии живеят в IndexedDB на вашия браузър."
+  other: "Без профил всички карти, фрази, статистики и серии живеят в IndexedDB на вашия браузър."
 privacy_hl_noacct_title:
-  other: "Без профили и регистрация"
+  other: "Профилът е по избор"
 privacy_hl_noacct_desc:
-  other: "Използвайте {brand} свободно без създаване на профил, въвеждане на имейл или парола."
+  other: "Използвайте {brand} свободно и без профил. Влезте с Heapforge ID само ако искате напредъкът ви да е в профила ви или искате Plus."
 privacy_hl_notrack_title:
   other: "Без проследяване и реклами"
 privacy_hl_notrack_desc:
@@ -668,7 +668,7 @@ privacy_s5_2_p1:
 privacy_s5_2_p2:
   other: "За повече информация вижте Политиката за поверителност на Google ({google_policy}) и Известието за поверителност на Google Cloud ({google_cloud_notice})."
 privacy_s5_3_title:
-  other: "5.3 Други получатели"
+  other: "5.6 Други получатели"
 privacy_s5_3_p1:
   other: "Можем да споделяме някои лични данни и с:"
 privacy_s5_3_li1:
@@ -879,3 +879,388 @@ out_of_hearts_continue_blocked:
   other: "Купете сърце, за да продължите"
 out_of_hearts_cannot_buy:
   other: "Нямате достатъчно диаманти за сърце. Сърцата Ви се попълват в полунощ."
+
+# Accounts and Plus (scripts/components/account.js, sync.js, plus-gate.js, server-round.js,
+# scripts/pages/account-plus.js)
+account_log_in:
+  other: "Вход"
+account_register:
+  other: "Регистрация"
+account_sign_out:
+  other: "Изход"
+account_banner_dismiss:
+  other: "Затвори"
+account_billing_updated:
+  other: "Данните ви за плащане бяха обновени."
+account_checkout_success:
+  other: "Добре дошли в Plus! Благодарим ви, че подкрепяте {brand}."
+account_checkout_cancelled:
+  other: "Плащането беше отказано. Нищо не е таксувано."
+account_checkout_unavailable:
+  other: "Плащането не можа да се отвори в момента. Влезли сте в профила си: опитайте отново да вземете Plus от страницата на профила."
+account_error_generic:
+  other: "Нещо се обърка. Моля, опитайте отново."
+account_error_network:
+  other: "Сървърите на {brand} не са достъпни. Проверете връзката си и опитайте отново."
+account_error_rate_limited:
+  other: "Твърде много заявки. Изчакайте малко и опитайте отново."
+account_error_upstream:
+  other: "Услуга, от която зависи {brand}, не отговаря. Моля, опитайте по-късно."
+account_import_title:
+  other: "Да прехвърля ли тестето от това устройство в профила ви?"
+account_import_body:
+  other: "На това устройство има {cards} и {phrases}, които още не са в профила ви."
+account_import_note:
+  other: "Тестето и настройките могат да бъдат прехвърлени еднократно. Диамантите, дневната серия и сърцата принадлежат на профила и не се прехвърлят."
+account_import_accept:
+  other: "Добави в профила ми"
+account_import_skip:
+  other: "Не сега"
+account_import_button:
+  other: "Прехвърли тестето от това устройство"
+account_import_done:
+  other: "{count} елемента бяха добавени в профила ви."
+account_loading_title:
+  other: "Зареждане на профила ви"
+account_loading_body:
+  other: "Изтегляне на тестетата и напредъка ви…"
+account_not_enough_gems:
+  other: "Нямате достатъчно диаманти."
+account_restricted_banned:
+  other: "Този профил е блокиран. Упражненията и промените са изключени."
+account_restricted_suspended:
+  other: "Този профил е спрян до {date}. Дотогава не можете да се упражнявате или да правите промени."
+account_session_ended:
+  other: "Излязохте от профила си. Това устройство отново използва собствения си локален профил."
+account_signed_in:
+  other: "Влязохте като {name}."
+account_signin_failed:
+  other: "Влизането не бе успешно. Моля, опитайте отново."
+account_signin_expired:
+  other: "Влизането отне твърде дълго. Моля, опитайте отново."
+account_signin_cancelled:
+  other: "Влизането беше отказано."
+account_unreachable:
+  other: "Профилът ви не можа да се зареди. Засега използвате локалния профил на това устройство."
+anki_import_button:
+  other: "Импортиране на тесте от Anki"
+anki_import_running:
+  other: "Импортиране на тестето от Anki…"
+anki_import_done:
+  other: "{count} елемента бяха добавени от Anki ({skipped} пропуснати)."
+anki_import_invalid:
+  other: "Този файл не е пакет на Anki, който може да бъде прочетен."
+anki_import_too_large:
+  other: "Този пакет на Anki е твърде голям за импортиране."
+anki_needs_sync:
+  other: "Тестетата от Anki се импортират в профила ви. Включете синхронизацията между устройства в Настройки, за да ги виждате тук."
+dialog_cancel:
+  other: "Отказ"
+out_of_hearts_plus:
+  other: "С Plus грешките никога не струват сърце."
+out_of_hearts_plus_lapsed:
+  other: "Абонаментът ви за Plus изтече. Абонирайте се отново за неограничени животи."
+plus_badge:
+  other: "Plus"
+plus_get:
+  other: "Вземете Plus"
+plus_already_subscribed:
+  other: "Вече имате Plus."
+plus_banner_grace:
+  other: "Последното ви плащане за Plus не бе успешно. Обновете начина си на плащане до {date}, за да запазите неограничените животи, синхронизацията и другите функции на Plus."
+plus_banner_lapsed:
+  other: "Абонаментът ви за Plus приключи. Синхронизацията, неограничените животи, напомнянията и статистиките са спрени, докато не се абонирате отново."
+plus_buy_monthly:
+  other: "Месечно · {price}"
+plus_buy_yearly:
+  other: "Годишно · {price}"
+plus_cancel:
+  other: "Откажи абонамента"
+plus_cancel_confirm_title:
+  other: "Да откажа ли Plus?"
+plus_cancel_confirm_body:
+  other: "Запазвате Plus до {date} и след това абонаментът няма да се поднови. Можете да го възобновите по всяко време дотогава."
+plus_cancel_confirm_button:
+  other: "Откажи абонамента"
+plus_cancel_done:
+  other: "Абонаментът ви е отказан. Plus остава до {date}."
+plus_card_header:
+  other: "{brand} Plus"
+plus_device_last_seen:
+  other: "Последно активно: {date}"
+plus_device_remove:
+  other: "Премахни"
+plus_device_remove_title:
+  other: "Да премахна ли това устройство?"
+plus_device_remove_body:
+  other: "{name} ще излезе от профила ви."
+plus_device_rename:
+  other: "Име на устройството"
+plus_device_renamed:
+  other: "Устройството е преименувано."
+plus_device_this:
+  other: "Това устройство"
+plus_devices_example:
+  other: "Този браузър"
+plus_devices_label:
+  other: "Устройства"
+plus_devices_description:
+  other: "Устройствата, влезли в профила ви."
+plus_email_label:
+  other: "Напомняния по имейл"
+plus_email_description:
+  other: "Имейл в дните, в които още не сте се упражнявали, преди дневната ви серия да е в опасност."
+plus_hearts_label:
+  other: "Сърца"
+plus_hearts_description:
+  other: "Игра със сърца: всяка грешка струва едно. Изключете, за да имате неограничени животи."
+plus_invoice_paid:
+  other: "Платена"
+plus_invoice_open:
+  other: "Дължима"
+plus_invoice_void:
+  other: "Анулирана"
+plus_invoice_uncollectible:
+  other: "Неплатена"
+plus_invoice_draft:
+  other: "Чернова"
+plus_invoice_view:
+  other: "Преглед"
+plus_invoices_header:
+  other: "Фактури"
+plus_locked_free:
+  other: "Абонирайте се за Plus, за да отключите това."
+plus_locked_lapsed:
+  other: "Абонаментът ви за Plus изтече. Абонирайте се отново, за да си върнете това."
+plus_locked_signed_out:
+  other: "Влезте и вземете Plus, за да използвате това."
+plus_manage_billing:
+  other: "Управление на плащанията"
+plus_perk_lives:
+  other: "Неограничени животи"
+plus_perk_sync:
+  other: "Тестета и настройки, синхронизирани на всичките ви устройства"
+plus_perk_stats:
+  other: "Подробни статистики и план за преговор"
+plus_perk_anki:
+  other: "Импортиране на тестета от Anki"
+plus_perk_reminders:
+  other: "Напомняния по имейл и в браузъра"
+plus_plan_header:
+  other: "План за преговор"
+plus_plan_next:
+  other: "Предстоящи"
+plus_plan_due:
+  other: "{count} елемента са за преговор сега."
+plus_plan_due_one:
+  other: "1 елемент е за преговор сега."
+plus_plan_due_now:
+  other: "За преговор сега"
+plus_plan_empty:
+  other: "Още няма какво да преговаряте. Изиграйте една серия, за да започне планът ви."
+plus_push_label:
+  other: "Известия в браузъра"
+plus_push_description:
+  other: "Напомняния като известия на това устройство."
+plus_push_blocked:
+  other: "Известията са блокирани за този сайт. Разрешете ги от настройките на браузъра."
+plus_push_failed:
+  other: "Известията не можаха да се включат за това устройство."
+plus_push_unsupported:
+  other: "Този браузър не може да получава известия."
+plus_quiet_label:
+  other: "Тихи часове"
+plus_quiet_description:
+  other: "Без известия между тези часове."
+plus_quiet_from:
+  other: "Начало на тихите часове"
+plus_quiet_to:
+  other: "Край на тихите часове"
+plus_reminder_hour_label:
+  other: "Час на напомнянето"
+plus_reminder_hour_description:
+  other: "Кога се изпращат напомнянията, във вашата часова зона."
+plus_resubscribe:
+  other: "Абонирайте се отново"
+plus_resume:
+  other: "Възобнови абонамента"
+plus_resume_done:
+  other: "Абонаментът ви ще се поднови както обикновено."
+plus_settings_header:
+  other: "Настройки на Plus"
+plus_stats_header:
+  other: "Статистики"
+plus_stats_levels:
+  other: "Карти по ниво на знание"
+plus_stats_weakest:
+  other: "Нуждаят се от най-много упражнения"
+plus_stats_accuracy:
+  other: "Точност (30 дни)"
+plus_stats_active_days:
+  other: "Активни дни (30 дни)"
+plus_stats_error_rate:
+  other: "{rate}% грешки"
+plus_stats_level:
+  other: "Ниво {level}"
+plus_stats_mastered:
+  other: "Усвоени"
+plus_stats_no_weak:
+  other: "Все още няма слаби места."
+plus_stats_rounds_30:
+  other: "Серии (30 дни)"
+plus_stats_rounds_total:
+  other: "Общо серии"
+plus_stats_time_30:
+  other: "Упражнения (30 дни)"
+plus_status_active:
+  other: "Plus е активен. Подновява се на {date}."
+plus_status_canceling:
+  other: "Plus е отказан и приключва на {date}."
+plus_status_free:
+  other: "Използвате безплатния план."
+plus_status_grace:
+  other: "Плащането ви не бе успешно. Plus остава до {date}: обновете начина си на плащане, за да го запазите."
+plus_status_lapsed:
+  other: "Абонаментът ви за Plus приключи."
+plus_status_signed_out:
+  other: "Влезте или създайте Heapforge ID, за да вземете Plus."
+plus_sync_label:
+  other: "Синхронизация между устройства"
+plus_sync_description:
+  other: "Пазете тестетата, напредъка и настройките на това устройство в профила си, синхронизирани с другите ви устройства."
+plus_sync_local_note:
+  other: "Изключено: това устройство използва собствен локален профил, отделен от профила ви."
+plus_sync_off_title:
+  other: "Да изключа ли синхронизацията на това устройство?"
+plus_sync_off_body:
+  other: "Това устройство се връща към собствения си локален профил, отделен от профила ви. Профилът ви запазва тестетата и напредъка си, а другите ви устройства остават синхронизирани."
+plus_sync_off_button:
+  other: "Изключи синхронизацията"
+plus_unlimited_lives_on:
+  other: "Неограничените животи са включени: сърцата не се харчат"
+plus_update_payment:
+  other: "Обнови плащането"
+round_finish_pending:
+  other: "Нямате връзка. Резултатите от тази серия ще бъдат изпратени, когато връзката се възстанови."
+round_needs_connection:
+  other: "Докато сте влезли в профила си, за упражненията е нужна връзка."
+round_nothing_playable:
+  other: "Още нито една карта от тестето не може да бъде изписана. Изчакайте базата данни със символи да се изтегли."
+round_rejected:
+  other: "Резултатите от тази серия бяха отхвърлени и не се зачитат."
+
+# Privacy policy: accounts and Plus
+privacy_s3_li6:
+  other: "Данни за профила – ако влезете с Heapforge ID: вашият потребителски идентификатор в Heapforge, потребителско име, имейл адрес, език и часова зона; вашите устройства (име и user agent на браузъра) и сесии за вход; вашите тестета, настройки, игрови напредък и дневна активност; сериите за упражнения, които играете, с техните резултати, които използваме, за да ги оценим и да откриваме измами; предпочитанията ви за известия и, ако ги включите, абонаментите за push известия на вашите браузъри; както и запис на промените в профила ви."
+privacy_s3_li7:
+  other: "Информация за абонамента – ако се абонирате за Plus: вашият клиентски идентификатор в Stripe, вашите абонаменти и фактури. Името, адресът и ДДС номерът във фактурите ви се вземат от профила ви в Heapforge."
+privacy_s4_row8_purpose:
+  other: "Поддържане на профила ви, синхронизиране на тестетата и настройките, работата на играта и изпращане на включените от вас напомняния и на известията за плащания по абонамента ви"
+privacy_s4_row8_basis:
+  other: "Договор"
+privacy_s4_row9_purpose:
+  other: "Откриване на измами в сериите за упражнения и водене на одитен дневник на промените в профилите"
+privacy_s4_row9_basis:
+  other: "Легитимни интереси (честна игра и сигурност на профилите)"
+privacy_s5_4_title:
+  other: "5.3 Heapforge ID"
+privacy_s5_4_p1:
+  other: "Влизането използва Heapforge ID – услугата за профили на Heapforge Ltd. Heapforge потвърждава самоличността ви и предоставя на {brand} вашия потребителски идентификатор, потребителско име и имейл адрес. {brand} редовно проверява състоянието на профила ви в Heapforge и изтрива данните от профила ви в {brand}, когато изтриете профила си в Heapforge. Можете да заявите експорт на данните си от {brand} от профила си в Heapforge."
+privacy_s5_5_title:
+  other: "5.4 Stripe"
+privacy_s5_5_p1:
+  other: "Абонаментите за Plus се плащат чрез Stripe, Inc. (Stripe Checkout и Stripe Billing Portal). Въвеждате данните си за плащане директно в Stripe; ние никога не виждаме и не съхраняваме пълните данни на картата ви. Stripe обработва данните ви за плащане, както е описано в политиката му за поверителност: {stripe_policy}"
+privacy_s5_6_title:
+  other: "5.5 Услуги за push известия"
+privacy_s5_6_p1:
+  other: "Ако включите известията в браузъра, браузърът ви се регистрира в push услугата на своя производител (например Google, Mozilla или Apple) и нашите напомняния се доставят чрез нея. Съдържанието на всяко известие е шифровано от край до край, така че push услугата не може да го прочете."
+privacy_s6_p4:
+  other: "Ако влезете в профила си, {brand} задава две строго необходими бисквитки в домейна на своя API: „yy_refresh“, която ви държи влезли (изпраща се само до адресите за вход и се пази до 30 дни след последното ви посещение), и „yy_device“, която разпознава това устройство сред вашите устройства. Браузърът ви пази и копие на данните за профила ви („account“ в local storage), избора ви дали това устройство да се синхронизира („syncMode“), краткотраен токен за вход („yyAccess“ в session storage) и копие на тестето от профила ви в IndexedDB, за да работи приложението и без връзка. Излизането от профила ги премахва."
+privacy_s8_li4:
+  other: "Данни за профила – пазят се, докато профилът ви съществува, и се изтриват, когато изтриете профила си в Heapforge. Изтритите карти се пазят като отметки 180 дни, за да бъдат изтрити и на другите ви устройства; сериите за упражнения се пазят 400 дни; неизползваните 90 дни устройства се премахват; одитните записи се пазят 400 дни, а IP адресът и данните за браузъра в тях – 90 дни."
+clear_account_confirm_signed_in:
+  other: "Това премахва всичко, което {brand} пази на това устройство: локалния му профил и копието на профила ви. Самият профил запазва тестетата и напредъка ви и те се изтеглят отново. Несинхронизираните промени се губят. Да продължа ли?"
+
+# Settings page (layouts/settings.html, scripts/pages/settings.js, scripts/pages/settings-plus.js)
+settings_nav:
+  other: "Настройки"
+settings_title:
+  other: "Настройки"
+settings_subtitle:
+  other: "Настройте преговора, външния вид, профила и плащанията си."
+settings_sections_label:
+  other: "Раздели на настройките"
+settings_nav_game:
+  other: "Игра"
+settings_nav_appearance:
+  other: "Външен вид"
+settings_nav_account:
+  other: "Профил"
+settings_nav_notifications:
+  other: "Известия"
+settings_nav_billing:
+  other: "Плащания"
+settings_nav_about:
+  other: "За {brand}"
+settings_game_desc:
+  other: "Управлявайте темпото на преговор, дневното намаляване на нивото и дневната си цел."
+settings_streak_goal_desc:
+  other: "Колко серии на ден се зачитат за поредицата ви и определят цената на замразяванията."
+settings_lives_header:
+  other: "Животи"
+settings_appearance_desc:
+  other: "Изберете езика на интерфейса и цветовата тема."
+settings_language_desc:
+  other: "Превключете езика, на който се показва {brand}."
+settings_theme_desc:
+  other: "Изберете от близо 200 цветови теми."
+settings_account_identity_header:
+  other: "Heapforge ID"
+settings_account_identity_desc:
+  other: "Управлявайте сесията си и импортирането на локалното тесте."
+settings_account_signed_out_desc:
+  other: "Влезте или създайте Heapforge ID, за да пазите напредъка си в профила и да отключите {brand} Plus."
+settings_import_local_desc:
+  other: "Обединете анонимното тесте от това устройство с профила си."
+settings_sync_header:
+  other: "Синхронизация и устройства"
+settings_data_desc:
+  other: "Управлявайте данните, които {brand} съхранява на това устройство."
+settings_clear_data_desc:
+  other: "Премахва тестетата, напредъка и настройките, съхранявани на това устройство. Експортирайте тестето си предварително, ако искате копие."
+settings_notifications_header:
+  other: "Напомняния и известия"
+settings_invoices_desc:
+  other: "Последни фактури за вашия абонамент {brand} Plus."
+settings_about_lead:
+  other: "{brand} ви учи да пишете знаци черта по черта на китайски, японски, корейски, гръцки, кирилица и още — безплатно, локално и с работа офлайн."
+settings_about_help_header:
+  other: "Помощ и връзки"
+settings_about_tutorial_desc:
+  other: "Преминете отново през ръководството за магазина, редактора на тестета, преговора и настройките."
+settings_about_home_label:
+  other: "Начална страница на {brand}"
+settings_about_home_desc:
+  other: "Преглед на функциите, поддържаните писмености, плановете и често задаваните въпроси."
+settings_about_visit_home:
+  other: "Към началната страница"
+settings_about_repo_desc:
+  other: "Разгледайте хранилището с отворен код на уеб приложението в GitHub."
+settings_about_open_repo:
+  other: "Виж изходния код"
+settings_about_decks_label:
+  other: "Публично хранилище за тестета"
+settings_about_decks_desc:
+  other: "Разгледайте или добавете готови тестета за магазина."
+settings_about_open_decks:
+  other: "Хранилище за тестета"
+settings_about_contact_label:
+  other: "Контакт"
+settings_about_contact_desc:
+  other: "Въпроси, обратна връзка или поддръжка."
+settings_about_legal_header:
+  other: "Правна информация"
+settings_about_privacy_desc:
+  other: "Как {brand} съхранява данните ви и защитава поверителността ви."
+settings_about_licenses_desc:
+  other: "Външни библиотеки, шрифтове и данни за знаци, използвани от {brand}."

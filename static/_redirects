@@ -13,6 +13,8 @@
 /deck-edit-card/*      /en_US/deck-edit-card/:splat 301
 /account               /en_US/account/             301
 /account/*             /en_US/account/:splat       301
+/settings              /en_US/settings/            301
+/settings/*            /en_US/settings/:splat      301
 /marketplace           /en_US/marketplace/         301
 /marketplace/*         /en_US/marketplace/:splat   301
 /privacy               /en_US/privacy/             301

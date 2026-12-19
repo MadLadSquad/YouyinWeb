@@ -1,0 +1,518 @@
+{{ define "title" }}{{ partial "t.html" (dict "k" "settings_title") }} | {{ site.Params.trademark }}{{ end }}
+
+{{ define "main" }}
+        <main id="main-content" class="wrap settings-page">
+            <div class="page-head">
+                <div>
+                    <h1 class="t-display">{{ partial "t.html" (dict "k" "settings_title") }}</h1>
+                    <p class="t-meta">{{ partial "t.html" (dict "k" "settings_subtitle") }}</p>
+                </div>
+            </div>
+
+            <div class="settings-shell">
+                <!-- Multi-view selector: vertical sidebar on desktop, single-row horizontally
+                     scrollable tablist on narrow screens. Keyboard focus and activation are wired
+                     by scripts/pages/settings.js (selection by activation, since switching views
+                     updates the URL hash and can vary panel height). -->
+                <div class="settings-nav-wrap">
+                    <div class="settings-tablist" id="settings-tablist" role="tablist" aria-label="{{ partial "t.html" (dict "k" "settings_sections_label") }}" aria-orientation="vertical">
+                        <button type="button" role="tab" class="settings-tab" id="settings-tab-game" data-view="game" aria-selected="true" tabindex="0">
+                            <svg class="icon icon-sm" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                <path d="M4 6h12M4 10h12M4 14h12"></path>
+                                <circle cx="7.5" cy="6" r="1.6" fill="currentColor"></circle>
+                                <circle cx="13" cy="10" r="1.6" fill="currentColor"></circle>
+                                <circle cx="9" cy="14" r="1.6" fill="currentColor"></circle>
+                            </svg>
+                            <span>{{ partial "t.html" (dict "k" "settings_nav_game") }}</span>
+                        </button>
+                        <button type="button" role="tab" class="settings-tab" id="settings-tab-appearance" data-view="appearance" aria-selected="false" tabindex="-1">
+                            <svg class="icon icon-sm" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                <circle cx="10" cy="10" r="6.8"></circle>
+                                <path d="M10 3.2a6.8 6.8 0 0 1 0 13.6z" fill="currentColor" stroke="none"></path>
+                            </svg>
+                            <span>{{ partial "t.html" (dict "k" "settings_nav_appearance") }}</span>
+                        </button>
+                        <button type="button" role="tab" class="settings-tab" id="settings-tab-account" data-view="account" aria-selected="false" tabindex="-1">
+                            <svg class="icon icon-sm" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                <circle cx="10" cy="7" r="3"></circle>
+                                <path d="M4.6 16.6a5.4 5.4 0 0 1 10.8 0"></path>
+                            </svg>
+                            <span>{{ partial "t.html" (dict "k" "settings_nav_account") }}</span>
+                        </button>
+                        {{- if site.Params.api_url }}
+                        <button type="button" role="tab" class="settings-tab" id="settings-tab-notifications" data-view="notifications" aria-selected="false" tabindex="-1">
+                            <svg class="icon icon-sm" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                <path d="M14.8 13.5H5.2l1.1-1.6V8.6a3.7 3.7 0 1 1 7.4 0v3.3z"></path>
+                                <path d="M8.5 15.8a1.6 1.6 0 0 0 3 0"></path>
+                            </svg>
+                            <span>{{ partial "t.html" (dict "k" "settings_nav_notifications") }}</span>
+                        </button>
+                        <button type="button" role="tab" class="settings-tab" id="settings-tab-billing" data-view="billing" aria-selected="false" tabindex="-1">
+                            <svg class="icon icon-sm" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                <rect x="2.8" y="4.8" width="14.4" height="10.4" rx="2"></rect>
+                                <path d="M2.8 8.3h14.4M6 12.2h3.5"></path>
+                            </svg>
+                            <span>{{ partial "t.html" (dict "k" "settings_nav_billing") }}</span>
+                        </button>
+                        {{- end }}
+                        <button type="button" role="tab" class="settings-tab" id="settings-tab-about" data-view="about" aria-selected="false" tabindex="-1">
+                            <svg class="icon icon-sm" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                <circle cx="10" cy="10" r="6.8"></circle>
+                                <path d="M10 9.2v4"></path>
+                                <circle cx="10" cy="6.6" r="0.7" fill="currentColor" stroke="none"></circle>
+                            </svg>
+                            <span>{{ partial "t.html" (dict "k" "settings_nav_about") }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Panels share grid-area: 1 / 1 with no padding, border or margin on the panel
+                     element itself, so hidden="until-found" leaves zero empty strip while keeping
+                     every setting searchable via browser Find-in-Page (beforematch switches view). -->
+                <div class="settings-panels" id="settings-panels">
+
+                    <!-- ========================== Game settings ========================== -->
+                    <section class="settings-panel" id="settings-panel-game" role="tabpanel" aria-labelledby="settings-tab-game" data-view="game">
+                        <div class="settings-panel-inner">
+                            <div class="card settings-card">
+                                <div class="settings-head">
+                                    <h2 class="t-h1">{{ partial "t.html" (dict "k" "game_modifiers_header") }}</h2>
+                                    <p class="t-meta">{{ partial "t.html" (dict "k" "settings_game_desc") }}</p>
+                                </div>
+                                <hr class="hairline">
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <label for="extensive-mode-checkbox" class="t-h2 setting-label">{{ partial "t.html" (dict "k" "extensive-mode-label") }}</label>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "extensive-mode-title") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <!-- The real checkbox is kept (settings.js and the tutorial
+                                             both target it by id); it is visually replaced by the
+                                             switch track beside it -->
+                                        <label class="switch" for="extensive-mode-checkbox">
+                                            <input type="checkbox" id="extensive-mode-checkbox" name="{{ partial "t.html" (dict "k" "extensive-mode-aria-label") }}" aria-label="{{ partial "t.html" (dict "k" "extensive-mode-aria-label") }}"/>
+                                            <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <label for="level-reduce-slider" class="t-h2 slider-label">{{ partial "t.html" (dict "k" "level-reduce-label") }}</label>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "level-reduce-title") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <span class="chip setting-readout" id="level-reduce-value">0</span>
+                                        <input type="range" id="level-reduce-slider" class="settings-slider" name="{{ partial "t.html" (dict "k" "level-reduce-aria-label") }}" aria-label="{{ partial "t.html" (dict "k" "level-reduce-aria-label") }}" min="0" max="1" value="0" step="0.01">
+                                    </div>
+                                </div>
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <label for="streak-goal-slider" class="t-h2 slider-label">{{ partial "t.html" (dict "k" "streak-goal-label") }}</label>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "settings_streak_goal_desc") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <span class="chip chip-accent setting-readout" id="streak-goal-value"></span>
+                                        <input type="range" id="streak-goal-slider" class="settings-slider" name="{{ partial "t.html" (dict "k" "streak-goal-aria-label") }}" aria-label="{{ partial "t.html" (dict "k" "streak-goal-aria-label") }}" step="1">
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{- if site.Params.api_url }}
+                            <div class="card settings-card" id="settings-hearts-card" data-plus="unlimited_lives">
+                                <div class="settings-head settings-head-plus">
+                                    <h2 class="t-h1">{{ partial "t.html" (dict "k" "settings_lives_header") }}</h2>
+                                    <span class="plus-badge">{{ partial "t.html" (dict "k" "plus_badge") }}</span>
+                                </div>
+                                <hr class="hairline">
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <label for="plus-hearts-checkbox" class="t-h2 setting-label">{{ partial "t.html" (dict "k" "plus_hearts_label") }}</label>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "plus_hearts_description") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <label class="switch" for="plus-hearts-checkbox">
+                                            <input type="checkbox" id="plus-hearts-checkbox" aria-label="{{ partial "t.html" (dict "k" "plus_hearts_label") }}"/>
+                                            <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            {{- end }}
+                        </div>
+                    </section>
+
+                    <!-- ========================== Appearance ========================== -->
+                    <section class="settings-panel" id="settings-panel-appearance" role="tabpanel" aria-labelledby="settings-tab-appearance" data-view="appearance" hidden="until-found">
+                        <div class="settings-panel-inner">
+                            <div class="card settings-card">
+                                <div class="settings-head">
+                                    <h2 class="t-h1">{{ partial "t.html" (dict "k" "settings_nav_appearance") }}</h2>
+                                    <p class="t-meta">{{ partial "t.html" (dict "k" "settings_appearance_desc") }}</p>
+                                </div>
+                                <hr class="hairline">
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "language_label") }}</p>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "settings_language_desc") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <button type="button" id="lang-select-settings" class="centered list-select-button lang-select-widget" aria-haspopup="dialog" aria-expanded="false"></button>
+                                    </div>
+                                </div>
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "theme_button") }}</p>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "settings_theme_desc") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <button type="button" id="theme-button-settings" class="centered list-select-button theme-button" aria-haspopup="dialog" aria-expanded="false">🎨 {{ partial "t.html" (dict "k" "theme_button") }}</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ========================== Account settings ========================== -->
+                    <section class="settings-panel" id="settings-panel-account" role="tabpanel" aria-labelledby="settings-tab-account" data-view="account" hidden="until-found">
+                        <div class="settings-panel-inner">
+                            {{- if site.Params.api_url }}
+                            <div class="card settings-card" id="settings-account-card">
+                                <div class="settings-head">
+                                    <h2 class="t-h1">{{ partial "t.html" (dict "k" "settings_account_identity_header") }}</h2>
+                                    <p class="t-meta">{{ partial "t.html" (dict "k" "settings_account_identity_desc") }}</p>
+                                </div>
+                                <hr class="hairline">
+
+                                <div class="setting-row settings-account-row" id="settings-account-signed-out">
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "guest") }}</p>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "settings_account_signed_out_desc") }}</p>
+                                    </div>
+                                    <div class="setting-control settings-account-actions">
+                                        <button type="button" class="card-button-edit" id="settings-register">{{ partial "t.html" (dict "k" "account_register") }}</button>
+                                        <button type="button" class="card-button-edit card-button-secondary" id="settings-login">{{ partial "t.html" (dict "k" "account_log_in") }}</button>
+                                    </div>
+                                </div>
+
+                                <div class="setting-row settings-account-row" id="settings-account-signed-in" hidden>
+                                    <div class="settings-account-profile">
+                                        <div class="settings-account-avatar" id="settings-account-avatar" aria-hidden="true">{{ partial "t.html" (dict "k" "guest_initial") }}</div>
+                                        <div class="setting-text">
+                                            <div class="settings-account-name-row">
+                                                <p class="t-h2" id="settings-account-name"></p>
+                                                <span class="plus-badge" id="settings-account-plus-badge" hidden>{{ partial "t.html" (dict "k" "plus_badge") }}</span>
+                                            </div>
+                                            <p class="t-meta" id="settings-account-email" hidden></p>
+                                        </div>
+                                    </div>
+                                    <div class="setting-control settings-account-actions">
+                                        <button type="button" class="card-button-edit card-button-secondary" id="settings-sign-out">{{ partial "t.html" (dict "k" "account_sign_out") }}</button>
+                                    </div>
+                                </div>
+
+                                <div class="setting-row" id="settings-import-row" hidden>
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "account_import_button") }}</p>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "settings_import_local_desc") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <button type="button" class="card-button-edit card-button-secondary" id="settings-import-local">{{ partial "t.html" (dict "k" "account_import_button") }}</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card settings-card" id="settings-sync-card" data-plus="sync">
+                                <div class="settings-head settings-head-plus">
+                                    <h2 class="t-h1">{{ partial "t.html" (dict "k" "settings_sync_header") }}</h2>
+                                    <span class="plus-badge">{{ partial "t.html" (dict "k" "plus_badge") }}</span>
+                                </div>
+                                <hr class="hairline">
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <label for="plus-sync-checkbox" class="t-h2 setting-label">{{ partial "t.html" (dict "k" "plus_sync_label") }}</label>
+                                        <p class="t-meta" id="plus-sync-note">{{ partial "t.html" (dict "k" "plus_sync_description") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <label class="switch" for="plus-sync-checkbox">
+                                            <input type="checkbox" id="plus-sync-checkbox" aria-label="{{ partial "t.html" (dict "k" "plus_sync_label") }}"/>
+                                            <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="setting-row setting-row-stacked">
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "plus_devices_label") }}</p>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "plus_devices_description") }}</p>
+                                    </div>
+                                    <ul class="device-list" id="plus-device-list"></ul>
+                                </div>
+                            </div>
+                            {{- end }}
+
+                            <div class="card settings-card">
+                                <div class="settings-head">
+                                    <h2 class="t-h1">{{ partial "t.html" (dict "k" "data_card_header") }}</h2>
+                                    <p class="t-meta">{{ partial "t.html" (dict "k" "settings_data_desc") }}</p>
+                                </div>
+                                <hr class="hairline">
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "clear_account_button") }}</p>
+                                        <p class="t-meta" id="settings-clear-data-desc">{{ partial "t.html" (dict "k" "settings_clear_data_desc") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <button type="button" id="clear-account-button" class="card-button-edit card-button-danger settings-row-button">
+                                            <svg class="icon icon-sm" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                                <path d="M4.5 6h11M8 6V4.6h4V6M6 6l.7 10h6.6L14 6"></path>
+                                            </svg>
+                                            {{ partial "t.html" (dict "k" "clear_account_button") }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {{- if site.Params.api_url }}
+                    <!-- ========================== Notifications ========================== -->
+                    <section class="settings-panel" id="settings-panel-notifications" role="tabpanel" aria-labelledby="settings-tab-notifications" data-view="notifications" hidden="until-found">
+                        <div class="settings-panel-inner">
+                            <div class="card settings-card" id="settings-notifications-card" data-plus="reminders">
+                                <div class="settings-head settings-head-plus">
+                                    <h2 class="t-h1">{{ partial "t.html" (dict "k" "settings_notifications_header") }}</h2>
+                                    <span class="plus-badge">{{ partial "t.html" (dict "k" "plus_badge") }}</span>
+                                </div>
+                                <hr class="hairline">
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <label for="plus-email-checkbox" class="t-h2 setting-label">{{ partial "t.html" (dict "k" "plus_email_label") }}</label>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "plus_email_description") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <label class="switch" for="plus-email-checkbox">
+                                            <input type="checkbox" id="plus-email-checkbox" aria-label="{{ partial "t.html" (dict "k" "plus_email_label") }}"/>
+                                            <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="setting-row" id="plus-push-row">
+                                    <div class="setting-text">
+                                        <label for="plus-push-checkbox" class="t-h2 setting-label">{{ partial "t.html" (dict "k" "plus_push_label") }}</label>
+                                        <p class="t-meta" id="plus-push-note">{{ partial "t.html" (dict "k" "plus_push_description") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <label class="switch" for="plus-push-checkbox">
+                                            <input type="checkbox" id="plus-push-checkbox" aria-label="{{ partial "t.html" (dict "k" "plus_push_label") }}"/>
+                                            <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <label class="t-h2 setting-label" for="plus-reminder-hour">{{ partial "t.html" (dict "k" "plus_reminder_hour_label") }}</label>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "plus_reminder_hour_description") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <select id="plus-reminder-hour" class="plus-select"></select>
+                                    </div>
+                                </div>
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "plus_quiet_label") }}</p>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "plus_quiet_description") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <select id="plus-quiet-start" class="plus-select" aria-label="{{ partial "t.html" (dict "k" "plus_quiet_from") }}"></select>
+                                        <span class="t-meta">–</span>
+                                        <select id="plus-quiet-end" class="plus-select" aria-label="{{ partial "t.html" (dict "k" "plus_quiet_to") }}"></select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ========================== Billing & Subscription ========================== -->
+                    <section class="settings-panel" id="settings-panel-billing" role="tabpanel" aria-labelledby="settings-tab-billing" data-view="billing" hidden="until-found">
+                        <div class="settings-panel-inner">
+                            <div id="settings-plus-card" class="card plus-card">
+                                <div class="plus-card-head">
+                                    <span class="plus-badge plus-badge-large">{{ partial "t.html" (dict "k" "plus_badge") }}</span>
+                                    <div>
+                                        <h2 class="t-h1">{{ partial "t.html" (dict "k" "plus_card_header") }}</h2>
+                                        <p class="t-meta" id="settings-plus-status"></p>
+                                    </div>
+                                </div>
+                                <ul class="plus-perks" id="settings-plus-perks">
+                                    <li>{{ partial "t.html" (dict "k" "plus_perk_lives") }}</li>
+                                    <li>{{ partial "t.html" (dict "k" "plus_perk_sync") }}</li>
+                                    <li>{{ partial "t.html" (dict "k" "plus_perk_stats") }}</li>
+                                    <li>{{ partial "t.html" (dict "k" "plus_perk_anki") }}</li>
+                                    <li>{{ partial "t.html" (dict "k" "plus_perk_reminders") }}</li>
+                                </ul>
+                                <div class="plus-actions" id="settings-plus-actions"></div>
+                            </div>
+
+                            <div id="settings-invoices-card" class="card settings-card settings-invoices-card" hidden>
+                                <div class="settings-head">
+                                    <h2 class="t-h1">{{ partial "t.html" (dict "k" "plus_invoices_header") }}</h2>
+                                    <p class="t-meta">{{ partial "t.html" (dict "k" "settings_invoices_desc") }}</p>
+                                </div>
+                                <hr class="hairline">
+                                <div class="settings-invoices-body">
+                                    <ul class="plus-invoice-list" id="plus-invoice-list"></ul>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    {{- end }}
+
+                    <!-- ========================== About Youyin ========================== -->
+                    <section class="settings-panel" id="settings-panel-about" role="tabpanel" aria-labelledby="settings-tab-about" data-view="about" hidden="until-found">
+                        <div class="settings-panel-inner">
+                            <div class="card about-hero-card">
+                                <div class="about-brand-head">
+                                    <div class="about-brand-badge" aria-hidden="true">
+                                        <svg class="app-brand-mark" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                            {{ partial "brand-mark.html" . }}
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h2 class="t-h1">{{ site.Params.trademark }}</h2>
+                                        <p class="t-meta about-credits">
+                                            {{ partial "t.html" (dict "k" "footer" "ctx" (dict "credits" `<a href="https://heapforge.com" target="_blank" rel="noopener noreferrer">Heapforge</a> / <a href="https://madladsquad.com/" target="_blank" rel="noopener noreferrer">MadLadSquad</a>`)) | safeHTML }}
+                                        </p>
+                                    </div>
+                                </div>
+                                <p class="t-body about-lead">{{ partial "t.html" (dict "k" "settings_about_lead") }}</p>
+                            </div>
+
+                            <div class="card settings-card">
+                                <div class="settings-head">
+                                    <h2 class="t-h1">{{ partial "t.html" (dict "k" "settings_about_help_header") }}</h2>
+                                </div>
+                                <hr class="hairline">
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "tutorial_replay_button") }}</p>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "settings_about_tutorial_desc") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <button type="button" id="replay-tutorial-button" class="card-button-edit card-button-secondary settings-row-button">
+                                            <svg class="icon icon-sm" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                                <path d="M16 10a6 6 0 1 1-1.9-4.4"></path>
+                                                <path d="M16.3 3.8v3h-3"></path>
+                                            </svg>
+                                            {{ partial "t.html" (dict "k" "tutorial_replay_button") }}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "settings_about_home_label") }}</p>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "settings_about_home_desc") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <!-- Always /?home, never bare "/" — see CLAUDE.md -->
+                                        <a href="/?home" class="card-button-edit card-button-secondary settings-row-button">
+                                            {{ partial "t.html" (dict "k" "settings_about_visit_home") }}
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "licenses_source_link") }}</p>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "settings_about_repo_desc") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <a href="{{ site.Params.landing.repo_url }}" target="_blank" rel="noopener noreferrer" class="card-button-edit card-button-secondary settings-row-button">
+                                            {{ partial "t.html" (dict "k" "settings_about_open_repo") }}
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "settings_about_decks_label") }}</p>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "settings_about_decks_desc") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <a href="{{ site.Params.landing.decks_url }}" target="_blank" rel="noopener noreferrer" class="card-button-edit card-button-secondary settings-row-button">
+                                            {{ partial "t.html" (dict "k" "settings_about_open_decks") }}
+                                        </a>
+                                    </div>
+                                </div>
+
+                                {{- with site.Params.landing.contact_email }}
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "settings_about_contact_label") }}</p>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "settings_about_contact_desc") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <a href="mailto:{{ . }}" class="card-button-edit card-button-secondary settings-row-button">{{ . }}</a>
+                                    </div>
+                                </div>
+                                {{- end }}
+                            </div>
+
+                            <div class="card settings-card">
+                                <div class="settings-head">
+                                    <h2 class="t-h1">{{ partial "t.html" (dict "k" "settings_about_legal_header") }}</h2>
+                                </div>
+                                <hr class="hairline">
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "privacy_policy_title") }}</p>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "settings_about_privacy_desc") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <a href="{{ partial "url.html" (dict "slug" "privacy") }}" class="card-button-edit card-button-secondary settings-row-button">
+                                            <svg class="icon icon-sm" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                                <path d="M10 2.8 4.8 4.9v4.4c0 3.2 2.1 6.1 5.2 7.1 3.1-1 5.2-3.9 5.2-7.1V4.9z"></path>
+                                                <path d="M7.8 10.1 9.4 11.7l3-3.4"></path>
+                                            </svg>
+                                            {{ partial "t.html" (dict "k" "privacy_policy_title") }}
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="setting-row">
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "footer_licenses_link") }}</p>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "settings_about_licenses_desc") }}</p>
+                                    </div>
+                                    <div class="setting-control">
+                                        <a href="{{ partial "url.html" (dict "slug" "licenses") }}" class="card-button-edit card-button-secondary settings-row-button">
+                                            <svg class="icon icon-sm" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                                <path d="M5.5 2.8h6l3 3v11.4h-9z"></path>
+                                                <path d="M11.5 2.8v3h3M8 10h4.5M8 13h4.5"></path>
+                                            </svg>
+                                            {{ partial "t.html" (dict "k" "footer_licenses_link") }}
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+        <hr id="main-page-hr">
+{{ end }}

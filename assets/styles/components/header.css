@@ -27,7 +27,7 @@ header {
     align-items: center;
     gap: 0.5625rem;
     flex: none;
-    margin-right: 1.25rem;
+    margin-right: 0.625rem;
     font-size: 1.1875rem;
     font-weight: 700;
     letter-spacing: -0.02em;
@@ -56,6 +56,7 @@ header {
    session's definition lists. */
 .app-nav ul {
     display: flex;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 0.125rem;
     list-style: none;
@@ -67,7 +68,7 @@ header {
     display: inline-flex;
     align-items: center;
     height: 36px;
-    padding: 0 0.8125rem;
+    padding: 0 0.6875rem;
     border-radius: var(--radius-pill);
     font-size: 0.90625rem;
     font-weight: 500;
@@ -214,11 +215,17 @@ header {
     color: var(--main-text-colour);
 }
 
-/* The group the phone breakpoint drops whole (see the media query at the bottom of this file) */
+/* The group the narrow-screen breakpoint drops whole (see the media queries at the bottom of this
+   file). The theme button stays icon-only (it carries aria-label and title) so the bar keeps a
+   single row across all locales with five navigation links. */
 .app-bar-pickers {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
+}
+
+.app-bar-picker-label {
+    display: none;
 }
 
 /* ------------------------------------- Streak panel -------------------------------------- */
@@ -451,6 +458,24 @@ header {
 
 /* -------------------------------------- Narrow screens -------------------------------------- */
 
+/* With five top-level links and the account controls, drop the redundant bar pickers on narrow
+   desktop/tablet widths (both remain one click away in Settings -> Appearance) so the bar stays
+   on a single line without wrapping or overflowing. */
+@media (max-width: 1040px) {
+    .app-brand {
+        margin-right: 0.375rem;
+    }
+
+    .app-nav .nav-link {
+        padding: 0 0.5625rem;
+        font-size: 0.875rem;
+    }
+
+    .app-bar-pickers {
+        display: none;
+    }
+}
+
 @media (max-width: 760px) {
     .app-bar {
         padding-inline: 1rem;
@@ -471,7 +496,7 @@ header {
 
     /* A phone bar has room for two of the four controls. The streak and gem readouts are the ones
        worth carrying (they move during a round; language and theme are set once), and both pickers
-       are duplicated in the account page's settings list, so nothing becomes unreachable. */
+       are duplicated on the settings page, so nothing becomes unreachable. */
     .app-bar-pickers {
         display: none;
     }
@@ -509,7 +534,7 @@ header {
         bottom: 0;
         z-index: 40;
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
         height: 64px;
         padding-bottom: env(safe-area-inset-bottom, 0px);
         box-sizing: content-box;
@@ -535,12 +560,13 @@ header {
 
     /* On a phone the credit line is pure overhead: it costs a screenful of the practice page (where
        it crowded the finished-round deck) and every other page already ends in a tab bar. Keep it on
-       the account page, which is where someone actually goes looking for who made the thing. */
+       the account and settings pages, which is where someone actually goes looking for who made the
+       thing. */
     .site-footer {
         display: none;
     }
 
-    body:has(.account-page) .site-footer {
+    body:has(.account-page, .settings-page) .site-footer {
         display: flex;
     }
 }

@@ -60,7 +60,7 @@ Youyin's stroke data is the largest single unified open-source handwriting datab
 - Price: free, with no time limit
 {{- else }}{{ $p := partial "landing/func/price.html" (dict "monthly" (index .price $cur.id) "yearly" (index .yearly $cur.id) "currency" $cur) }}
 - Price: {{ $p.monthly }} a month billed monthly, or {{ $p.yearly }} a year billed yearly ({{ $p.yearlyPerMonth }} a month)
-{{- if site.Params.landing.plus_coming_soon }}
+{{- if not (partialCached "landing/func/plus-on-sale.html" "onsale") }}
 - Availability: not on sale yet; coming soon
 {{- end }}
 {{- end }}
@@ -92,7 +92,8 @@ Prices are listed in euro (EUR). The prices in other currencies are examples, fo
 - [Practice]({{ $app }}): Start a revision session and write characters from your active deck.
 - [Marketplace]({{ $app }}marketplace/): Browse and import ready-made public decks of characters and phrases.
 - [Deck]({{ $app }}deck/): View and edit your personal deck — the cards and phrases you are learning, plus your stats.
-- [Account]({{ $app }}account/): Practice settings, your activity history and streak, theme and language options, and data management.
+- [Account]({{ $app }}account/): Your learning statistics, activity history, streak freezes, and Plus overview.
+- [Settings]({{ $app }}settings/): Practice modifiers, appearance (language and theme), account and sync controls, notifications, billing, and about {{ site.Params.trademark }}.
 - [Plus launch]({{ site.Params.landing.plus_url | absURL }})
 - [Privacy policy]({{ $app }}privacy/)
 - [Licences]({{ $app }}licenses/)

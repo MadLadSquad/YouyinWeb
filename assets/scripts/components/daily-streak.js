@@ -103,10 +103,17 @@ function refreshStreakReadouts()
 function buyStreakFreeze()
 {
     let data = window.profileData;
-    const cost = streakFreezeCost(streakFreezePriceGoal());
+    const cost = streakFreezePrice();
 
     if (data.streakGoal <= 0 || data.streakFreezes >= window.MAX_STREAK_FREEZES || data.gems < cost)
         return false;
+
+    // A signed-in user buys from the API, which owns the gems and repaints everything when it answers
+    if (window.serverMode)
+    {
+        serverGameAction("POST", "/v1/shop/streak-freezes", {});
+        return true;
+    }
 
     data.gems -= cost;
     ++data.streakFreezes;
@@ -327,7 +334,7 @@ function createStreakPanel(button, mode)
 
         const data = window.profileData;
         const goal = data.streakGoal;
-        const cost = streakFreezeCost(streakFreezePriceGoal());
+        const cost = streakFreezePrice();
         const held = data.streakFreezes;
 
         count.textContent = bStreak ? data.streak : data.gems;
@@ -502,6 +509,15 @@ function applyDailyLevelReduction()
  */
 function runDailyChecks()
 {
+    // A signed-in user's day is the API's: it refills, expires, freezes and reduces on its side, in the
+    // account's time zone, and answers the result
+    if (window.serverMode)
+    {
+        refreshServerGame().catch(() => {});
+        scheduleSync();
+        return;
+    }
+
     // All run unconditionally: || would skip the later checks whenever an earlier one changed something
     const bReduced = applyDailyLevelReduction();
     const bStreakChanged = checkStreakExpiry();

@@ -10,8 +10,8 @@
      data/landing/currencies.yaml), the features from the plans' lists, the FAQ from
      data/landing/faq.yaml (filled by func/fill.html).
 
-     While `landing.plus_coming_soon` is set in hugo.yaml, Plus is not on sale yet and its
-     offers say PreOrder; Free is open and says InStock.
+     Until Plus is on sale (func/plus-on-sale.html: `landing.plus_coming_soon` off and
+     `params.api_url` set), its offers say PreOrder; Free is open and says InStock.
 
      A <script type="application/ld+json"> is a data block, not a script: it
      never runs, and the CSP's `script-src 'self'` does not apply to it.
@@ -21,7 +21,7 @@
 {{- $c := site.Params.landing.company -}}
 {{- $cur := index hugo.Data.landing.currencies 0 -}}
 {{- $plusAvailability := "https://schema.org/InStock" -}}
-{{- if site.Params.landing.plus_coming_soon }}{{ $plusAvailability = "https://schema.org/PreOrder" }}{{ end -}}
+{{- if not (partialCached "landing/func/plus-on-sale.html" "onsale") }}{{ $plusAvailability = "https://schema.org/PreOrder" }}{{ end -}}
 
 {{- $orgID := dict "@id" (print $base "#organization") -}}
 {{- $appID := dict "@id" (print $base "#app") -}}

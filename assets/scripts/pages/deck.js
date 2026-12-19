@@ -745,10 +745,67 @@ function setupDeckOverflowMenu()
 }
 
 /**
+ * Wires the Plus Anki import: the package is sent to the API as it is, which adds its notes to the
+ * account's deck; a sync then brings them here
+ */
+function setupAnkiImport()
+{
+    const button = $("import-anki-button");
+    const input = $("anki-upload");
+    if (button === null || input === null)
+        return;
+
+    button.addEventListener("click", () => {
+        if (!hasEntitlement("anki_import"))
+        {
+            explainPlusLock();
+            return;
+        }
+        // Into the account's deck, which a local-only device doesn't show
+        if (!window.serverMode)
+        {
+            showToast(lc.anki_needs_sync, "info");
+            return;
+        }
+        input.click();
+    });
+
+    input.addEventListener("change", async () => {
+        const file = input.files[0];
+        input.value = "";
+        if (!file)
+            return;
+
+        showToast(lc.anki_import_running, "info");
+        try
+        {
+            const res = await apiFetch("POST", "/v1/import/anki", { raw: file, contentType: "application/octet-stream" });
+            const added = (res.cards_added || 0) + (res.phrases_added || 0);
+            showToast(lc.anki_import_done.replace("{count}", added)
+                .replace("{skipped}", (res.skipped_existing || 0) + (res.skipped_notes || 0)), "success");
+            await syncNow();
+        }
+        catch (err)
+        {
+            if (err instanceof ApiError && err.status === 413)
+                showToast(lc.anki_import_too_large, "warning");
+            else if (err instanceof ApiError && err.code === "invalid_package")
+                showToast(lc.anki_import_invalid, "warning");
+            else
+                showToast(describeApiError(err), "warning");
+        }
+    });
+}
+
+/**
  * Main function for the deck page
  */
 function deckmain()
 {
+    setupAnkiImport();
+    // Another device changed the deck: draw the page again from the new one
+    window.onDeckSynced = () => location.reload();
+
     // The header summary line and the overflow menu holding import/export/clear. The marketplace
     // used to be a fourth entry here, but it is one of the four destinations in the nav and the tab
     // bar, so the menu was offering a second way to the same page

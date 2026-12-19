@@ -6,8 +6,8 @@
 // collects it, plus the shared wording of the value so the modal's slider and the account page's
 // settings slider read identically.
 //
-// Loaded on index.html and account.html only: those are the two pages the prompt appears on, and the
-// account page's own slider borrows streakGoalText from here.
+// Loaded on index.html, account.html and settings.html: the prompt appears there, and the settings
+// page's own slider borrows streakGoalText from here.
 
 const STREAK_GOAL_OVERLAY_ID = "streak-goal-prompt";
 
@@ -74,9 +74,11 @@ function showStreakGoalModal()
         saveProfileData(window.profileData).catch(() => {});
         overlay.remove();
 
-        // The account page may be sitting underneath with a stale slider and a placeholder price
+        // The account or settings page may be sitting underneath with a stale readout or slider
         if (window.renderShopFields)
             window.renderShopFields();
+        if (window.renderTodayProgress)
+            window.renderTodayProgress();
         const settingsSlider = $("streak-goal-slider");
         if (settingsSlider !== null)
             settingsSlider.value = window.profileData.streakGoal;

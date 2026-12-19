@@ -104,8 +104,12 @@ const MAIN_PAGE_RESIZE_DEBOUNCE_MS = 200;
  */
 function shuffleSessionOrder()
 {
-    window.sessionCards = window.profileData.cards.slice();
-    window.sessionPhrases = window.profileData.phrases.slice();
+    // A signed-in user's round is scored by the API, so the round works on copies: the knowledge the
+    // round moves locally (extensive mode's passes read it) must not leak into the profile, where it
+    // would read as an edit to sync. The API's own levels arrive with the finish
+    const copy = window.serverMode ? (item) => Object.assign({}, item) : (item) => item;
+    window.sessionCards = window.profileData.cards.map(copy);
+    window.sessionPhrases = window.profileData.phrases.map(copy);
     fisherYates(window.sessionCards);
     fisherYates(window.sessionPhrases);
 }
@@ -126,7 +130,9 @@ function shuffleSessionOrder()
 function sessionRevisionCount(arr)
 {
     let max = window.MAX_SESSION_REVISION_ITEMS;
-    if (arr === window.sessionCards)
+    // The API takes at most MAX_SESSION_REVISION_ITEMS of each in a round, so a signed-in user's
+    // round doesn't hand unused phrase slots to cards
+    if (arr === window.sessionCards && !window.serverMode)
     {
         const phraseNum = window.sessionPhrases.length;
         const remainder = window.MAX_SESSION_REVISION_ITEMS - phraseNum;
@@ -255,7 +261,7 @@ function renderSessionIdle()
 
     // Out of hearts: no new round until they refill at midnight or one is bought, so the start
     // button is held back and the shop is offered right here instead
-    const bOutOfHearts = data.hearts <= 0;
+    const bOutOfHearts = data.hearts <= 0 && !unlimitedLives();
     const start = $("start-button");
     if (start !== null)
     {
@@ -372,8 +378,16 @@ function writerOnMistake(strokeData)
         window.totalSessionErrors++;
 
         // Every counted error costs a heart. The last one pauses the round on the out-of-hearts
-        // popup, raised below once the counters have caught up with this error
-        bOutOfHearts = spendHeart();
+        // popup, raised below once the counters have caught up with this error. In a signed-in
+        // user's round the API spends it (and answers the real count); the local one is only shown
+        if (window.serverRound !== null)
+        {
+            reportServerMistake();
+            if (!window.serverRound.unlimited)
+                bOutOfHearts = spendHeart();
+        }
+        else if (!unlimitedLives())
+            bOutOfHearts = spendHeart();
     }
 
     // Either use the number of cards or the phrase-local number
@@ -1249,7 +1263,9 @@ function flushSessionTime()
 
     const now = Date.now();
     const elapsed = now - window.sessionTime;
-    window.profileData.totalTimeInSessions += elapsed;
+    // The API counts a signed-in user's time from the round's results
+    if (!window.serverMode)
+        window.profileData.totalTimeInSessions += elapsed;
     window.roundActiveTime += elapsed;
     window.sessionTime = now;
 }
@@ -1275,6 +1291,9 @@ async function writerOnComplete(result)
         setTimeout(() => blinkCounter(counterEl), window.WRITER_SLEEP_AFTER_COMPLETE);
     }
 
+    // The API's index of the item this character belongs to, taken before the index moves on
+    const serverItem = window.serverRound !== null ? serverItemIndex() : -1;
+
     // Go to the next card
     ++window.currentIndex;
 
@@ -1289,6 +1308,9 @@ async function writerOnComplete(result)
     // each repeat in extensive mode) - this is the denominator for the recap accuracy percentage
     window.totalSessionStrokes += strokeNum;
 
+    if (!bSkipped && serverItem >= 0)
+        recordServerResult(serverItem, strokeNum, window.errors);
+
     if (bSkipped)
     {
         // Nothing to score
@@ -1300,8 +1322,9 @@ async function writerOnComplete(result)
         // the phrase pays out once, as a whole, when its last character lands (see below)
         awardItemGems();
     }
-    else
+    else if (!window.serverMode)
     {
+        // A signed-in user's cards are scored by the API, from the round's results
         const phraseChars = toCharacters(window.sessionPhrases[window.currentPhraseIndex].phrase);
         for (const card of data.cards)
         {
@@ -1466,15 +1489,33 @@ async function writerOnComplete(result)
     flushSessionTime();
     const st = window.roundActiveTime;
 
-    // Tally this completed session against today. Feeds the account-page activity calendar and the
-    // daily goal, so it has to come before the streak check. Persisted by the saveProfileData call
-    // below
-    recordSessionActivity();
+    let bStreakAdvanced = false;
+    if (window.serverRound !== null)
+    {
+        // A signed-in user's round is settled by the API: the activity, the streak, the gems it
+        // pays (capped per day, so the recap shows its figure) and the new knowledge levels
+        const before = { streak: data.streak, day: data.lastStreakDay };
+        const res = await finishServerRound(true);
+        if (res !== null && res.rejected)
+            window.roundGems = 0;
+        else if (res !== null)
+        {
+            window.roundGems = res.gemsAwarded;
+            bStreakAdvanced = res.game.streak > 0 && (res.game.streak !== before.streak || res.game.lastStreakDay !== before.day);
+        }
+    }
+    else
+    {
+        // Tally this completed session against today. Feeds the account-page activity calendar and
+        // the daily goal, so it has to come before the streak check. Persisted by the
+        // saveProfileData call below
+        recordSessionActivity();
 
-    // A day only counts towards the daily streak once the day's goal of completed rounds is met.
-    // Persisted by the saveProfileData call below. Starting or extending a streak gets a little
-    // celebration on the recap, from inside showFinishedSessionPage
-    const bStreakAdvanced = updateDailyStreak();
+        // A day only counts towards the daily streak once the day's goal of completed rounds is
+        // met. Persisted by the saveProfileData call below. Starting or extending a streak gets a
+        // little celebration on the recap, from inside showFinishedSessionPage
+        bStreakAdvanced = updateDailyStreak();
+    }
 
     // The app bar shows the streak on every page, including this one; awardItemGems keeps the gem
     // half current during the round, and this is the one moment the streak half changes
@@ -1492,8 +1533,12 @@ async function writerOnComplete(result)
     window.roundGems = 0;
     window.extensiveModeLevel = window.MAX_KNOWLEDGE_LEVEL;
 
-    // Recreate initial view
-    saveProfileData(data).catch(reportSaveFailure);
+    // Recreate initial view. A signed-in user's round was saved by the API, and a sync that arrived
+    // during the round is taken now
+    if (window.serverMode)
+        adoptPendingSyncedProfile();
+    else
+        saveProfileData(data).catch(reportSaveFailure);
     shuffleSessionOrder();
 
     // A phone round swapped the header's links for an Exit link; put them back
@@ -1552,8 +1597,22 @@ function leaveRoundOutOfHearts()
 
     // Still paused here, so this banks nothing for the time the popup was up
     flushSessionTime();
-    saveProfileData(window.profileData).catch(() => {}).then(() => {
-        location.href = window.pageUrl("index");
+    saveRoundAndLeave(window.pageUrl("index"));
+}
+
+/**
+ * Saves an unfinished round and navigates away. A signed-in user's round is ended at the API, which
+ * scores and pays what was played; otherwise the local profile is saved. Neither counts the round as
+ * completed
+ * @param { string } destination
+ */
+function saveRoundAndLeave(destination)
+{
+    const save = window.serverRound !== null
+        ? finishServerRound(false)
+        : saveProfileData(window.profileData);
+    Promise.resolve(save).catch(() => {}).then(() => {
+        location.href = destination;
     });
 }
 
@@ -1610,6 +1669,27 @@ function showOutOfHeartsModal()
     // Why nothing can be bought, spelled out rather than left to a disabled button's tooltip, which
     // touch screens never show
     const blockerNote = addElement("p", "", "", "t-meta out-of-hearts-blocker", "", box);
+
+    // Unlimited lives are a Plus feature: offer them to anyone who could get them
+    if (accountsEnabled() && !hasEntitlement("unlimited_lives"))
+    {
+        const plus = addElement("div", "", "", "out-of-hearts-plus", "", box);
+        addElement("p", accountPlan() === "lapsed" ? lc.out_of_hearts_plus_lapsed : lc.out_of_hearts_plus, "", "t-meta", "", plus);
+        const get = addElement("button", accountPlan() === "lapsed" ? lc.plus_resubscribe : lc.plus_get, "", "plus-lock-button", "", plus);
+        get.type = "button";
+        get.addEventListener("click", function() {
+            get.disabled = true;
+            bEndingOutOfHearts = true;
+            try
+            {
+                if (window.writer)
+                    window.writer.cancelQuiz();
+            }
+            catch (e) {}
+            flushSessionTime();
+            saveRoundAndLeave(window.pageUrl("account") + "#plus-card");
+        });
+    }
 
     const actions = addElement("div", "", "", "out-of-hearts-actions", "", box);
     const end = addElement("button", lc.session_end_round, "out-of-hearts-end", "card-button-edit card-button-secondary", "", actions);
@@ -1712,9 +1792,7 @@ function setupSessionEndButton()
         // Record the time spent so far before leaving. Wait for the write, since navigating straight
         // away can abort it
         flushSessionTime();
-        saveProfileData(window.profileData).catch(() => {}).then(() => {
-            location.href = window.pageUrl("index");
-        });
+        saveRoundAndLeave(window.pageUrl("index"));
     });
 }
 
@@ -1739,109 +1817,155 @@ function createStartButton()
     if (buyHeartButton !== null)
         runEventAfterAnimation(buyHeartButton, "click", () => buyHeart());
 
-    // When the button is clicked, we will create the writer view
+    // When the button is clicked, we will create the writer view. A signed-in user's round is started
+    // at the API first, which can refuse it (no hearts, offline)
+    let bStartingRound = false;
     runEventAfterAnimation(startButton, "click", function(_)
     {
         // The button is disabled with no hearts left, but a click can still be in flight from just
         // before the last one was spent in another tab
-        if (window.profileData.hearts <= 0)
+        if (window.profileData.hearts <= 0 && !unlimitedLives())
             return;
 
-        // On a phone, make the experience more immersive by removing all buttons from the header, except
-        // for the main page link. Also, add an exit button, even though it does the same as clicking
-        // the main page link. Decided by the layout breakpoint rather than the user agent, so tablets
-        // and phones get the layout the stylesheet actually gives them
-        if (window.matchMedia(PHONE_LAYOUT_QUERY).matches)
+        if (!window.serverMode)
         {
-            // The wordmark is no longer the list's first child — it lives outside #main-page-header
-            // in the app bar precisely so it survives this swap, so the whole list is replaced by
-            // the Exit link rather than keeping children[0]
-            const buttonList = $("main-page-header");
-            window.linkChildren = [ ...buttonList.children ];
-
-            const el = document.createElement("li");
-            const link = document.createElement("a");
-            link.className = "nav-link";
-            link.textContent = lc.session_exit;
-            link.setAttribute("href", window.pageUrl("index"));
-
-            el.appendChild(link);
-            buttonList.replaceChildren(el);
-
-            // The phone tab bar would otherwise sit under the writer offering four ways to leave
-            // mid-round; hide it for the duration. writerOnComplete restores it when the round ends
-            document.body.classList.add("session-immersive");
+            beginRound();
+            return;
         }
-
-        // Remove the start session button and set the global to indicate that we're in a test
-        $("start-button").remove();
-        window.bInTest = true;
-
-        // Reveal the sidebar for the duration of the revision round (see styles/pages/index.css). It is removed
-        // again in writerOnComplete when we switch to the finished-round recap
-        $("main-content").classList.add("in-session");
-
-        // The progress strip is measured by getDrawElementHeight, so it has to be visible before the
-        // writer is sized below — otherwise the writer is laid out for a viewport that is 53px taller
-        setSessionProgressVisible(true);
-
-        // Re-measure now that the round's chrome is on screen. The height captured at the top of
-        // createStartButton() described the idle page, which has no progress strip and (per
-        // index.css) no divider above the footer, so reusing it oversizes the writer by both
-        const sessionDrawHeight = getDrawElementHeight();
-
-        // Append HTML for the writer background, which is just a star. insertAdjacentHTML parses only
-        // this fragment and appends it, rather than innerHTML += which reserializes and reparses the
-        // section's existing DOM (and would drop any listeners already bound inside it)
-        const page = $("start-button-writer-section");
-        page.insertAdjacentHTML("beforeend", `
-            <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" id="character-target-div" class="centered character-div character-prop">
-                <line x1="0" y1="0" x2="100%" y2="100%" stroke="#DDD" />
-                <line x1="100%" y1="0" x2="0" y2="100%" stroke="#DDD" />
-                <line x1="50%" y1="0" x2="50%" y2="100%" stroke="#DDD" />
-                <line x1="0" y1="50%" x2="100%" y2="50%" stroke="#DDD" />
-            </svg>
-        `);
-
-        let data = window.profileData;
-
-        // Subtract the writer border, since the element will not be truly centered otherwise
-        const borderWidth = writerBorderWidth();
-        const first = window.sessionCards[window.currentIndex];
-        window.sessionCharacter = first.character + (first.variant || "");
-        window.writer = createWriter('character-target-div', window.sessionCharacter, {
-            width: sessionDrawHeight - borderWidth,
-            height: sessionDrawHeight - borderWidth,
-            showCharacter: false,
-            showHintAfterMisses: window.WRITER_SHOW_HINT_ON_ERRORS,
-            onLoadCharDataError: writerOnMissingCharacter,
+        if (bStartingRound)
+            return;
+        bStartingRound = true;
+        startButton.disabled = true;
+        startServerRound().then((bStarted) => {
+            bStartingRound = false;
+            startButton.disabled = false;
+            if (bStarted)
+                beginRound();
+            else
+                renderSessionIdle();
         });
-
-        // Styled before the quiz starts so the quiz picks up this card's hint threshold. Later
-        // characters go through quizSessionCharacter, which only passes the threshold: quiz() merges
-        // its options into the writer's, so these callbacks stay in place for the whole round
-        setWriterState(first);
-        ignoreWriterFailure(window.writer.quiz({
-            onMistake: writerOnMistake,
-            onComplete: writerOnComplete,
-            onCorrectStroke: writerOnCorrectStroke,
-            showHintAfterMisses: window.sessionHintThreshold,
-        }));
-
-        // Modify sidebar text, as well as statistics data
-        changeSidebarText(null, 0, window.sessionCards[window.currentIndex], sessionRevisionCount(window.sessionCards));
-        const now = Date.now();
-        window.sessionTime = now;
-        window.roundActiveTime = 0;
-        window.extensiveModeLevel = window.MAX_KNOWLEDGE_LEVEL;
-
-        data.sessions++;
-        data.lastDate = now;
     });
+}
+
+/**
+ * Replaces the idle screen with the writer and starts the round
+ */
+function beginRound()
+{
+    // On a phone, make the experience more immersive by removing all buttons from the header, except
+    // for the main page link. Also, add an exit button, even though it does the same as clicking
+    // the main page link. Decided by the layout breakpoint rather than the user agent, so tablets
+    // and phones get the layout the stylesheet actually gives them
+    if (window.matchMedia(PHONE_LAYOUT_QUERY).matches)
+    {
+        // The wordmark is no longer the list's first child — it lives outside #main-page-header
+        // in the app bar precisely so it survives this swap, so the whole list is replaced by
+        // the Exit link rather than keeping children[0]
+        const buttonList = $("main-page-header");
+        window.linkChildren = [ ...buttonList.children ];
+
+        const el = document.createElement("li");
+        const link = document.createElement("a");
+        link.className = "nav-link";
+        link.textContent = lc.session_exit;
+        link.setAttribute("href", window.pageUrl("index"));
+
+        el.appendChild(link);
+        buttonList.replaceChildren(el);
+
+        // The phone tab bar would otherwise sit under the writer offering four ways to leave
+        // mid-round; hide it for the duration. writerOnComplete restores it when the round ends
+        document.body.classList.add("session-immersive");
+    }
+
+    // Remove the start session button and set the global to indicate that we're in a test
+    $("start-button").remove();
+    window.bInTest = true;
+
+    // Reveal the sidebar for the duration of the revision round (see styles/pages/index.css). It is removed
+    // again in writerOnComplete when we switch to the finished-round recap
+    $("main-content").classList.add("in-session");
+
+    // The progress strip is measured by getDrawElementHeight, so it has to be visible before the
+    // writer is sized below — otherwise the writer is laid out for a viewport that is 53px taller
+    setSessionProgressVisible(true);
+
+    // Re-measure now that the round's chrome is on screen. The height captured at the top of
+    // createStartButton() described the idle page, which has no progress strip and (per
+    // index.css) no divider above the footer, so reusing it oversizes the writer by both
+    const sessionDrawHeight = getDrawElementHeight();
+
+    // Append HTML for the writer background, which is just a star. insertAdjacentHTML parses only
+    // this fragment and appends it, rather than innerHTML += which reserializes and reparses the
+    // section's existing DOM (and would drop any listeners already bound inside it)
+    const page = $("start-button-writer-section");
+    page.insertAdjacentHTML("beforeend", `
+        <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" id="character-target-div" class="centered character-div character-prop">
+            <line x1="0" y1="0" x2="100%" y2="100%" stroke="#DDD" />
+            <line x1="100%" y1="0" x2="0" y2="100%" stroke="#DDD" />
+            <line x1="50%" y1="0" x2="50%" y2="100%" stroke="#DDD" />
+            <line x1="0" y1="50%" x2="100%" y2="50%" stroke="#DDD" />
+        </svg>
+    `);
+
+    let data = window.profileData;
+
+    // Subtract the writer border, since the element will not be truly centered otherwise
+    const borderWidth = writerBorderWidth();
+    const first = window.sessionCards[window.currentIndex];
+    window.sessionCharacter = first.character + (first.variant || "");
+    window.writer = createWriter('character-target-div', window.sessionCharacter, {
+        width: sessionDrawHeight - borderWidth,
+        height: sessionDrawHeight - borderWidth,
+        showCharacter: false,
+        showHintAfterMisses: window.WRITER_SHOW_HINT_ON_ERRORS,
+        onLoadCharDataError: writerOnMissingCharacter,
+    });
+
+    // Styled before the quiz starts so the quiz picks up this card's hint threshold. Later
+    // characters go through quizSessionCharacter, which only passes the threshold: quiz() merges
+    // its options into the writer's, so these callbacks stay in place for the whole round
+    setWriterState(first);
+    ignoreWriterFailure(window.writer.quiz({
+        onMistake: writerOnMistake,
+        onComplete: writerOnComplete,
+        onCorrectStroke: writerOnCorrectStroke,
+        showHintAfterMisses: window.sessionHintThreshold,
+    }));
+
+    // Modify sidebar text, as well as statistics data
+    changeSidebarText(null, 0, window.sessionCards[window.currentIndex], sessionRevisionCount(window.sessionCards));
+    const now = Date.now();
+    window.sessionTime = now;
+    window.roundActiveTime = 0;
+    window.extensiveModeLevel = window.MAX_KNOWLEDGE_LEVEL;
+    markServerCharacterStart();
+
+    // The API counts a signed-in user's rounds itself
+    if (!window.serverMode)
+        data.sessions++;
+    data.lastDate = now;
 }
 
 function mainPageMain()
 {
+    // A finished round the API never heard about (the tab closed, the connection dropped)
+    if (window.serverMode)
+        retryPendingRoundFinish();
+
+    // Another device changed the deck: draw the next round from the new one
+    window.onDeckSynced = function() {
+        if (window.bInTest || $("finished-session-section") !== null)
+            return;
+        if ($("start-button") === null)
+        {
+            location.reload();
+            return;
+        }
+        shuffleSessionOrder();
+        renderSessionIdle();
+    };
+
     shuffleSessionOrder();
     getDrawElementHeight();
     setupSessionEndButton();
@@ -1929,7 +2053,9 @@ function mainPageMain()
         if (document.visibilityState === "hidden")
         {
             flushSessionTime();
-            saveProfileData(window.profileData).catch(() => {});
+            // A signed-in user's round lives at the API until it is finished
+            if (!window.serverMode)
+                saveProfileData(window.profileData).catch(() => {});
         }
         else
             window.sessionTime = Date.now();
@@ -1940,7 +2066,10 @@ function mainPageMain()
             return;
 
         flushSessionTime();
-        saveProfileData(window.profileData).catch(() => {});
+        if (window.serverRound !== null)
+            finishServerRound(false, { keepalive: true });
+        else
+            saveProfileData(window.profileData).catch(() => {});
     });
 }
 

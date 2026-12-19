@@ -66,7 +66,8 @@
       "styles/components/writer.css"
       "styles/components/page-search.css"
       "styles/components/slider.css"
-      "styles/components/activity-calendar.css" -}}
+      "styles/components/activity-calendar.css"
+      "styles/components/plus.css" -}}
 {{- $css := $none | append $fontCss -}}
 {{- range $cssFiles -}}
   {{- $r := resources.Get . -}}
@@ -74,7 +75,7 @@
   {{- $css = $css | append $r -}}
 {{- end -}}
 {{- $css = $css | append $vendor.driver_css (resources.Get "styles/components/tutorial.css") -}}
-{{- range (slice "index" "deck" "deck-edit" "account" "marketplace" "privacy" "licenses") -}}
+{{- range (slice "index" "deck" "deck-edit" "account" "settings" "marketplace" "privacy" "licenses") -}}
   {{- $r := resources.Get (printf "styles/pages/%s.css" .) -}}
   {{- if not $r -}}{{- errorf "missing page stylesheet %s" . -}}{{- end -}}
   {{- $css = $css | append $r -}}
@@ -115,7 +116,9 @@
        own scripts are minified, in runs between the vendored files. */ -}}
 {{- $i18n := resources.Get "scripts/data/i18n.js"
       | resources.ExecuteAsTemplate (printf "scripts/_i18n.%s.js" $loc) (dict "loc" $loc) -}}
-{{- $core := $none | append $i18n -}}
+{{- /* api.js carries params.api_url, so it is executed as a template like i18n.js. */ -}}
+{{- $api := resources.Get "scripts/data/api.js" | resources.ExecuteAsTemplate "scripts/_api.js" . -}}
+{{- $core := $none | append $i18n $api -}}
 {{- range (slice
       "scripts/components/select-box.js"
       "scripts/components/theme-selector.js"
@@ -123,6 +126,9 @@
       "scripts/components/emoji.js"
       "scripts/components/char-loading-ui.js"
       "scripts/components/privacy-consent.js"
+      "scripts/components/account.js"
+      "scripts/components/plus-gate.js"
+      "scripts/components/sync.js"
       "scripts/index.js"
       "scripts/components/daily-streak.js"
       "scripts/components/hearts.js") -}}
@@ -141,10 +147,11 @@
        bundle there is no microtask gap between them, so the split is preserved by order alone and
        bootstrap() is called last — see the tail of scripts/index.js. */ -}}
 {{- $pages := dict
-  "index"          (dict "hanzi" true  "pre" (slice "scripts/data/character-database.js" "scripts/components/tutorial/main-page.js")  "post" (slice "scripts/components/writer.js" "scripts/utils/format.js" "scripts/components/streak-goal.js" "scripts/pages/main-page.js"))
+  "index"          (dict "hanzi" true  "pre" (slice "scripts/data/character-database.js" "scripts/components/tutorial/main-page.js")  "post" (slice "scripts/components/writer.js" "scripts/utils/format.js" "scripts/components/streak-goal.js" "scripts/components/server-round.js" "scripts/pages/main-page.js"))
   "deck"           (dict "hanzi" true  "pre" (slice "scripts/data/character-database.js" "scripts/components/tutorial/deck.js")       "post" (slice "scripts/components/writer.js" "scripts/utils/format.js" "scripts/utils/fuzzy-match.js" "scripts/components/card-search.js" "scripts/pages/deck.js"))
   "deck-edit-card" (dict "hanzi" true  "pre" (slice "scripts/data/character-database.js" "scripts/components/tutorial/deck-new.js")   "post" (slice "scripts/components/writer.js" "scripts/utils/IME.js" "scripts/pages/deck-new.js"))
-  "account"        (dict "hanzi" false "pre" (slice "scripts/components/tutorial/account.js")                                          "post" (slice "scripts/utils/format.js" "scripts/components/activity-calendar.js" "scripts/components/streak-goal.js" "scripts/pages/account.js"))
+  "account"        (dict "hanzi" false "pre" (slice "scripts/components/tutorial/account.js")                                          "post" (slice "scripts/utils/format.js" "scripts/components/activity-calendar.js" "scripts/components/streak-goal.js" "scripts/pages/account.js" "scripts/pages/account-plus.js"))
+  "settings"       (dict "hanzi" false "pre" (slice "scripts/components/tutorial/settings.js")                                         "post" (slice "scripts/utils/format.js" "scripts/components/streak-goal.js" "scripts/pages/settings.js" "scripts/pages/settings-plus.js"))
   "marketplace"    (dict "hanzi" false "pre" (slice "scripts/components/tutorial/marketplace.js")                                      "post" (slice "scripts/utils/fuzzy-match.js" "scripts/components/card-search.js" "scripts/pages/marketplace.js"))
   "privacy"        (dict "hanzi" false "pre" (slice) "post" (slice))
   "licenses"       (dict "hanzi" false "pre" (slice) "post" (slice))

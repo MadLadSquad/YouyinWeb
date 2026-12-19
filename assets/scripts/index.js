@@ -532,6 +532,16 @@ function saveProfileData(obj)
     if (!privacyConsentGiven())
         return Promise.resolve();
 
+    // A signed-in user's profile is the account's (see scripts/components/sync.js): it is cached under
+    // its own key and the change is synced to the API
+    if (window.serverMode)
+    {
+        return saveServerProfile(structuredClone(obj)).then(announceProfileChange).catch((err) => {
+            console.error("Error: failed to save the account profile", err);
+            throw err;
+        });
+    }
+
     // Snapshot now: the write is asynchronous and the caller may keep mutating the profile
     const local = structuredClone(obj);
     const value = (bProfileStale && profileBase !== null)
@@ -564,6 +574,13 @@ function saveGameModifiers()
     if (!privacyConsentGiven())
         return Promise.resolve();
 
+    // The account's modifiers are part of its synced settings, kept in the account profile
+    if (window.serverMode)
+    {
+        window.profileData.gameModifiers = window.gameModifiers;
+        return saveProfileData(window.profileData);
+    }
+
     return idbPut(window.GAME_MODIFIERS_KEY, window.gameModifiers).catch((err) => {
         // Re-reject for the same reason as saveProfileData: a resolved-on-failure promise let
         // callers act as though the modifier write had persisted when it hadn't.
@@ -594,6 +611,16 @@ function reloadIfProfileStale()
     if (window.bInTest || pageNameFromPath(location.pathname) === "deck-edit-card")
         return;
     location.reload();
+}
+
+/**
+ * Reloads the page as soon as that loses nothing (see reloadIfProfileStale): used when the account
+ * changed underneath the page, e.g. its session ended somewhere else
+ */
+function requestReloadWhenIdle()
+{
+    bProfileStale = true;
+    reloadIfProfileStale();
 }
 
 if (profileChannel !== null)
@@ -631,7 +658,24 @@ function streakFreezeCost(goal)
  */
 function heartCost()
 {
+    // A signed-in user pays what the API charges, which it says with every game answer
+    const prices = serverPrices();
+    if (prices !== null && prices.heart > 0)
+        return prices.heart;
     return window.GEMS_PER_ITEM * window.MAX_SESSION_REVISION_ITEMS * 2;
+}
+
+/**
+ * The price of the next streak freeze: the API's for a signed-in user, otherwise the app's own
+ * (streakFreezeCost at streakFreezePriceGoal)
+ * @returns { number } - The cost in gems
+ */
+function streakFreezePrice()
+{
+    const prices = serverPrices();
+    if (prices !== null && prices.streakFreeze > 0)
+        return prices.streakFreeze;
+    return streakFreezeCost(streakFreezePriceGoal());
 }
 
 /**
@@ -666,6 +710,10 @@ function setStreakGoal(goal)
             data.streakGoalPeak = { goal: priceGoal, day: localDayIndex(new Date()) };
     }
     data.streakGoal = goal;
+
+    // The account's goal is the API's: the change above is only shown until it answers
+    if (window.serverMode)
+        serverGameAction("PUT", "/v1/game/streak-goal", { goal: goal });
 }
 
 /**
@@ -1049,6 +1097,9 @@ async function main()
     setLanguageBox();
     setThemeBox();
     markCurrentNavLink();
+    // The app bar's account controls, the banner and the Plus locks, from what this device last knew
+    // about the account; initAccount() below asks the API again
+    renderAccountChrome();
 
     // Fallback page exit transition for browsers without native Cross-Document View Transitions (like Firefox)
     if (!('pageswap' in window) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -1099,6 +1150,14 @@ async function main()
         // Twemoji fetches its SVGs from jsDelivr, so the swap waits for consent too; until then (and
         // on the exempt privacy and licenses pages) the native emoji are shown
         initEmojiReplacement();
+
+        // Signing in and out comes back here with the outcome in the URL, and a signed-in user's
+        // profile is the account's rather than this device's (scripts/components/account.js and
+        // sync.js). Before the tutorial gate, which looks at the profile, and before profileReady
+        await initAccount();
+        if (shouldUseServerProfile())
+            await enterServerMode();
+        renderUnlimitedLives();
     }
 
     // First-visit onboarding gate. On a brand-new visit to a non-landing page this redirects to the landing

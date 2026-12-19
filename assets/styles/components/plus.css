@@ -1,0 +1,674 @@
+/* Accounts and Plus: the app bar's account controls, the banner under it, toasts, the Plus locks
+   (scripts/components/plus-gate.js), the account and confirmation dialogs, and the account &
+   settings pages' Plus cards, Plus settings and statistics (scripts/pages/account-plus.js,
+   scripts/pages/settings-plus.js). Colours come from the theme's custom properties only, so every
+   palette retints them. */
+
+/* ------------------------------------------ Badge ------------------------------------------ */
+
+.plus-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.0625rem 0.4375rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--main-accent-colour);
+    color: var(--on-accent);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.plus-badge[hidden] {
+    display: none;
+}
+
+.plus-badge-large {
+    padding: 0.25rem 0.625rem;
+    font-size: 0.8125rem;
+}
+
+/* ---------------------------------------- App bar ---------------------------------------- */
+
+.app-bar-account {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.app-bar-account[hidden],
+.app-bar-auth[hidden],
+.app-bar-user[hidden] {
+    display: none;
+}
+
+.app-bar-auth {
+    min-height: 32px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    color: var(--main-text-colour);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.app-bar-auth:hover {
+    background-color: var(--accent-soft);
+}
+
+.app-bar-auth-primary {
+    border-color: transparent;
+    background-color: var(--main-accent-colour);
+    color: var(--on-accent);
+}
+
+.app-bar-auth-primary:hover {
+    background-color: var(--main-accent-colour);
+    filter: brightness(0.95);
+}
+
+.app-bar-user {
+    min-height: 32px;
+    max-width: 10.5rem;
+    padding-left: 0.25rem;
+    color: var(--main-text-colour);
+    text-decoration: none;
+}
+
+.app-bar-user:hover {
+    background-color: var(--accent-soft);
+}
+
+.app-bar-user-initial {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--accent-soft);
+    color: var(--main-text-colour);
+    font-weight: 700;
+}
+
+.app-bar-user-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Below 900px the bar has five nav links plus the stat chips, so signing in moves to Account /
+   Settings and the user chip shrinks to its initial — keeping the bar on one line down to 760px. */
+@media (max-width: 900px) {
+    .app-bar-auth {
+        display: none;
+    }
+
+    .app-bar-user-name,
+    .app-bar-user .plus-badge {
+        display: none;
+    }
+
+    .app-bar-user {
+        padding-right: 0.25rem;
+    }
+}
+
+/* Hearts mean nothing with unlimited lives (sync.js, renderUnlimitedLives) */
+body.unlimited-lives .app-bar-stat-hearts {
+    display: none;
+}
+
+/* ----------------------------------------- Banner ----------------------------------------- */
+
+.account-banner {
+    border-bottom: 1px solid var(--hairline);
+    background-color: var(--sunken);
+}
+
+.account-banner[hidden] {
+    display: none;
+}
+
+.account-banner-warning {
+    background-color: color-mix(in srgb, var(--main-error-colour) 12%, var(--main-background-colour));
+    border-bottom-color: color-mix(in srgb, var(--main-error-colour) 35%, var(--main-background-colour));
+}
+
+.account-banner-danger {
+    background-color: color-mix(in srgb, var(--main-error-colour) 20%, var(--main-background-colour));
+    border-bottom-color: var(--main-error-colour);
+}
+
+.account-banner-info {
+    background-color: var(--accent-soft);
+}
+
+.account-banner-inner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: 0.625rem var(--content-gutter, 1.25rem);
+    box-sizing: border-box;
+}
+
+.account-banner-text {
+    flex: 1 1 auto;
+    margin: 0;
+    color: var(--main-text-colour);
+    font-size: 0.875rem;
+}
+
+.account-banner-action {
+    flex: none;
+    min-height: 32px;
+    padding: 0 0.875rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    background-color: var(--main-text-colour);
+    color: var(--main-background-colour);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.account-banner-close {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted-text);
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+
+.account-banner-close:hover {
+    background-color: var(--accent-quiet);
+}
+
+@media (max-width: 760px) {
+    .account-banner-inner {
+        flex-wrap: wrap;
+    }
+}
+
+/* ----------------------------------------- Toasts ----------------------------------------- */
+
+.toast-region {
+    position: fixed;
+    left: 50%;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    z-index: 10050;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    width: min(28rem, calc(100vw - 2rem));
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+/* Clear of the phone tab bar */
+@media (max-width: 760px) {
+    .toast-region {
+        bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--hairline);
+    border-left-width: 4px;
+    border-radius: var(--radius-card);
+    background-color: var(--main-background-colour);
+    box-shadow: var(--shadow-raised);
+    color: var(--main-text-colour);
+    font-size: 0.875rem;
+    pointer-events: auto;
+    animation: toast-in 0.22s ease-out;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.toast-success {
+    border-left-color: var(--main-accent-colour);
+}
+
+.toast-warning {
+    border-left-color: var(--main-error-colour);
+}
+
+.toast-info {
+    border-left-color: var(--muted-text);
+}
+
+.toast.is-leaving {
+    opacity: 0;
+    transform: translateY(6px);
+}
+
+.toast-text {
+    flex: 1 1 auto;
+}
+
+.toast-action {
+    flex: none;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--main-text-colour);
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast {
+        animation: none;
+        transition: none;
+    }
+}
+
+/* ------------------------------------------ Locks ------------------------------------------ */
+
+/* A Plus feature without Plus: its contents are greyed and inert, and the lock line under them
+   says how to get it. The lock line itself stays fully usable */
+.plus-locked {
+    position: relative;
+}
+
+.plus-locked > :not(.plus-lock):not(.settings-head):not(h2) {
+    opacity: 0.45;
+    filter: grayscale(0.8);
+    pointer-events: none;
+    user-select: none;
+}
+
+.plus-lock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0.75rem 1.25rem 1rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px dashed var(--main-accent-colour);
+    border-radius: var(--radius-card);
+    background-color: var(--accent-soft);
+}
+
+.card.plus-locked > .plus-lock {
+    margin: 1rem 0 0;
+}
+
+.card.settings-card.plus-locked > .plus-lock {
+    margin: 0.75rem 1.25rem 1rem;
+}
+
+.plus-lock-text {
+    flex: 1 1 14rem;
+    color: var(--main-text-colour);
+    font-size: 0.875rem;
+}
+
+.plus-lock-button {
+    flex: none;
+    min-height: 34px;
+    padding: 0 0.875rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    background-color: var(--main-accent-colour);
+    color: var(--on-accent);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.plus-lock-button:hover {
+    filter: brightness(0.95);
+}
+
+/* ----------------------------------------- Dialogs ----------------------------------------- */
+
+.account-modal-box {
+    width: min(460px, 100%);
+}
+
+.account-modal-note {
+    margin: 0.75rem 0 0;
+}
+
+.account-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.625rem;
+    margin-top: 1.5rem;
+}
+
+.out-of-hearts-plus {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    padding: 0.75rem;
+    border-radius: var(--radius-card);
+    background-color: var(--accent-soft);
+}
+
+.out-of-hearts-plus .t-meta {
+    margin: 0;
+}
+
+/* -------------------------------------- Account page -------------------------------------- */
+
+.profile-auth {
+    margin-top: 0.5rem;
+}
+
+.profile-auth[hidden],
+.profile-email[hidden] {
+    display: none;
+}
+
+.profile-email {
+    margin-bottom: 0.375rem;
+}
+
+.profile-auth-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.profile-auth-actions[hidden],
+.profile-auth-actions [hidden] {
+    display: none;
+}
+
+.plus-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 1.25rem;
+}
+
+.plus-card[hidden] {
+    display: none;
+}
+
+.plus-card:hover {
+    border-color: var(--hairline);
+    box-shadow: var(--shadow-resting);
+}
+
+.plus-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.plus-card-head .t-meta {
+    margin-top: 0.25rem;
+}
+
+.plus-status-warning {
+    color: var(--main-error-colour);
+    font-weight: 600;
+}
+
+.plus-perks {
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+    color: var(--body-text, var(--main-text-colour));
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+.plus-perks li {
+    display: list-item;
+}
+
+.plus-perks[hidden],
+.plus-invoices[hidden] {
+    display: none;
+}
+
+.plus-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.plus-actions .card-button-edit {
+    margin: 0;
+}
+
+.plus-invoices ul {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plus-invoice {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.4375rem 0;
+    border-top: 1px solid var(--hairline);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.plus-invoice-date {
+    flex: 1 1 auto;
+}
+
+.plus-invoice-amount {
+    font-weight: 700;
+}
+
+.plus-invoice-link {
+    color: var(--main-text-colour);
+}
+
+.plus-settings {
+    border-top: 1px solid var(--hairline);
+}
+
+.settings-head-plus {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.plus-select {
+    min-height: 34px;
+    padding: 0 0.5rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-input);
+    background-color: var(--main-background-colour);
+    color: var(--main-text-colour);
+    font-family: inherit;
+    font-size: 0.875rem;
+}
+
+.setting-row[hidden] {
+    display: none;
+}
+
+/* Doubled class: account.css (later in the bundle) centres .setting-row's children */
+.setting-row.setting-row-stacked {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.device-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.device {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0;
+}
+
+.device + .device {
+    border-top: 1px solid var(--hairline);
+}
+
+.device-name {
+    flex: 1 1 10rem;
+    min-width: 0;
+    min-height: 32px;
+    padding: 0 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-input);
+    background: transparent;
+    color: var(--main-text-colour);
+    font-family: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.device-name:hover,
+.device-name:focus {
+    border-color: var(--hairline);
+}
+
+.device-meta {
+    flex: none;
+}
+
+.device-remove {
+    flex: none;
+}
+
+/* The Anki entry of the deck page's overflow menu */
+.overflow-option .plus-badge {
+    margin-left: auto;
+}
+
+/* ------------------------------------- Plus statistics ------------------------------------- */
+
+.plus-stats-card:hover {
+    border-color: var(--hairline);
+    box-shadow: var(--shadow-resting);
+}
+
+.plus-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.plus-stat {
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-card);
+    background-color: var(--sunken);
+}
+
+.plus-stats-subhead {
+    margin: 1.25rem 0 0.5rem;
+}
+
+.plus-level {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr 2.5rem;
+    align-items: center;
+    gap: 0.625rem;
+    margin-top: 0.375rem;
+}
+
+.plus-level-count {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.plus-item-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plus-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.375rem 0;
+    border-top: 1px solid var(--hairline);
+}
+
+.plus-item-key {
+    color: var(--main-text-colour);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.plus-plan-days {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.25rem;
+    height: 6.5rem;
+    margin-top: 1rem;
+}
+
+.plus-plan-day {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    height: 100%;
+}
+
+.plus-plan-bar {
+    width: 100%;
+    max-width: 1.5rem;
+    border-radius: 4px 4px 0 0;
+    background-color: var(--main-accent-colour);
+}
+
+.plus-plan-label {
+    font-size: 0.6875rem;
+}
+
+/* base.css lays every <ul> out as a wrapping row; these are plain vertical lists */
+.plus-perks,
+.plus-invoices ul,
+.device-list,
+.plus-item-list {
+    display: block;
+}

@@ -6,7 +6,7 @@
   derived from the asset pipeline itself, so it cannot drift from what was actually published, and
   CACHE_NAME is the hash of that list: any change to any bundle's content changes a fingerprinted
   URL, which changes the hash, which invalidates the cache exactly when it should be. */ -}}
-{{- $slugs := slice "index" "deck" "account" "marketplace" "deck-edit-card" "privacy" "licenses" "404" -}}
+{{- $slugs := slice "index" "deck" "account" "settings" "marketplace" "deck-edit-card" "privacy" "licenses" "404" -}}
 {{- $urls := slice -}}
 {{- $shared := slice -}}
 {{- range $li, $lang := hugo.Sites -}}
@@ -260,3 +260,43 @@ async function matchUrlFallback(request, cache) {
 
     return (await cache.match(url.href)) || null;
 }
+
+// Reminders from the Youyin API (a Plus feature, turned on per device on the settings page). The
+// payload is the API's { title, body, url, tag }; a newer reminder with the same tag replaces the
+// one still showing
+self.addEventListener('push', (event) => {
+    let data = {};
+    try {
+        data = event.data ? event.data.json() : {};
+    } catch (e) {
+        data = { body: event.data ? event.data.text() : '' };
+    }
+    event.waitUntil(self.registration.showNotification(data.title || {{ site.Params.trademark | jsonify }}, {
+        body: data.body || '',
+        tag: data.tag || undefined,
+        icon: '/icon-192.png',
+        badge: '/icon-192.png',
+        data: { url: data.url || '/' },
+    }));
+});
+
+// A tap on a reminder: focus a tab of the app that's already open on that page, or open one. Only
+// a URL on this site is opened
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    let target = new URL('/', self.location.origin);
+    try {
+        const url = new URL(event.notification.data && event.notification.data.url || '/', self.location.origin);
+        if (url.origin === self.location.origin)
+            target = url;
+    } catch (e) {}
+
+    event.waitUntil((async () => {
+        const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (const client of windows) {
+            if (new URL(client.url).pathname === target.pathname && 'focus' in client)
+                return client.focus();
+        }
+        return self.clients.openWindow(target.href);
+    })());
+});

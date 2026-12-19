@@ -1,7 +1,7 @@
-/* Account page only (account.html): the profile hero, the statistic tiles, the game-modifiers
-   settings list with its switch, and the streak-freeze shop. The range sliders themselves are styled
-   by the shared styles/components/slider.css, since the streak-goal prompt reuses them off this
-   page. Colours come from the theme custom properties injected by theme.js (see base.css). */
+/* Account page only (account.html): the profile hero, the statistic tiles, the streak-freeze shop,
+   the conditional Plus prompt row, the activity calendar and the Plus statistics section. Settings
+   and account controls live in styles/pages/settings.css. Colours come from the theme custom
+   properties injected by theme.js (see base.css). */
 
 .account-page {
     display: flex;
@@ -47,9 +47,16 @@
     font-weight: 700;
 }
 
+.profile-name-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.3125rem;
+}
+
 .profile-name {
     font-size: 1.5625rem;
-    margin-bottom: 0.3125rem;
 }
 
 .profile-hero-divider {
@@ -141,187 +148,51 @@
     height: 4px;
 }
 
-/* ---------------------------------------- Columns ----------------------------------------- */
+/* ------------------------------------ Shop + Plus row ------------------------------------ */
 
-/* One grid row of two columns, left to the default stretch alignment rather than pinned to the
-   start: whichever side is taller sets the row height and the other one fills it, so the two
-   columns begin and end on the same lines. Both columns hand that height down to their cards
-   (see .account-side > .card and .settings-card), which is what keeps the leftover inside a card
-   instead of showing up as a ragged gap under the shorter column. */
-.account-columns {
+/* Holds the streak-freeze shop and, when Plus is on sale and the visitor is not yet subscribed,
+   the Youyin Plus prompt beside it. When the shop sits alone (Plus subscribers, or local-only
+   builds), the row collapses to a single full-width track and the shop spreads horizontally so it
+   never looks like an orphaned narrow card. */
+.account-shop-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 25rem;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
 }
 
-.account-side {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
+.account-shop-row:has(#plus-card:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
 }
 
-/* The shop and the data card divide whatever height the row won between them - equally, so the
-   split does not swing about as the two cards' contents change with the locale. Each becomes a
-   flex column in turn so it can park its own bottom control (the buy button, the button stack) on
-   its lower edge and let the slack open up above it rather than trail off the end. */
-.account-side > .card {
-    flex: 1 1 auto;
+.account-shop-row:has(#plus-card:not([hidden])) .shop-card,
+.account-shop-row:has(#plus-card:not([hidden])) .plus-card {
     display: flex;
     flex-direction: column;
 }
 
-/* --------------------------------------- Settings ----------------------------------------- */
-
-/* The other half of the equal-height pair. When the side column is the taller of the two - which
-   is the usual way round, the shop and data cards together outrunning the settings rows - this is
-   the card with height to spare, so its rows take a share of it each instead of leaving a blank
-   strip below the last one. The rows still centre their own contents, so the only visible effect
-   is slightly roomier spacing. */
-.settings-card {
-    padding: 0;
-    display: flex;
-    flex-direction: column;
+.account-shop-row:has(#plus-card:not([hidden])) .shop-cta {
+    margin-top: auto;
 }
 
-.settings-card:hover {
-    border-color: var(--hairline);
-    box-shadow: var(--shadow-resting);
+.account-shop-row:has(#plus-card:not([hidden])) .plus-actions {
+    margin-top: auto;
 }
 
-.settings-head {
-    padding: 1.125rem 1.25rem 0.9375rem;
-}
-
-/* Label and explanation on the left, control on the right. The old layout centred every row in a
-   column, which made a checkbox, two sliders and four buttons all look like the same kind of thing */
-.setting-row {
-    display: flex;
+/* Wide single-card shop layout when no Plus prompt is shown alongside it */
+.account-shop-row:not(:has(#plus-card:not([hidden]))) .shop-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
     align-items: center;
-    gap: 1.25rem;
-    padding: 0.9375rem 1.25rem;
-    /* Absorbs an equal share of any height the card was stretched to. Below 1000px the columns
-       stack and there is no slack to take, so this is inert there */
-    flex: 1 1 auto;
+    gap: 1.5rem;
 }
 
-.setting-row + .setting-row {
-    border-top: 1px solid var(--hairline);
-}
-
-.setting-text {
-    min-width: 0;
-}
-
-.setting-text .t-meta {
-    margin-top: 0.1875rem;
-    max-width: 62ch;
-}
-
-.setting-control {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-left: auto;
-    flex: none;
-}
-
-/* The live value beside a slider */
-.setting-readout {
-    min-width: 3.5rem;
-    justify-content: center;
-    font-variant-numeric: tabular-nums;
-}
-
-/* .slider-label in slider.css disables pointer events so a drag never selects the text; these are
-   real <label for> elements that should still focus their slider on click */
-.setting-text .slider-label {
-    display: block;
-    pointer-events: auto;
-    cursor: pointer;
-}
-
-/* ----------------------------------------- Switch ----------------------------------------- */
-
-/* Replaces the old custom checkbox. The real <input type="checkbox"> is still there and still
-   carries #extensive-mode-checkbox — account.js and the onboarding tutorial both target it — it is
-   just visually hidden behind the track below. */
-.switch {
-    display: inline-flex;
-    align-items: center;
-    cursor: pointer;
-}
-
-.switch input[type="checkbox"] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}
-
-.switch-track {
-    position: relative;
-    display: block;
-    /* border-box, so the declared height is the whole control: as content-box the 1px borders made
-       the padding box 26px tall against a 20px knob inset 2px from the top, leaving 4px underneath
-       and the knob visibly riding high. */
-    box-sizing: border-box;
-    width: 44px;
-    height: 26px;
-    flex: none;
-    border-radius: var(--radius-pill);
-    background-color: var(--sunken);
-    border: 1px solid var(--hairline);
-    transition: background-color 0.18s ease, border-color 0.18s ease;
-}
-
-.switch-knob {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    /* Flat: no drop shadow. Nothing else on the page casts one at this scale, and the shadow was
-       what made the off-centre knob read as deliberate rather than as a bug. */
-    background-color: var(--main-background-colour);
-    /* The same overshoot easing the old checkbox tick used, so the motion carries over */
-    transition: transform 0.2s cubic-bezier(0.12, 0.4, 0.29, 1.46);
-}
-
-.switch input[type="checkbox"]:checked + .switch-track {
-    background-color: var(--main-accent-colour);
-    border-color: var(--main-accent-colour);
-}
-
-.switch input[type="checkbox"]:checked + .switch-track .switch-knob {
-    transform: translateX(18px);
-}
-
-.switch:hover .switch-track {
-    border-color: var(--main-accent-colour);
-}
-
-.switch input[type="checkbox"]:focus-visible + .switch-track {
-    outline: 2px solid var(--main-accent-colour);
-    outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .switch-track,
-    .switch-knob {
-        transition: none;
-    }
+.account-shop-row:not(:has(#plus-card:not([hidden]))) .shop-slots {
+    margin-bottom: 0;
 }
 
 /* ------------------------------------------ Shop ------------------------------------------ */
 
 .shop-card:hover,
-.data-card:hover,
 #activity-calendar-card:hover {
     border-color: var(--hairline);
     box-shadow: var(--shadow-resting);
@@ -329,6 +200,15 @@
 
 .shop-card {
     padding: 1.25rem;
+}
+
+.shop-info {
+    min-inline-size: 0;
+}
+
+.shop-cta {
+    display: flex;
+    flex-direction: column;
 }
 
 .shop-head {
@@ -409,13 +289,9 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* Pinned to the bottom of the card: the auto top margin eats the height the card was stretched
-   to, so a taller settings column pushes the price box and the button apart instead of leaving
-   dead space under the button. With no slack the auto margin is zero and the gap is the price
-   box's own margin-bottom, exactly as before. */
 .shop-buy {
     width: 100%;
-    margin: auto 0 0;
+    margin: 0;
 }
 
 /* The shop's buy button is disabled whenever the user cannot afford a freeze or already holds the
@@ -441,30 +317,6 @@
     transition: 0s;
 }
 
-/* ---------------------------------------- Data card ---------------------------------------- */
-
-.data-card {
-    padding: 1.25rem;
-}
-
-/* The stack grows into the card's spare height and keeps its buttons at the far end of it, which
-   lines the bottom button up with the card's lower edge the way the shop's buy button is. The
-   fixed top margin stays so the heading keeps its gap when there is no slack to hand out. */
-.data-card-actions {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 0.5625rem;
-    margin-top: 0.875rem;
-    flex: 1 1 auto;
-}
-
-.data-card-button {
-    width: 100%;
-    justify-content: flex-start;
-    margin: 0;
-}
-
 /* ---------------------------------------- Activity ----------------------------------------- */
 
 #activity-calendar-card {
@@ -475,10 +327,19 @@
     margin-bottom: 1.125rem;
 }
 
+/* ------------------------------------- Plus statistics ------------------------------------- */
+
+.plus-stats-section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
 /* -------------------------------------- Narrow screens -------------------------------------- */
 
 @media (max-width: 1000px) {
-    .account-columns {
+    .account-shop-row:has(#plus-card:not([hidden])),
+    .plus-stats-section {
         grid-template-columns: minmax(0, 1fr);
     }
 
@@ -533,20 +394,8 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .setting-row {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.75rem;
-    }
-
-    .setting-control {
-        margin-left: 0;
-        justify-content: space-between;
-    }
-
-    /* A full-width slider is far easier to hit with a thumb than the 120px desktop one */
-    .setting-control input[type="range"].settings-slider {
-        flex: 1;
-        width: auto;
+    .account-shop-row:not(:has(#plus-card:not([hidden]))) .shop-card {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.875rem;
     }
 }

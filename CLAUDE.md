@@ -15,7 +15,10 @@ The deployed site is a static-assets Cloudflare Worker (`wrangler.jsonc`) servin
 The only build dependency is **Hugo extended 0.165+** (a single Go binary). There is no npm, no
 package.json, no submodule and no compile step.
 
-- **Build:** `./build.sh` — writes the whole site to `public/`.
+- **Build:** `./build.sh` — writes the whole site to `public/`. Against a local API (accounts
+  and Plus, see "Accounts and Plus" below): `HUGOxPARAMSxAPI_URL=http://localhost:8081 ./build.sh`
+  (the `x` spelling is how Hugo takes a key containing `_` from the environment;
+  `HUGO_PARAMS_API_URL` would set `params.api.url`).
 - **Build + serve:** `./run.sh` (or `./build.sh --serve`) — serves `public/` on
   `http://localhost:8080`. `hugo server` is deliberately *not* used: it renders from memory under
   Hugo's lowercased locale directories, so the rename step below (and therefore every link) would
@@ -127,9 +130,9 @@ in a template (use `url.html`) or in JS (use `window.pageUrl(slug, query)`).
 
 ## Runtime architecture
 
-The app is a set of independent pages (`index`, `deck`, `marketplace`, `account`, `privacy`, `licenses`, `404`, plus `deck-edit-card` opened from the deck page). There is **no module system**: the scripts communicate through globals on `window`, and the bundler simply concatenates them in a fixed order (no two of them declare the same top-level name). Every page loads `assets/scripts/index.js` via the shared core bundle, which defines the globals the page scripts rely on:
+The app is a set of independent pages (`index`, `deck`, `marketplace`, `account`, `settings`, `privacy`, `licenses`, `404`, plus `deck-edit-card` opened from the deck page). There is **no module system**: the scripts communicate through globals on `window`, and the bundler simply concatenates them in a fixed order (no two of them declare the same top-level name). Every page loads `assets/scripts/index.js` via the shared core bundle, which defines the globals the page scripts rely on:
 
-- **Storage:** All deck/session *profile* state lives in **IndexedDB** (database `site`, object store `profile`) under two keys. UI-only settings (`theme`, `language`), the onboarding-tutorial state (`tutorialDone`, `tutorialStep`, `tutorialMode`) and the privacy-consent answer (`privacyAccepted`) deliberately stay in `localStorage` — they're tiny and read synchronously before render. The landing page shares the origin and adds two keys of its own, `landingDone` and `currency` (see "Landing page"); `privacyAccepted` and `language` are read by it too, so don't rename them without updating `assets/landing/js/gate.js`.
+- **Storage:** All deck/session *profile* state lives in **IndexedDB** (database `site`, object store `profile`) under two keys. UI-only settings (`theme`, `language`), the onboarding-tutorial state (`tutorialDone`, `tutorialStep`, `tutorialMode`) and the privacy-consent answer (`privacyAccepted`) deliberately stay in `localStorage` — they're tiny and read synchronously before render. The landing page shares the origin and adds two keys of its own, `landingDone` and `currency` (see "Landing page"); `privacyAccepted` and `language` are read by it too, so don't rename them without updating `assets/landing/js/gate.js`. A signed-in user adds `account`, `syncMode`, `plusBannerDismissed`, `localImportDeclined` and `pendingRoundFinish` (localStorage), `yyAccess` (sessionStorage) and the IndexedDB keys `serverProfile` and `syncState`; see "Accounts and Plus". The privacy policy (section 6) lists them: change both together.
   - `cardData` — `{ sessions, streak, lastDate, lastStreakDay, lastLevelReduceDay, totalTimeInSessions, activityByDay, gems, streakFreezes, streakGoal, streakGoalPeak, frozenDays, hearts, lastHeartsRefillDay, cards: [...], phrases: [...] }`. See `example-schema.json`. `cards` are single characters; `phrases` are multi-character sequences. `activityByDay` is a flat `localDayIndex -> session-count` map (written by `recordSessionActivity` in `assets/scripts/pages/main-page.js`) that powers the account-page activity heatmap. `gems`/`streakFreezes`/`streakGoal` back the gem economy (see the streak-freeze section below); a `streakGoal` of `0` means the user has never chosen one. The lists keep the user's order: a practice session shuffles its own copies (`window.sessionCards` / `window.sessionPhrases` in `main-page.js`), never the profile's, because the deck page and the editor's `?edit=N` links index the stored order. Card objects have a `variant` field that distinguishes Chinese/Kanji/Hanja rendering of the same codepoint (legacy decks without it are migrated by `fixLegacyCharacterVariants` in `assets/scripts/index.js`).
   - `gameModifiers` — `{ extensive, levelReduce }`. `assets/scripts/index.js#main()` defensively initializes both keys in memory if either is missing. `saveProfileData(obj)` / `saveGameModifiers()` write the in-memory global to IndexedDB and **return a promise** — `await` it (or `.then`) before navigating/reloading, otherwise the page teardown can abort the write, and give fire-and-forget calls a `.catch(() => {})` because a failed write rejects. A save the user asked for should `.catch(reportSaveFailure)` instead, which tells them it failed. Both are **no-ops until the privacy policy has been accepted** (`privacyConsentGiven()`), which is what keeps the consent-exempt privacy and licenses pages from writing anything.
   - **Startup repairs:** `main()` fills in defaults and runs the field migrations in memory only, recording whether anything changed; `persistStartupChanges` writes them (and moves legacy `localStorage` data into IndexedDB) once consent has been given.
@@ -155,7 +158,7 @@ The app is a set of independent pages (`index`, `deck`, `marketplace`, `account`
   - **Gem economy:** 10 gems (`GEMS_PER_ITEM`) per completed card and per completed *whole* phrase, awarded by `awardItemGems` in `assets/scripts/pages/main-page.js` and floated up the screen by `floatGemsGain`. They buy streak freezes (max `MAX_STREAK_FREEZES`) from the account-page shop. The price comes from `streakFreezeCost(streakFreezePriceGoal())` in `assets/scripts/index.js` — `STREAK_FREEZE_COST_DAYS` days of practice at the user's own daily goal, i.e. four days × `goal` rounds × `MAX_SESSION_REVISION_ITEMS × 2` items × 10 gems. Change the goal through `setStreakGoal`: lowering it records the previous price level in `streakGoalPeak`, which keeps freezes at that price for `STREAK_FREEZE_COST_DAYS` days so the goal can't be dropped just to buy cheaply.
   - **`assets/scripts/components/hearts.js` (Hearts):** `MAX_HEARTS` (10) a day, refilled by `refillDailyHearts` from `runDailyChecks` in `daily-streak.js`. `writerOnMistake` in `main-page.js` spends one (`spendHeart`) per *counted* error (the `window.errors++` branch; backwards strokes don't count), and the last one pauses the round on `showOutOfHeartsModal`: the user can buy hearts there (each one pops into its slot) and continue from the same stroke, or end the round through `leaveRoundOutOfHearts`, the same save-and-leave path as "End round" (not counted towards the streak). Continue stays disabled while no heart is held, and the popup's time is not counted as practice (`bRoundPausedForHearts` in `flushSessionTime`). At zero the idle screen disables the start button and offers `buyHeart`. A heart costs `heartCost()` gems (one full round's payout, `GEMS_PER_ITEM × MAX_SESSION_REVISION_ITEMS × 2`) and buying never exceeds `MAX_HEARTS`. The red app-bar chip's panel is built by `createHeartsPanel` on the shared `createAppBarPanel` plumbing. `hearts` is a `PROFILE_COUNTERS` entry, clamped to `[0, MAX_HEARTS]` by `mergeProfiles`.
   - **`assets/scripts/components/privacy-consent.js` (Privacy Gate):** `privacyConsentGiven`, `showPrivacyConsentModal` and `awaitPrivacyConsent` — the blocking, first-thing-you-see modal that requires the user to accept `privacy.html` before the app does anything the policy describes. `main()` awaits it *before* `maybeStartTutorial` (which also leaves the privacy and licenses pages alone, so the policy opened from the modal isn't redirected away), before `resolveProfileReady` (so the tutorial, the streak-goal prompt and every page script stay dormant behind it) and before the service-worker registration and character-database download, which are additionally guarded by `privacyConsentGiven()`. The answer stored in `localStorage` is `PRIVACY_POLICY_VERSION`, not a bare flag — bump that constant after a material change to the policy to re-prompt everyone once. The privacy page itself is exempt from the modal (so the policy stays readable) but still counts as un-consented, so nothing downloads there either.
-  - **`assets/scripts/components/streak-goal.js` (Daily Goal Prompt):** `streakGoalText` (shared wording of a goal value) and `showStreakGoalModal`, the blocking prompt that collects `profileData.streakGoal` when it is still `0`. Loaded on `index.html` and `account.html` only. Returning users are caught by its own `profileReady` gate; first-time users are handed off from the tutorial outro in `assets/scripts/components/tutorial/main-page.js` so the two never fight over the screen.
+  - **`assets/scripts/components/streak-goal.js` (Daily Goal Prompt):** `streakGoalText` (shared wording of a goal value) and `showStreakGoalModal`, the blocking prompt that collects `profileData.streakGoal` when it is still `0`. Loaded on `index.html`, `account.html` and `settings.html`. Returning users are caught by its own `profileReady` gate; first-time users are handed off from the tutorial outro in `assets/scripts/components/tutorial/main-page.js` so the two never fight over the screen.
   - **`assets/scripts/components/activity-calendar.js` (Activity Heatmap):** GitHub-style year heatmap on the account page, built from `profileData.activityByDay`. Cell colour is pure-CSS (a `data-level` attribute + `color-mix` in `assets/styles/components/activity-calendar.css`) so it retints with the theme automatically.
   - **`assets/scripts/components/char-loading-ui.js` (Download UI):** builders for the blocking first-visit download modal and the non-blocking background-update pill, driven by the download logic in `character-database.js`.
   - **`assets/scripts/components/emoji.js` (Twemoji):** `parseEmojis` / `initEmojiReplacement` — replaces native emoji with Twemoji SVGs site-wide (the library is vendored into the core bundle and fetches the SVGs matching its own version from jsDelivr, as CORS requests so the service worker can cache them; a `MutationObserver` covers dynamically added content). Because that is a third-party request, `main()` only starts it once privacy consent has been given.
@@ -165,12 +168,85 @@ The app is a set of independent pages (`index`, `deck`, `marketplace`, `account`
 - **Per-page scripts (under `assets/scripts/pages/` and `assets/scripts/utils/`):**
   - `assets/scripts/pages/main-page.js` — the practice session: drives the vendored `hanzi-writer` to grade strokes, advances the user through cards/phrases, computes errors and time-spent.
   - `assets/scripts/pages/deck.js` / `assets/scripts/pages/deck-new.js` — renders the deck page (stats card + lists of cards and phrases) and the new/edit-card flow.
-  - `assets/scripts/pages/account.js` — the account page: profile stats, game-modifier settings (`setupGameModifiers`), the activity calendar, and data management (`clearAccountData`).
+  - `assets/scripts/pages/account.js` — the account page: profile stats, streak-freeze shop (`setupShop`), and the activity calendar.
+  - `assets/scripts/pages/settings.js` — the multi-view settings page (`#game`, `#appearance`, `#account`, `#notifications`, `#billing`, `#about`): view switching, game-modifier settings (`setupGameModifiers`), daily streak goal (`setupStreakGoal`), tutorial replay, and data management (`clearAccountData`).
   - `assets/scripts/pages/marketplace.js` — loads deck lists from `{{ marketplace_cdn_url }}/...` (the deck repository's layout, mirrored on the R2 CDN) and imports them into the user's deck (IndexedDB).
   - `assets/scripts/utils/IME.js` — Romaji↔Kana and pinyin tone-mark conversion using `soundTables` (loaded from data files).
-- **Onboarding tutorial (`assets/scripts/components/tutorial.js` + `assets/scripts/components/tutorial/*.js`):** A first-visit, cross-page guided tour. Because it spans pages and waits on real events (character-database download, a marketplace import committing, a practice session finishing), it's a small state machine persisted in `localStorage` (`tutorialStep`/`Done`/`Mode`): each page renders the slice matching the current step, awaits the action, advances, then navigates on. `tutorial.js` is the cross-page core (state machine, shared helpers, Driver.js wrapper, per-page `tutDispatch`); the per-page stage functions live in `assets/scripts/components/tutorial/` (`main-page.js`, `marketplace.js`, `deck.js`, `deck-new.js`, `account.js`) and load only on their page. Element highlighting uses **Driver.js** (`window.driver.js.driver`, vendored into the core bundle, with `driver.css` in `app.css`).
+- **Onboarding tutorial (`assets/scripts/components/tutorial.js` + `assets/scripts/components/tutorial/*.js`):** A first-visit, cross-page guided tour. Because it spans pages and waits on real events (character-database download, a marketplace import committing, a practice session finishing), it's a small state machine persisted in `localStorage` (`tutorialStep`/`Done`/`Mode`): each page renders the slice matching the current step, awaits the action, advances, then navigates on. `tutorial.js` is the cross-page core (state machine, shared helpers, Driver.js wrapper, per-page `tutDispatch`); the per-page stage functions live in `assets/scripts/components/tutorial/` (`main-page.js`, `marketplace.js`, `deck.js`, `deck-new.js`, `account.js`, `settings.js`) and load only on their page. Element highlighting uses **Driver.js** (`window.driver.js.driver`, vendored into the core bundle, with `driver.css` in `app.css`).
 
 When adding strings that get rendered from JS into the DOM, you must (a) add the translation entry to every `data/translations/<locale>.yaml`, and (b) expose it through `assets/scripts/data/i18n.js` as `lc.<key> = {{ partial "t.html" (dict "k" "<key>" "loc" $.loc) | jsonify }};`. Strings used only inside layouts need step (a) only. A key missing from a locale falls back to `en_US` with a build warning; a key missing everywhere fails the build.
+
+## Accounts and Plus
+
+The app talks to the Youyin API (`../YouyinBackend`; its README is the reference for every endpoint)
+at `params.api_url`. **While that is empty, none of this exists**: `accountsEnabled()` is false, the
+templates leave the account markup out, no request is made, and the app is the anonymous local app.
+The `account` snapshot is also what makes a signed-out visitor cost nothing: without it no API call is
+ever made. All of the scripts below are in the core bundle, in this order, between `privacy-consent.js`
+and `index.js`.
+
+- **`assets/scripts/data/api.js`** (templated, right after `i18n.js`): `window.API_URL`,
+  `PAYMENT_GRACE_DAYS`, `PLUS_PRICES` (the euro prices, read from `data/landing/plans.yaml`),
+  `apiFetch(method, path, {body, raw, keepalive, auth})`, `ApiError {status, code, data}` and
+  `isTransientApiError`. The access token is cached per tab in sessionStorage (`yyAccess`); the
+  refresh cookie (`yy_refresh`, HttpOnly, on the API's domain) is rotated on every refresh, so
+  refreshes are serialised across tabs with the Web Locks API. A refused refresh calls
+  `window.onSessionEnded`.
+- **`assets/scripts/components/account.js`**: the account snapshot (`GET /v1/me`) in localStorage
+  `account`, read synchronously so the app bar, banners and locks paint before any request.
+  `signedIn`, `hasEntitlement(name)`, `accountPlan()` (`signedOut | free | active | canceling |
+  grace | lapsed`), `graceEndsAt`, `startSignIn({register, plan})` (to `{api}/auth/login`;
+  `register` adds `screen_hint=signup`, which opens Heapforge's sign-up screen), `signOut`,
+  `startCheckout`, `openBillingPortal`, `setSubscriptionCanceling`, `showToast`,
+  `describeApiError`, and `initAccount()`, which `main()` awaits after consent: it reads and strips
+  the `?signin=` / `?checkout=` / `?billing=` the API sends the browser back with, refreshes the
+  snapshot and PATCHes the time zone and locale when they differ.
+- **`assets/scripts/components/plus-gate.js`**: an element marked `data-plus="<entitlement>"` is
+  greyed and disabled without it, with a lock line worded for `accountPlan()` (signed out: log in
+  and get Plus; free: subscribe; lapsed: subscribe again). `explainPlusLock()` is the toast form,
+  for a single button. The banner under the app bar (`#account-banner`) warns about a failed
+  payment in its grace period (with the date and "Update payment"), a lapsed subscription
+  (dismissible for a day) and a ban or suspension. The locks are presentation only: the API
+  enforces every entitlement (`402 subscription_required`).
+- **`assets/scripts/components/sync.js` (server mode):** a signed-in user's profile is the
+  account's (`window.serverMode`), unless the Plus sync switch keeps this device local-only
+  (`localStorage.syncMode = "local"`, which only counts while the account has `sync`).
+  `enterServerMode()` swaps `window.profileData` for the cached copy (IndexedDB `serverProfile`; the
+  anonymous `cardData` is left alone for signing out) or downloads it behind a notice, and offers,
+  once per account, to bring the device's anonymous deck in (`POST /v1/sync/import`). Every page
+  script keeps calling `saveProfileData`, which in server mode writes `serverProfile` and schedules
+  `syncNow()`: that diffs the deck and settings against what the API last confirmed (`syncState`:
+  cursor, and per item its version and canonical JSON), pushes with `base_version`, merges
+  conflicts field by field (a local change wins over the server's copy of the same field), pulls,
+  and hands the result to the page unless a round or the card editor is open. Settings are
+  `{gameModifiers, theme, language, hearts}`. The counters (hearts, gems, streak, freezes, goal,
+  sessions, activity) are the API's: `GET /v1/game`, the shop and rounds answer them
+  (`applyServerGame`), `runDailyChecks` asks instead of computing, and the shop, `setStreakGoal`
+  and prices (`heartCost`, `streakFreezePrice`) go through it. `unlimitedLives()` (Plus with the
+  hearts setting off) hides every heart readout (`body.unlimited-lives`).
+- **`assets/scripts/components/server-round.js`** (practice page only): a signed-in round is
+  started at the API (`POST /v1/rounds`, after a sync, so the items exist), reports each counted
+  error (`/mistakes`, numbered, retried) and sends one result per item at the end (`/finish`:
+  strokes, errors and active time, summed over a phrase's characters and extensive mode's passes).
+  The API scores, pays and moves the streak; the recap shows its `gemsAwarded`. A round left early
+  finishes with `completed: false`; a finish that can't be delivered is kept in `pendingRoundFinish`
+  and retried. Signed-in rounds need a connection. Because the API takes at most
+  `MAX_SESSION_REVISION_ITEMS` cards and as many phrases and refuses a result without strokes, a
+  server round doesn't hand unused phrase slots to cards, and leaves out items without stroke data.
+- **Account page** (`scripts/pages/account-plus.js`): the hero's identity (Log in / Register while
+  signed out; email and Plus badge once signed in), the conditional Plus subscription prompt
+  (`#plus-card`, shown only while Plus is on sale and the user is not already subscribed), and the
+  Plus statistics and revision plan. Locked cards show example figures.
+- **Settings page** (`scripts/pages/settings-plus.js`): the Account view's Heapforge ID identity,
+  Sign out, local deck import, cross-device sync switch and devices list; the Game view's hearts /
+  unlimited lives toggle; the Notifications view's email reminders, browser notifications (Web Push
+  subscription), reminder and quiet hours; and the Billing view's subscription status, checkout,
+  Manage billing, Cancel (with in-page confirmation), Resume and invoices from `GET /v1/billing`.
+  `assets/sw.js` shows the API's push notifications and opens their URL on a click.
+- **Deck page:** "Import an Anki deck" (Plus) posts the `.apkg` to `POST /v1/import/anki`.
+- **Styles:** `assets/styles/components/plus.css`. Note that `base.css` lays out every `<ul>` as a
+  wrapping flex row, and `account.css` / `settings.css` come later in the bundle than component
+  styles.
 
 ## Landing page
 
@@ -236,9 +312,14 @@ namespaced so it never meets the app's files: `layouts/landing.html`, `layouts/c
   with headless Chrome after a build), `twemoji-fonts.sh` (cuts the flag and emoji fonts; a new
   emoji needs an entry there, in `landing/emoji.html` and in the `unicode-range` of
   `css-templates/fonts.css`) and `figure-widths.py` (the price font's advance widths).
-- **Open TODOs:** the contact address (`landing.contact_email`, `static/.well-known/security.txt`)
-  and the Plus prices outside euro. On Plus launch day: set `landing.plus_url` to the checkout,
-  `landing.plus_coming_soon` to false, and change the "coming soon" copy.
+- **Plus on sale** (`layouts/_partials/landing/func/plus-on-sale.html`): only while
+  `landing.plus_coming_soon` is false **and** `params.api_url` is set. Then the Plus card has two
+  buttons, one per billing period (`.when-monthly` / `.when-yearly`, the same toggle the prices
+  follow), straight to `{api_url}/auth/login?plan=…&locale=en_US&return=/en_US/account/` (sign in
+  or register, then Stripe Checkout), and the structured data says InStock. Otherwise they lead to
+  `landing.plus_url` (the coming soon page, kept as that fallback) and it says PreOrder.
+- **Open TODOs:** the contact address (`landing.contact_email`, `static/.well-known/security.txt`),
+  the Plus prices outside euro, and `params.api_url` (the deployed API's origin).
 
 ## Other notable things
 
@@ -254,7 +335,8 @@ namespaced so it never meets the app's files: `layouts/landing.html`, `layouts/c
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
 
 Rules:
-- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- When graphify-out/graph.json exists, use the graph before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. For a precise structural lookup, run a terse `file:line` command — `graphify def NAME`, `graphify callers NAME` / `graphify callees NAME` (add `--depth 3` for callers of callers), `graphify chain FROM TO`, `graphify importers FILE`, `graphify tests NAME`, or `graphify outline FILE`; `callers` already cross-checks with rg, so do not grep again to confirm. Use `graphify query "<question>"` for a broad question about how a feature spans files. Read raw files only for the lines these commands point to. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.

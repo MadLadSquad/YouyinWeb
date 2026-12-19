@@ -44,6 +44,18 @@ params:
   # host names, e.g. [ "example.com" ])
   additional_cdn_hosts: [ "yy.cdn.madladsquad.com" ]
 
+  # The origin of the Youyin API (../YouyinBackend), e.g. "https://api.example.com", without a
+  # trailing slash. Accounts, sync and Plus exist only while it is set: empty, the app is the
+  # anonymous, local-only app, the account controls are left out, and the landing page keeps its
+  # "Plus is coming soon" button. For local development, override it per build:
+  #   HUGOxPARAMSxAPI_URL=http://localhost:8081 ./build.sh
+  # (the "x" spelling: with "_" Hugo would read the key as params.api.url)
+  # TODO: set to the deployed API's origin.
+  api_url: ""
+  # How long Plus survives a failed renewal, in days. Only a fallback for the banner's date: the API
+  # sends the real one (grace_ends_at). Keep in step with the API's PAYMENT_GRACE_DAYS.
+  payment_grace_days: 7
+
   # Third-party code, fetched once at build time by resources.GetRemote and concatenated into our
   # own bundles, so the running site loads no code from a CDN. Bump these to update a library; the
   # licenses page and the twemoji SVG base follow the version automatically.
@@ -69,9 +81,9 @@ params:
     meta_description: "Learn to handwrite Chinese hanzi, Japanese kana and kanji, Greek and Cyrillic stroke by stroke, with spaced revision and 20,000+ characters. Free."
     # Where the buttons go. Every link to app_url carries `data-start`, which is what marks a
     # visitor as having been through the landing page (assets/landing/js/gate.js). The app opens
-    # in English and moves a first visitor into their own language itself. Plus is not on sale
-    # yet, so its buttons lead to the coming soon page: on launch day, change plus_url to the
-    # checkout.
+    # in English and moves a first visitor into their own language itself. While Plus can't be
+    # bought (plus_coming_soon below, or no params.api_url), its buttons lead to plus_url, the
+    # coming soon page; once it can, they sign in at the API and go on to Stripe Checkout.
     app_url: /en_US/
     plus_url: /en_US/coming-soon/
     # TODO: confirm the address that the coming soon page invites email to.
@@ -82,10 +94,11 @@ params:
     # the billing period the toggle starts on ("monthly" or "yearly").
     highlight_tier: plus
     default_billing: yearly
-    # Whether Plus is still to come. Read by the structured data (which says PreOrder while it is
-    # set) and llms.txt. Set it to false on launch day, and change the "coming soon" copy of the
-    # pricing section, the coming soon page and the FAQ.
-    plus_coming_soon: true
+    # Whether Plus is held back although the API can sell it. Plus is on sale only while this is
+    # false and params.api_url is set (layouts/_partials/landing/func/plus-on-sale.html); until
+    # then the Plus buttons lead to the coming soon page, and the structured data (PreOrder) and
+    # llms.txt say it is coming.
+    plus_coming_soon: false
     company:
       name: Heapforge
       legal_name: Heapforge Ltd.

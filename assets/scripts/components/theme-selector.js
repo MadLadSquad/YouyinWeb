@@ -219,6 +219,9 @@ function wireThemeButton(button)
         previewId = id;
         setActiveHighlight(id);
         controller.close();
+        // A signed-in user's theme is one of the account's synced settings (scripts/components/sync.js)
+        if (window.scheduleSync)
+            window.scheduleSync();
     }
 
     // Filtering also previews the top match, so a search immediately shows a candidate theme.

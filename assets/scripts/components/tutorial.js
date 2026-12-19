@@ -9,7 +9,7 @@
 //
 // This file holds only the cross-page core: the state machine, the shared helpers, the Driver.js wrapper and
 // the per-page dispatch. The per-page *stage* functions it dispatches to live in scripts/components/tutorial/
-// (main-page.js, marketplace.js, deck.js, deck-new.js, account.js) and are bundled only into their page's
+// (main-page.js, marketplace.js, deck.js, deck-new.js, account.js, settings.js) and are bundled only into their page's
 // script bundle, which runs after the core bundle. Because tutDispatch runs from a profileReady.then() (well after every script has parsed)
 // and every case is guarded by an exact tutPage() check, each stage function is only ever called on the page
 // whose file defines it.
@@ -35,6 +35,7 @@ const TUT = {
     deckReview: "deck-review",
     session: "session",
     account: "account",
+    settings: "settings",
     outro: "outro",
 };
 
@@ -436,6 +437,7 @@ function tutDispatch()
         case TUT.deckReview:   if (page === "deck") tutRunDeckReview(); break;
         case TUT.session:      if (page === "index") tutRunSession(); break;
         case TUT.account:      if (page === "account") tutRunAccount(); break;
+        case TUT.settings:     if (page === "settings") tutRunSettings(); break;
         case TUT.outro:        if (page === "index") tutShowOutro(); break;
     }
 }

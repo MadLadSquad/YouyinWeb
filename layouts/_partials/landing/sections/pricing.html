@@ -76,7 +76,17 @@
           <span class="plan__unit"><span class="when-monthly"><span aria-hidden="true">/mo</span><span class="sr-only"> per month</span></span><span class="when-yearly"><span aria-hidden="true">/yr</span><span class="sr-only"> per year</span></span></span>
         </p>
         <p class="plan__note"><span class="when-monthly">Billed monthly</span><span class="when-yearly">{{ partial "landing/money.html" (dict "plan" $plan "show" "yearlyPerMonth") }} a month, billed yearly</span></p>
+        {{- if partialCached "landing/func/plus-on-sale.html" "onsale" }}
+        {{- /* Straight to sign-in (or a new Heapforge ID) and on to Stripe Checkout for the billing
+               period the toggle shows; the account page is where the browser comes back to. The
+               `data-start` marks the visitor as through the landing page, like every app link. */ -}}
+        {{- $api := strings.TrimSuffix "/" site.Params.api_url }}
+        {{- $return := print "/" site.Params.dir "/account/" }}
+        <a class="plan__cta when-monthly" href="{{ printf "%s/auth/login?plan=monthly&locale=%s&return=%s" $api site.Params.dir $return }}" data-start>{{ $plan.cta }}</a>
+        <a class="plan__cta when-yearly" href="{{ printf "%s/auth/login?plan=yearly&locale=%s&return=%s" $api site.Params.dir $return }}" data-start>{{ $plan.cta }}</a>
+        {{- else }}
         <a class="plan__cta" href="{{ site.Params.landing.plus_url | relURL }}">{{ $plan.cta }}</a>
+        {{- end }}
         {{- end }}
       </div>
       <ul class="plan__features">
