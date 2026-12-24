@@ -52,6 +52,17 @@ params:
   # (the "x" spelling: with "_" Hugo would read the key as params.api.url)
   # TODO: set to the deployed API's origin.
   api_url: ""
+  # The base URL of the Heapforge ID pages on the Heapforge website (../HeapforgeWebsite, content/id).
+  # With api_url set too, the settings page links signed-in users to its /settings/security,
+  # /settings/#apps and /settings/data-export (Account view), and to /billing/, /invoices/ and
+  # /settings/purchases/ (Billing view). Empty: no links. A trailing slash is trimmed. The demo
+  # frontend of ../HeapforgeBackend only has the security, data export and purchases pages at these
+  # paths. Override per build with HUGOxPARAMSxHEAPFORGE_URL=... ./build.sh
+  heapforge_url: https://heapforge.com/id
+  # The page that sells Heapforge One, whose tiers from Starter up include Plus. Mentioned next to the
+  # app's Plus buy buttons and, once Plus is on sale, on the landing page
+  # (layouts/_partials/landing/func/heapforge-one.html). Empty: not mentioned.
+  heapforge_one_url: https://heapforge.com/one/
   # How long Plus survives a failed renewal, in days. Only a fallback for the banner's date: the API
   # sends the real one (grace_ends_at). Keep in step with the API's PAYMENT_GRACE_DAYS.
   payment_grace_days: 7

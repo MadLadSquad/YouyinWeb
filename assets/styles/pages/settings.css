@@ -251,7 +251,9 @@
 
 /* ------------------------------------- Account & Billing ------------------------------------- */
 
+/* .settings-card is display: flex, which would otherwise beat the hidden attribute */
 .settings-account-row[hidden],
+.settings-card[hidden],
 .settings-invoices-card[hidden] {
     display: none;
 }
@@ -296,6 +298,32 @@
 
 .settings-invoices-body {
     padding: 0.25rem 1.25rem 0.75rem;
+}
+
+/* Links out to Heapforge ID, styled as buttons; they wrap under the text on narrow screens */
+.settings-link-actions {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.settings-link-actions a.card-button-edit {
+    text-decoration: none;
+}
+
+.settings-activity-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.25rem 1.25rem 1rem;
+}
+
+.settings-activity-body .card-button-edit {
+    margin: 0;
+}
+
+.settings-activity-body [hidden] {
+    display: none;
 }
 
 .plus-invoice-list {

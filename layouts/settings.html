@@ -216,6 +216,21 @@
                                     </div>
                                 </div>
 
+                                {{- with strings.TrimSuffix "/" (site.Params.heapforge_url | default "") }}
+                                <!-- Heapforge ID's own pages: what this app can't change (password, connected apps, the GDPR export) -->
+                                <div class="setting-row setting-row-stacked" id="settings-heapforge-row" hidden>
+                                    <div class="setting-text">
+                                        <p class="t-h2">{{ partial "t.html" (dict "k" "heapforge_manage_header") }}</p>
+                                        <p class="t-meta">{{ partial "t.html" (dict "k" "heapforge_manage_desc") }}</p>
+                                    </div>
+                                    <div class="setting-control settings-account-actions settings-link-actions">
+                                        <a href="{{ . }}/settings/security" target="_blank" rel="noopener noreferrer" class="card-button-edit card-button-secondary">{{ partial "t.html" (dict "k" "heapforge_link_security") }}</a>
+                                        <a href="{{ . }}/settings/#apps" target="_blank" rel="noopener noreferrer" class="card-button-edit card-button-secondary">{{ partial "t.html" (dict "k" "heapforge_link_services") }}</a>
+                                        <a href="{{ . }}/settings/data-export" target="_blank" rel="noopener noreferrer" class="card-button-edit card-button-secondary">{{ partial "t.html" (dict "k" "heapforge_link_export") }}</a>
+                                    </div>
+                                </div>
+                                {{- end }}
+
                                 <div class="setting-row" id="settings-import-row" hidden>
                                     <div class="setting-text">
                                         <p class="t-h2">{{ partial "t.html" (dict "k" "account_import_button") }}</p>
@@ -253,6 +268,20 @@
                                         <p class="t-meta">{{ partial "t.html" (dict "k" "plus_devices_description") }}</p>
                                     </div>
                                     <ul class="device-list" id="plus-device-list"></ul>
+                                </div>
+                            </div>
+
+                            <!-- The account's audit trail at the API (GET /v1/me/activity), filled by settings-plus.js -->
+                            <div class="card settings-card" id="settings-activity-card" hidden>
+                                <div class="settings-head">
+                                    <h2 class="t-h1">{{ partial "t.html" (dict "k" "activity_header") }}</h2>
+                                    <p class="t-meta">{{ partial "t.html" (dict "k" "activity_desc") }}</p>
+                                </div>
+                                <hr class="hairline">
+                                <div class="settings-activity-body">
+                                    <ul class="activity-log" id="settings-activity-list"></ul>
+                                    <p class="t-meta" id="settings-activity-status" hidden></p>
+                                    <button type="button" class="card-button-edit card-button-secondary" id="settings-activity-more" hidden>{{ partial "t.html" (dict "k" "activity_more") }}</button>
                                 </div>
                             </div>
                             {{- end }}
@@ -363,7 +392,34 @@
                                     <li>{{ partial "t.html" (dict "k" "plus_perk_reminders") }}</li>
                                 </ul>
                                 <div class="plus-actions" id="settings-plus-actions"></div>
+                                {{- with strings.TrimSuffix "/" (site.Params.heapforge_url | default "") }}
+                                <!-- Heapforge One, which includes Plus, is sold and managed in Heapforge ID -->
+                                <div class="plus-actions" id="settings-one-manage" hidden>
+                                    <a href="{{ . }}/settings/purchases/" target="_blank" rel="noopener noreferrer" class="card-button-edit">{{ partial "t.html" (dict "k" "heapforge_link_one") }}</a>
+                                </div>
+                                {{- end }}
+                                {{- with site.Params.heapforge_one_url }}
+                                <!-- Shown next to the buy buttons only -->
+                                <p class="t-meta" id="settings-one-offer" hidden>{{ partial "t.html" (dict "k" "heapforge_one_offer") }} <a href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ partial "t.html" (dict "k" "heapforge_one_offer_link") }}</a></p>
+                                {{- end }}
                             </div>
+
+                            {{- with strings.TrimSuffix "/" (site.Params.heapforge_url | default "") }}
+                            <!-- Youyin's Stripe customer is made from the billing profile kept in Heapforge ID -->
+                            <div id="settings-billing-details-card" class="card settings-card" hidden>
+                                <div class="settings-head">
+                                    <h2 class="t-h1">{{ partial "t.html" (dict "k" "heapforge_billing_header") }}</h2>
+                                    <p class="t-meta">{{ partial "t.html" (dict "k" "heapforge_billing_note") }}</p>
+                                </div>
+                                <hr class="hairline">
+                                <div class="setting-row">
+                                    <div class="setting-control settings-account-actions settings-link-actions">
+                                        <a href="{{ . }}/billing/" target="_blank" rel="noopener noreferrer" class="card-button-edit card-button-secondary">{{ partial "t.html" (dict "k" "heapforge_link_billing") }}</a>
+                                        <a href="{{ . }}/invoices/" target="_blank" rel="noopener noreferrer" class="card-button-edit card-button-secondary">{{ partial "t.html" (dict "k" "heapforge_link_invoices") }}</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {{- end }}
 
                             <div id="settings-invoices-card" class="card settings-card settings-invoices-card" hidden>
                                 <div class="settings-head">

@@ -70,8 +70,9 @@ function showStreakGoalModal()
 
         // Take the modal down straight away rather than after the write commits: the value is
         // already live in memory, and leaving a blocking overlay up while IndexedDB flushes reads as
-        // a hang. A failed write is logged by saveProfileData and simply re-prompts on the next visit
-        saveProfileData(window.profileData).catch(() => {});
+        // a hang. In server mode setStreakGoal already sends PUT /v1/game/streak-goal
+        if (!window.serverMode)
+            saveProfileData(window.profileData).catch(() => {});
         overlay.remove();
 
         // The account or settings page may be sitting underneath with a stale readout or slider

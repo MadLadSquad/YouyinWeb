@@ -50,6 +50,19 @@ function shouldUseServerProfile()
 }
 window.shouldUseServerProfile = shouldUseServerProfile;
 
+/**
+ * A banned or suspended account is shown read-only: its deck as this device last had it, without
+ * asking the API for the game or syncing (both answer 403 account_banned / account_suspended) and
+ * without rounds or shop purchases. Billing, devices, activity and notification settings stay open
+ * to it. Edits made meanwhile stay unsynced and go out once the restriction ends
+ * @returns { boolean }
+ */
+function accountReadOnly()
+{
+    return window.serverMode === true && accountRestriction() !== null;
+}
+window.accountReadOnly = accountReadOnly;
+
 function emptyServerProfile()
 {
     return {
@@ -382,6 +395,12 @@ function applyServerGame(game)
     persistServerCounters(window.profileData);
     renderUnlimitedLives();
     refreshStreakReadouts();
+    if (window.renderTodayProgress)
+        window.renderTodayProgress();
+    if (window.setProfileCardData)
+        window.setProfileCardData();
+    if (window.syncSettingsControls)
+        window.syncSettingsControls();
     if (window.renderSessionIdle)
         window.renderSessionIdle();
 }
@@ -417,6 +436,8 @@ window.renderUnlimitedLives = renderUnlimitedLives;
  */
 async function refreshServerGame()
 {
+    if (accountReadOnly())
+        return;
     const game = await apiFetch("GET", "/v1/game");
     applyServerGame(game);
 }
@@ -446,6 +467,11 @@ async function serverGameAction(method, path, body)
     // One at a time: a double click on a shop button must not buy twice
     if (bGameActionBusy)
         return false;
+    if (accountReadOnly())
+    {
+        showToast(accountRestrictionText(), "warning");
+        return false;
+    }
     bGameActionBusy = true;
     try
     {
@@ -618,14 +644,18 @@ async function pushChanges(profile, state)
         {
             if (!(err instanceof ApiError) || err.code !== "sync_conflict" || ++conflicts > 5)
                 throw err;
-            for (const item of err.data.conflicts || [])
+            const itemConflicts = err.data.conflicts || [];
+            for (const item of itemConflicts)
             {
                 if (item.version === null)
                     delete state.items[item.kind + ":" + item.key];
                 else
                     applyRemoteItem(profile, state, item);
             }
-            if (pending.settings !== null)
+            // The API returns settings: null both when settings did NOT conflict (only items did)
+            // and when settings conflicted against an absent row. Only overwrite state.settings
+            // when the server returned a newer settings object or when no items conflicted
+            if (pending.settings !== null && (err.data.settings !== null && err.data.settings !== undefined || itemConflicts.length === 0))
                 applyRemoteSettings(profile, state, err.data.settings || null);
         }
     }
@@ -670,7 +700,7 @@ let bSyncAgain = false;
  */
 function syncNow()
 {
-    if (!window.serverMode)
+    if (!window.serverMode || accountReadOnly())
         return Promise.resolve();
     if (syncInFlight !== null)
     {
@@ -705,19 +735,32 @@ function syncNow()
 window.syncNow = syncNow;
 
 let syncTimer = null;
+let lastSyncErrorCode = null;
 
 /**
  * Syncs shortly after a change, so a burst of edits goes out as one push
  */
 function scheduleSync()
 {
-    if (!window.serverMode)
+    if (!window.serverMode || accountReadOnly())
         return;
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
-        syncNow().catch((err) => {
+        syncNow().then(() => {
+            lastSyncErrorCode = null;
+        }).catch((err) => {
             if (!isTransientApiError(err))
+            {
                 console.error("Error: sync failed", err);
+                if (err instanceof ApiError && (err.code === "deck_full" || err.code === "account_banned" || err.code === "account_suspended") && lastSyncErrorCode !== err.code)
+                {
+                    lastSyncErrorCode = err.code;
+                    showToast(describeApiError(err), "warning");
+                }
+                // Restricted since the snapshot was taken: fetch it, which turns read-only mode on
+                if (err instanceof ApiError && (err.code === "account_banned" || err.code === "account_suspended"))
+                    refreshAccount().catch(() => {});
+            }
         });
     }, SYNC_DEBOUNCE_MS);
 }
@@ -741,13 +784,22 @@ function adoptSyncedProfile(profile)
 
     const bDeckChanged = canonicalJSON(window.profileData.cards) !== canonicalJSON(profile.cards)
         || canonicalJSON(window.profileData.phrases) !== canonicalJSON(profile.phrases);
+    const bHeartsChanged = (window.profileData.heartsOn === true) !== (profile.heartsOn === true);
+    const bModifiersChanged = canonicalJSON(window.profileData.gameModifiers) !== canonicalJSON(profile.gameModifiers);
     // Counters stay as this page has them: GET /v1/game is their source, not the cache
     for (const key of ["cards", "phrases", "gameModifiers", "heartsOn"])
         window.profileData[key] = profile[key];
     window.gameModifiers = window.profileData.gameModifiers;
     profileBase = structuredClone(window.profileData);
 
+    renderUnlimitedLives();
     refreshStreakReadouts();
+    if (bHeartsChanged && window.serverMode)
+        refreshServerGame().catch(() => {});
+    if ((bModifiersChanged || bHeartsChanged) && window.syncSettingsControls)
+        window.syncSettingsControls();
+    if (bDeckChanged && window.setProfileCardData)
+        window.setProfileCardData();
     if (bDeckChanged && window.onDeckSynced)
         window.onDeckSynced();
 }
@@ -863,7 +915,7 @@ function offerLocalImport(localProfile, localModifiers)
                 } });
                 showToast(lc.account_import_done
                     .replace("{count}", (res.cards_added || 0) + (res.phrases_added || 0)), "success");
-                refreshAccount().catch(() => {});
+                await refreshAccount().catch(() => {});
                 // The imported items reach this device with the next pull
                 if (window.serverMode)
                     scheduleSync();
@@ -965,6 +1017,19 @@ async function enterServerMode()
         await offerLocalImport(localProfile, localModifiers);
 
     window.serverMode = true;
+
+    // Read-only (see accountReadOnly): show the account as this device last had it, or an empty one,
+    // without asking the API, which would refuse both the game and the sync
+    if (accountReadOnly())
+    {
+        window.profileData = cached !== null ? cached : emptyServerProfile();
+        if (!window.profileData.gameModifiers)
+            window.profileData.gameModifiers = { extensive: false, levelReduce: 0 };
+        window.gameModifiers = window.profileData.gameModifiers;
+        profileBase = structuredClone(window.profileData);
+        renderUnlimitedLives();
+        return true;
+    }
 
     if (cached === null)
     {

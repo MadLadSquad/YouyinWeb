@@ -194,8 +194,8 @@ and `index.js`.
   `window.onSessionEnded`.
 - **`assets/scripts/components/account.js`**: the account snapshot (`GET /v1/me`) in localStorage
   `account`, read synchronously so the app bar, banners and locks paint before any request.
-  `signedIn`, `hasEntitlement(name)`, `accountPlan()` (`signedOut | free | active | canceling |
-  grace | lapsed`), `graceEndsAt`, `startSignIn({register, plan})` (to `{api}/auth/login`;
+  `signedIn`, `hasEntitlement(name)`, `accountPlan()` (`signedOut | free | one | active |
+  canceling | grace | lapsed`), `graceEndsAt`, `startSignIn({register, plan})` (to `{api}/auth/login`;
   `register` adds `screen_hint=signup`, which opens Heapforge's sign-up screen), `signOut`,
   `startCheckout`, `openBillingPortal`, `setSubscriptionCanceling`, `showToast`,
   `describeApiError`, and `initAccount()`, which `main()` awaits after consent: it reads and strips
@@ -206,7 +206,8 @@ and `index.js`.
   and get Plus; free: subscribe; lapsed: subscribe again). `explainPlusLock()` is the toast form,
   for a single button. The banner under the app bar (`#account-banner`) warns about a failed
   payment in its grace period (with the date and "Update payment"), a lapsed subscription
-  (dismissible for a day) and a ban or suspension. The locks are presentation only: the API
+  (dismissible for a day) and a ban or suspension (with the operators' reason,
+  `accountRestrictionText(true)` in `account.js`). The locks are presentation only: the API
   enforces every entitlement (`402 subscription_required`).
 - **`assets/scripts/components/sync.js` (server mode):** a signed-in user's profile is the
   account's (`window.serverMode`), unless the Plus sync switch keeps this device local-only
@@ -224,13 +225,18 @@ and `index.js`.
   (`applyServerGame`), `runDailyChecks` asks instead of computing, and the shop, `setStreakGoal`
   and prices (`heartCost`, `streakFreezePrice`) go through it. `unlimitedLives()` (Plus with the
   hearts setting off) hides every heart readout (`body.unlimited-lives`).
+  A banned or suspended account (`/v1/me`'s `restriction`) stays in server mode but **read-only**
+  (`accountReadOnly()`): it shows the cached account deck (or an empty one on a new device), never
+  calls `/v1/game` or `/v1/sync` (both answer 403), refuses the shop and rounds, and keeps a
+  pending round finish and unsynced edits until the restriction ends. A sync that meets a 403
+  re-reads `/v1/me`, which turns read-only mode on.
 - **`assets/scripts/components/server-round.js`** (practice page only): a signed-in round is
   started at the API (`POST /v1/rounds`, after a sync, so the items exist), reports each counted
   error (`/mistakes`, numbered, retried) and sends one result per item at the end (`/finish`:
   strokes, errors and active time, summed over a phrase's characters and extensive mode's passes).
   The API scores, pays and moves the streak; the recap shows its `gemsAwarded`. A round left early
   finishes with `completed: false`; a finish that can't be delivered is kept in `pendingRoundFinish`
-  and retried. Signed-in rounds need a connection. Because the API takes at most
+  and retried (not while read-only, since a 403 would drop it). Signed-in rounds need a connection. Because the API takes at most
   `MAX_SESSION_REVISION_ITEMS` cards and as many phrases and refuses a result without strokes, a
   server round doesn't hand unused phrase slots to cards, and leaves out items without stroke data.
 - **Account page** (`scripts/pages/account-plus.js`): the hero's identity (Log in / Register while
@@ -238,15 +244,37 @@ and `index.js`.
   (`#plus-card`, shown only while Plus is on sale and the user is not already subscribed), and the
   Plus statistics and revision plan. Locked cards show example figures.
 - **Settings page** (`scripts/pages/settings-plus.js`): the Account view's Heapforge ID identity,
-  Sign out, local deck import, cross-device sync switch and devices list; the Game view's hearts /
-  unlimited lives toggle; the Notifications view's email reminders, browser notifications (Web Push
-  subscription), reminder and quiet hours; and the Billing view's subscription status, checkout,
-  Manage billing, Cancel (with in-page confirmation), Resume and invoices from `GET /v1/billing`.
-  `assets/sw.js` shows the API's push notifications and opens their URL on a click.
+  Sign out, local deck import, cross-device sync switch and devices list, and the account's
+  activity log (`GET /v1/me/activity`, 20 at a time with "Show more"; each action is a
+  `activity_<action>` translation, emitted into `i18n.js` by one `range`, a run of
+  `sync.changes_applied` folds into one row, and a superseded subscription's refund shows its amount); the Game view's hearts / unlimited lives toggle; the
+  Notifications view's email reminders, browser notifications (Web Push subscription), reminder
+  and quiet hours; and the Billing view's subscription status, checkout (not for a restricted
+  account, which the API refuses), Manage billing, Cancel (with in-page confirmation), Resume and
+  invoices from `GET /v1/billing`. `assets/sw.js` shows the API's push notifications and opens
+  their URL on a click.
+- **Heapforge One:** Heapforge's own bundle, whose tiers from Starter up (`one_starter` …
+  `one_max`, not `one_apps`) include Plus. `entitlements.plus` is true from either source;
+  `subscription_plus` and `heapforge_one` say which. `accountPlan()` is then `one`, **whatever the
+  user's own subscription looks like**: the API is cancelling and refunding that one
+  (`subscriptionRunning()` words it), so there is no renewal date, cancel button or payment banner.
+  Never read "has Plus" as "has a subscription": ask `hasEntitlement("plus")`. Checkout answers
+  `409 heapforge_one_active` in that state. `params.heapforge_one_url` (empty: not mentioned) is
+  the page that sells it, linked next to the app's Plus buy buttons and from the landing page.
+- **Heapforge ID links:** `params.heapforge_url` is the base URL of the Heapforge ID pages on the
+  Heapforge website (`../HeapforgeWebsite`, `content/id`; empty means no links; per build
+  `HUGOxPARAMSxHEAPFORGE_URL=…`). `layouts/settings.html` links a signed-in user to
+  `/settings/security`, `/settings/#apps` (connected apps) and `/settings/data-export` (the GDPR
+  export, which includes Youyin's data) from the Account view, and to `/billing/` (the name, address
+  and VAT ID Youyin's Stripe customer is made from), `/invoices/` and, for Heapforge One users,
+  `/settings/purchases/` from the Billing view. The backend's demo frontend has different paths for
+  some of these: the website is the one to follow. The hrefs are built at build time; the script
+  only shows the rows once signed in.
 - **Deck page:** "Import an Anki deck" (Plus) posts the `.apkg` to `POST /v1/import/anki`.
 - **Styles:** `assets/styles/components/plus.css`. Note that `base.css` lays out every `<ul>` as a
   wrapping flex row, and `account.css` / `settings.css` come later in the bundle than component
-  styles.
+  styles. `.settings-card` and `.card-button-edit` set `display`, which beats the `hidden`
+  attribute, so hidden ones need a `[hidden] { display: none }` rule (see `settings.css`).
 
 ## Landing page
 
@@ -318,6 +346,10 @@ namespaced so it never meets the app's files: `layouts/landing.html`, `layouts/c
   follow), straight to `{api_url}/auth/login?plan=…&locale=en_US&return=/en_US/account/` (sign in
   or register, then Stripe Checkout), and the structured data says InStock. Otherwise they lead to
   `landing.plus_url` (the coming soon page, kept as that fallback) and it says PreOrder.
+- **Heapforge One on the landing page** (`landing/func/heapforge-one.html`): a line under the plans, a
+  FAQ entry and a line in `llms.txt`, only while Plus is on sale and `heapforge_one_url` is set. Read
+  the FAQ through `landing/func/faq.html`, which drops entries whose `needs` isn't met, never
+  straight from `hugo.Data.landing.faq`.
 - **Open TODOs:** the contact address (`landing.contact_email`, `static/.well-known/security.txt`),
   the Plus prices outside euro, and `params.api_url` (the deployed API's origin).
 

@@ -8,7 +8,7 @@
      from the page: the company from `[params.company]`, the offers from
      data/landing/plans.yaml in the default currency (the first of
      data/landing/currencies.yaml), the features from the plans' lists, the FAQ from
-     data/landing/faq.yaml (filled by func/fill.html).
+     data/landing/faq.yaml (chosen by func/faq.html, filled by func/fill.html).
 
      Until Plus is on sale (func/plus-on-sale.html: `landing.plus_coming_soon` off and
      `params.api_url` set), its offers say PreOrder; Free is open and says InStock.
@@ -110,7 +110,7 @@
 {{- with resources.Get "landing/images/og.png" }}{{ $app = merge $app (dict "image" (. | fingerprint).Permalink) }}{{ end -}}
 
 {{- $questions := slice -}}
-{{- range hugo.Data.landing.faq -}}
+{{- range partialCached "landing/func/faq.html" "faq" -}}
   {{- $questions = $questions | append (dict
         "@type" "Question"
         "name" .q

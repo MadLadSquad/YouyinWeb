@@ -1,12 +1,12 @@
 'use strict';
-// The settings page's account, billing and Plus parts: account identity & sign-in/out, bringing the
-// device's anonymous deck in, cross-device sync & devices, unlimited lives, reminder notifications,
-// subscription management (subscribe, manage billing, cancel, resume, update payment) and invoices.
-// Loaded after scripts/pages/settings.js.
+// The settings page's account, billing and Plus parts: account identity & sign-in/out, links to
+// Heapforge ID, bringing the device's anonymous deck in, cross-device sync & devices, the account's
+// activity log, unlimited lives, reminder notifications, subscription management (subscribe, manage
+// billing, cancel, resume, update payment) and invoices. Loaded after scripts/pages/settings.js.
 //
 // renderSettingsPage() repaints from the account snapshot and is called by renderAccountChrome
 // (account.js) whenever the account changes; what needs the API (invoices, notification settings,
-// devices) is loaded once the profile is ready.
+// devices, activity) is loaded once the profile is ready.
 
 // ---------------------------------------------- Helpers ----------------------------------------------
 
@@ -150,6 +150,14 @@ function renderAccountSettingsIdentity()
     const importRow = $("settings-import-row");
     if (importRow !== null)
         importRow.hidden = !(window.serverMode && bDeviceDeckImportable);
+
+    // Only in a build with params.heapforge_url; see layouts/settings.html
+    const heapforgeRow = $("settings-heapforge-row");
+    if (heapforgeRow !== null)
+        heapforgeRow.hidden = a === null;
+    const activityCard = $("settings-activity-card");
+    if (activityCard !== null)
+        activityCard.hidden = a === null;
 }
 
 // ----------------------------------------- Billing view -----------------------------------------
@@ -185,7 +193,14 @@ function renderBillingView()
 
     const monthly = lc.plus_buy_monthly.replace("{price}", formatMoney(window.PLUS_PRICES.monthly, "eur"));
     const yearly = lc.plus_buy_yearly.replace("{price}", formatMoney(window.PLUS_PRICES.yearly, "eur"));
+    // A banned or suspended account can't start Checkout (the API refuses it), though the rest of
+    // billing stays open to it
+    const bRestricted = accountRestriction() !== null;
+    let bOffered = false;
     const offerPlans = () => {
+        if (bRestricted)
+            return;
+        bOffered = true;
         addButton(actions, yearly, "card-button-edit", () => startCheckout("yearly"));
         addButton(actions, monthly, "card-button-edit card-button-secondary", () => startCheckout("monthly"));
     };
@@ -200,6 +215,13 @@ function renderBillingView()
         case "free":
             status.textContent = lc.plus_status_free;
             offerPlans();
+            break;
+        case "one":
+            // Heapforge sells and bills it: there is nothing to cancel or renew here
+            status.textContent = lc.plus_status_one.replace("{plan}", heapforgeOneName())
+                + (subscriptionRunning() ? " " + lc.plus_status_one_replacing : "");
+            if (hasCustomer)
+                addButton(actions, lc.plus_manage_billing, "card-button-edit card-button-secondary", openBillingPortal);
             break;
         case "active":
             status.textContent = lc.plus_status_active.replace("{date}", formatAccountDate(subscriptionPeriodEnd()));
@@ -223,10 +245,24 @@ function renderBillingView()
                 addButton(actions, lc.plus_manage_billing, "card-button-edit card-button-secondary", openBillingPortal);
             break;
     }
-    status.classList.toggle("plus-status-warning", plan === "grace");
+    if (bRestricted && (plan === "free" || plan === "lapsed"))
+        status.textContent = accountRestrictionText();
+    status.classList.toggle("plus-status-warning", plan === "grace" || (bRestricted && (plan === "free" || plan === "lapsed")));
+
+    // Both only in a build with the matching URL; see layouts/settings.html
+    const oneManage = $("settings-one-manage");
+    if (oneManage !== null)
+        oneManage.hidden = plan !== "one";
+    const oneOffer = $("settings-one-offer");
+    if (oneOffer !== null)
+        oneOffer.hidden = !bOffered;
+
+    const detailsCard = $("settings-billing-details-card");
+    if (detailsCard !== null)
+        detailsCard.hidden = !signedIn();
 
     // What Plus brings, for whoever doesn't have it yet
-    $("settings-plus-perks").hidden = plan === "active" || plan === "canceling" || plan === "grace";
+    $("settings-plus-perks").hidden = hasEntitlement("plus");
 
     const invoices = billingOverview !== null ? billingOverview.invoices || [] : [];
     const invoiceCard = $("settings-invoices-card");
@@ -263,6 +299,149 @@ async function confirmCancel()
     {
         await setSubscriptionCanceling(true);
         loadBilling(true);
+    }
+}
+
+// ----------------------------------------- Activity log -----------------------------------------
+
+const ACTIVITY_PAGE_SIZE = 20;
+// The before cursor of the next page (GET /v1/me/activity's next_before), or null after the last one
+let activityNextBefore = null;
+let bActivityRequested = false;
+// The last row shown, so that a run of syncs across a page boundary still folds into one row
+let activityLastRow = null;
+
+/**
+ * An audit action ("auth.login") in the user's language. Actions the API adds later read as a
+ * generic account change rather than as their code
+ * @param { string } action
+ * @returns { string }
+ */
+function activityActionLabel(action)
+{
+    const label = lc["activity_" + String(action).replace(/\./g, "_")];
+    return typeof label === "string" ? label : lc.activity_other;
+}
+
+/**
+ * What a superseded subscription's refund came to. Nothing is refunded for one that had no paid time
+ * left (a failed renewal), which then reads as a plain cancellation
+ * @param { { action: string, details: (Object|undefined) } } event
+ * @returns { { label: string, amount: string } | null } - null for any other event
+ */
+function activityRefund(event)
+{
+    if (event.action !== "billing.subscription_refunded")
+        return null;
+    const details = event.details || {};
+    if (!(details.refund_amount > 0) || !details.currency)
+        return { label: lc.activity_billing_subscription_not_refunded, amount: "" };
+    return { label: activityActionLabel(event.action), amount: formatMinorMoney(details.refund_amount, details.currency) };
+}
+
+/**
+ * Who did it, when it wasn't the user: Youyin itself (a job, an operator), Stripe or Heapforge
+ * @param { string } actorType
+ * @returns { string }
+ */
+function activityActorNote(actorType)
+{
+    switch (actorType)
+    {
+        case "system":
+            return lc.activity_by_system;
+        case "stripe":
+            return lc.activity_by_stripe;
+        case "heapforge":
+            return lc.activity_by_heapforge;
+        default:
+            return "";
+    }
+}
+
+/**
+ * Adds a page of events (newest first) to the list
+ * @param { Array<{ id: number, occurred_at: string, action: string, outcome: string, actor_type: string, details: Object }> } events
+ */
+function appendActivityEvents(events)
+{
+    const list = $("settings-activity-list");
+    for (const event of events)
+    {
+        // Every sync push is recorded, so a run of them is one row with a count, dated by its newest
+        const bSync = event.action === "sync.changes_applied" && event.outcome !== "failure";
+        if (bSync && activityLastRow !== null && activityLastRow.bSync)
+        {
+            activityLastRow.count++;
+            if (activityLastRow.countEl === null)
+            {
+                // Right after the action's name, before the time
+                const chip = addElement("span", "", "", "chip activity-count", "", activityLastRow.li);
+                activityLastRow.li.insertBefore(chip, activityLastRow.li.children[1]);
+                activityLastRow.countEl = chip;
+            }
+            activityLastRow.countEl.textContent = lc.activity_sync_count.replace("{count}", activityLastRow.count);
+            continue;
+        }
+
+        const li = addElement("li", "", "", "activity-entry", "", list);
+        const refund = activityRefund(event);
+        addElement("span", refund !== null ? refund.label : activityActionLabel(event.action), "", "activity-action", "", li);
+        if (refund !== null && refund.amount !== "")
+            addElement("span", refund.amount, "", "chip", "", li);
+        if (event.outcome === "failure")
+            addElement("span", lc.activity_failed, "", "chip activity-failed", "", li);
+        const note = activityActorNote(event.actor_type);
+        if (note !== "")
+            addElement("span", note, "", "t-meta activity-meta", "", li);
+        const time = addElement("time", formatAccountDateTime(new Date(event.occurred_at)), "", "t-meta activity-meta", "", li);
+        time.dateTime = event.occurred_at;
+
+        activityLastRow = { li: li, bSync: bSync, count: 1, countEl: null };
+    }
+}
+
+/**
+ * Loads the account's activity: the first page once, then the next one each time "Show more" is pressed
+ * @param { boolean } [bMore]
+ */
+async function loadActivity(bMore = false)
+{
+    const list = $("settings-activity-list");
+    const status = $("settings-activity-status");
+    const more = $("settings-activity-more");
+    if (list === null || status === null || more === null || !signedIn())
+        return;
+    if (!bMore)
+    {
+        if (bActivityRequested)
+            return;
+        bActivityRequested = true;
+    }
+    else if (activityNextBefore === null)
+        return;
+
+    more.disabled = true;
+    try
+    {
+        const query = new URLSearchParams({ limit: String(ACTIVITY_PAGE_SIZE) });
+        if (bMore)
+            query.set("before", String(activityNextBefore));
+        const res = await apiFetch("GET", "/v1/me/activity?" + query.toString());
+        appendActivityEvents(Array.isArray(res.events) ? res.events : []);
+        activityNextBefore = typeof res.next_before === "number" ? res.next_before : null;
+        status.textContent = lc.activity_empty;
+        status.hidden = list.childElementCount > 0;
+        more.hidden = activityNextBefore === null;
+    }
+    catch (err)
+    {
+        status.textContent = describeApiError(err);
+        status.hidden = false;
+    }
+    finally
+    {
+        more.disabled = false;
     }
 }
 
@@ -625,6 +804,7 @@ window.renderSettingsPage = function ()
     renderPlusSettings();
     loadBilling();
     loadPlusSettings();
+    loadActivity();
 };
 
 if (accountsEnabled())
@@ -660,6 +840,10 @@ window.profileReady.then(() => {
             }
         });
     }
+
+    const moreActivity = $("settings-activity-more");
+    if (moreActivity !== null)
+        moreActivity.addEventListener("click", () => loadActivity(true));
 
     setupPlusSettings();
 

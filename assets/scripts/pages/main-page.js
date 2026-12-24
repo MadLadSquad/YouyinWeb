@@ -259,14 +259,19 @@ function renderSessionIdle()
             .replace("{phrases}", (phrases === 1 ? lc.count_phrases_one : lc.count_phrases).replace("{count}", phrases));
     }
 
+    // A banned or suspended account can't play (see accountReadOnly in sync.js); the banner under
+    // the app bar says why, and the start button repeats it. Its hearts aren't the API's current
+    // ones, so the shop isn't offered either
+    const bReadOnly = accountReadOnly();
+
     // Out of hearts: no new round until they refill at midnight or one is bought, so the start
     // button is held back and the shop is offered right here instead
-    const bOutOfHearts = data.hearts <= 0 && !unlimitedLives();
+    const bOutOfHearts = !bReadOnly && data.hearts <= 0 && !unlimitedLives();
     const start = $("start-button");
     if (start !== null)
     {
-        start.disabled = bOutOfHearts;
-        start.title = bOutOfHearts ? lc.out_of_hearts_note : "";
+        start.disabled = bOutOfHearts || bReadOnly;
+        start.title = bReadOnly ? accountRestrictionText() : (bOutOfHearts ? lc.out_of_hearts_note : "");
     }
 
     const heartsNote = $("session-hearts-note");
@@ -1196,11 +1201,15 @@ function floatGemsGain(amount)
  */
 function awardItemGems()
 {
-    window.profileData.gems += window.GEMS_PER_ITEM;
+    // In server mode the API owns the gem balance and only credits gems when the round finishes
+    // (capped per day), so leave profileData.gems at the confirmed wallet balance: pre-crediting
+    // here would make the out-of-hearts shop try to spend unbanked gems and fail with not_enough_gems
+    if (!window.serverMode)
+        window.profileData.gems += window.GEMS_PER_ITEM;
     window.roundGems += window.GEMS_PER_ITEM;
 
     // Keep the app-bar readout honest as the round runs — this is where the gem count changes most
-    if (window.renderHeaderStats)
+    if (!window.serverMode && window.renderHeaderStats)
         window.renderHeaderStats();
 
     // The gems are banked first and the flourish is contained: a cosmetic animation must never be

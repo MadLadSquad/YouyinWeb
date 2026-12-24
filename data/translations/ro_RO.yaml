@@ -553,7 +553,7 @@ privacy_hero_eyebrow:
 privacy_hero_title:
   other: "Politică de confidențialitate"
 privacy_last_updated:
-  other: "Ultima actualizare: 16 decembrie 2026"
+  other: "Ultima actualizare: 22 decembrie 2026"
 privacy_hero_lead:
   other: "{brand} este construit cu stocarea locală pe primul loc. Fără cont, progresul tău de învățare, cardurile personalizate și preferințele sunt stocate exclusiv pe propriul dispozitiv și nu sunt niciodată transmise către serverele noastre. Dacă alegi să te autentifici cu un Heapforge ID, pachetul, progresul și setările tale sunt păstrate în contul tău, pentru a te urma și pe celelalte dispozitive."
 privacy_hl_local_title:
@@ -907,6 +907,8 @@ account_error_rate_limited:
   other: "Prea multe cereri. Așteaptă puțin și încearcă din nou."
 account_error_upstream:
   other: "Un serviciu de care depinde {brand} nu răspunde. Te rugăm să încerci mai târziu."
+account_error_deck_full:
+  other: "Pachetul tău a atins limita de mărime a contului. Șterge câteva carduri sau fraze și încearcă din nou."
 account_import_title:
   other: "Aduci pachetul de pe acest dispozitiv în contul tău?"
 account_import_body:
@@ -931,6 +933,8 @@ account_restricted_banned:
   other: "Acest cont a fost blocat. Exersarea și modificările sunt dezactivate."
 account_restricted_suspended:
   other: "Acest cont este suspendat până la {date}. Până atunci nu poți exersa sau face modificări."
+account_restricted_reason:
+  other: "Motiv: {reason}"
 account_session_ended:
   other: "Ai fost deconectat. Acest dispozitiv folosește din nou profilul său local."
 account_signed_in:
@@ -985,6 +989,14 @@ plus_cancel_confirm_button:
   other: "Anulează abonamentul"
 plus_cancel_done:
   other: "Abonamentul a fost anulat. Plus rămâne activ până la {date}."
+plus_error_already_canceling:
+  other: "Abonamentul tău este deja setat să se încheie."
+plus_error_not_canceling:
+  other: "Abonamentul tău nu este setat să se încheie, deci nu e nimic de reluat."
+plus_error_subscription_ended:
+  other: "Acest abonament s-a încheiat deja. Abonează-te din nou pentru a recupera Plus."
+plus_error_no_subscription:
+  other: "Nu ai niciun abonament de modificat."
 plus_card_header:
   other: "{brand} Plus"
 plus_device_last_seen:
@@ -1029,6 +1041,120 @@ plus_invoice_view:
   other: "Vezi"
 plus_invoices_header:
   other: "Facturi"
+heapforge_manage_header:
+  other: "Gestionează Heapforge ID"
+heapforge_manage_desc:
+  other: "Parola, metodele de autentificare, aplicațiile conectate și exportul datelor se gestionează în Heapforge ID."
+heapforge_link_security:
+  other: "Profil și securitate"
+heapforge_link_services:
+  other: "Aplicații conectate"
+heapforge_link_export:
+  other: "Descarcă-ți datele"
+heapforge_billing_header:
+  other: "Date de facturare"
+heapforge_billing_note:
+  other: "Facturile folosesc numele, adresa și codul TVA salvate în Heapforge ID. Adaugă-le înainte să te abonezi."
+heapforge_link_billing:
+  other: "Date de facturare și cod TVA"
+heapforge_link_invoices:
+  other: "Toate facturile"
+heapforge_link_one:
+  other: "Gestionează Heapforge One"
+heapforge_one_offer:
+  other: "Plus este inclus și în Heapforge One, începând cu nivelul Starter."
+heapforge_one_offer_link:
+  other: "Vezi Heapforge One"
+activity_header:
+  other: "Activitatea contului"
+activity_desc:
+  other: "Autentificările și modificările recente ale contului tău {brand}."
+activity_empty:
+  other: "Nu există încă activitate înregistrată."
+activity_more:
+  other: "Arată mai mult"
+activity_failed:
+  other: "Eșuat"
+activity_by_system:
+  other: "De către {brand}"
+activity_by_stripe:
+  other: "Prin Stripe"
+activity_by_heapforge:
+  other: "Prin Heapforge ID"
+activity_other:
+  other: "Modificare a contului"
+activity_sync_count:
+  other: "de {count} ori"
+activity_auth_login:
+  other: "Autentificare"
+activity_auth_logout:
+  other: "Deconectare"
+activity_auth_refresh_token_reused:
+  other: "Sesiune încheiată: un token de autentificare a fost folosit de două ori"
+activity_auth_upstream_session_ended:
+  other: "Sesiune încheiată de Heapforge ID"
+activity_auth_other_devices_signed_out:
+  other: "Celelalte dispozitive au fost deconectate"
+activity_account_settings_changed:
+  other: "Limba sau fusul orar au fost schimbate"
+activity_account_notification_prefs_changed:
+  other: "Setările mementourilor au fost schimbate"
+activity_device_renamed:
+  other: "Dispozitiv redenumit"
+activity_device_removed:
+  other: "Dispozitiv eliminat"
+activity_device_push_subscribed:
+  other: "Notificările din browser au fost activate"
+activity_device_push_unsubscribed:
+  other: "Notificările din browser au fost dezactivate"
+activity_sync_local_profile_imported:
+  other: "Pachetul de pe dispozitiv a fost adăugat în cont"
+activity_sync_changes_applied:
+  other: "Pachetul și setările au fost sincronizate"
+activity_sync_anki_imported:
+  other: "Pachet Anki importat"
+activity_game_streak_goal_set:
+  other: "Obiectivul zilnic a fost schimbat"
+activity_game_hearts_bought:
+  other: "Inimi cumpărate"
+activity_game_streak_freezes_bought:
+  other: "Înghețări de serie cumpărate"
+activity_game_cheat_flagged:
+  other: "O rundă a fost respinsă"
+activity_billing_checkout_started:
+  other: "Plată începută"
+activity_billing_portal_opened:
+  other: "Portalul de facturare a fost deschis"
+activity_billing_cancel_requested:
+  other: "Abonament anulat"
+activity_billing_resumed:
+  other: "Abonament reluat"
+activity_billing_subscription_changed:
+  other: "Abonament actualizat"
+activity_billing_invoice_changed:
+  other: "Factură actualizată"
+activity_billing_subscription_superseded:
+  other: "Abonament înlocuit de Heapforge One"
+activity_billing_subscription_refunded:
+  other: "Abonament anulat și partea nefolosită rambursată"
+activity_billing_subscription_not_refunded:
+  other: "Abonament anulat"
+activity_heapforge_account_closed:
+  other: "Contul Heapforge ID a fost închis"
+activity_heapforge_entitlements_changed:
+  other: "Produsele tale Heapforge s-au schimbat"
+activity_heapforge_data_exported:
+  other: "Date exportate pentru Heapforge ID"
+activity_admin_user_banned:
+  other: "Cont blocat"
+activity_admin_user_unbanned:
+  other: "Blocare ridicată"
+activity_admin_user_suspended:
+  other: "Cont suspendat"
+activity_admin_user_unsuspended:
+  other: "Suspendare ridicată"
+activity_audit_purged:
+  other: "Activitatea veche a fost ștearsă"
 plus_locked_free:
   other: "Abonează-te la Plus pentru a debloca această funcție."
 plus_locked_lapsed:
@@ -1057,6 +1183,8 @@ plus_plan_due_one:
   other: "1 element trebuie recapitulat acum."
 plus_plan_due_now:
   other: "De recapitulat acum"
+plus_plan_due_on:
+  other: "De recapitulat pe {date}"
 plus_plan_empty:
   other: "Nimic de recapitulat încă. Joacă o rundă pentru a-ți începe planul."
 plus_push_label:
@@ -1113,6 +1241,10 @@ plus_stats_rounds_total:
   other: "Runde în total"
 plus_stats_time_30:
   other: "Exersare (30 de zile)"
+plus_stats_never_reviewed:
+  other: "Niciodată exersate"
+plus_stats_restricted:
+  other: "Statisticile nu sunt disponibile cât timp contul tău este restricționat."
 plus_status_active:
   other: "Plus este activ. Se reînnoiește pe {date}."
 plus_status_canceling:
@@ -1123,6 +1255,10 @@ plus_status_grace:
   other: "Plata a eșuat. Plus rămâne activ până la {date}: actualizează metoda de plată pentru a-l păstra."
 plus_status_lapsed:
   other: "Abonamentul Plus s-a încheiat."
+plus_status_one:
+  other: "Plus este inclus în planul tău {plan}."
+plus_status_one_replacing:
+  other: "Abonamentul tău Plus separat este în curs de anulare, iar partea nefolosită din ultima plată se rambursează."
 plus_status_signed_out:
   other: "Autentifică-te sau creează un Heapforge ID pentru a lua Plus."
 plus_sync_label:
@@ -1152,9 +1288,9 @@ round_rejected:
 
 # Privacy policy: accounts and Plus
 privacy_s3_li6:
-  other: "Date de cont – dacă vă autentificați cu un Heapforge ID: identificatorul dumneavoastră de utilizator Heapforge, numele de utilizator, adresa de e-mail, limba și fusul orar; dispozitivele dumneavoastră (un nume și user agent-ul browserului) și sesiunile de autentificare; pachetele, setările, progresul în joc și activitatea zilnică; rundele de exersare pe care le jucați, cu rezultatele lor, pe care le folosim pentru a le evalua și pentru a detecta trișarea; preferințele de notificare și, dacă le activați, abonamentele push ale browserelor dumneavoastră; precum și o evidență a modificărilor aduse contului."
+  other: "Date de cont – dacă vă autentificați cu un Heapforge ID: identificatorul dumneavoastră de utilizator Heapforge, numele de utilizator, adresa de e-mail, limba și fusul orar; produsele Heapforge pe care le aveți (de exemplu Heapforge One); dispozitivele dumneavoastră (un nume și user agent-ul browserului) și sesiunile de autentificare; pachetele, setările, progresul în joc și activitatea zilnică; rundele de exersare pe care le jucați, cu rezultatele lor, pe care le folosim pentru a le evalua și pentru a detecta trișarea; preferințele de notificare și, dacă le activați, abonamentele push ale browserelor dumneavoastră; precum și o evidență a modificărilor aduse contului."
 privacy_s3_li7:
-  other: "Informații despre abonament – dacă vă abonați la Plus: referința dumneavoastră de client Stripe, abonamentele și facturile. Numele, adresa și codul de TVA de pe facturi sunt preluate din contul dumneavoastră Heapforge."
+  other: "Informații despre abonament – dacă vă abonați la Plus: referința dumneavoastră de client Stripe, abonamentele, facturile și eventualele rambursări. Numele, adresa și codul de TVA de pe facturi sunt preluate din contul dumneavoastră Heapforge."
 privacy_s4_row8_purpose:
   other: "Menținerea contului, sincronizarea pachetelor și setărilor, funcționarea jocului și trimiterea mementourilor pe care le activați și a notificărilor de facturare ale abonamentului"
 privacy_s4_row8_basis:
@@ -1166,7 +1302,7 @@ privacy_s4_row9_basis:
 privacy_s5_4_title:
   other: "5.3 Heapforge ID"
 privacy_s5_4_p1:
-  other: "Autentificarea folosește Heapforge ID, serviciul de conturi al Heapforge Ltd. Heapforge vă confirmă identitatea și transmite către {brand} identificatorul de utilizator, numele de utilizator și adresa de e-mail. {brand} verifică periodic starea contului dumneavoastră Heapforge și șterge datele contului {brand} atunci când vă ștergeți contul Heapforge. Puteți solicita un export al datelor {brand} din contul dumneavoastră Heapforge."
+  other: "Autentificarea folosește Heapforge ID, serviciul de conturi al Heapforge Ltd. Heapforge vă confirmă identitatea și transmite către {brand} identificatorul de utilizator, numele de utilizator, adresa de e-mail și produsele Heapforge pe care le aveți, pentru ca ceea ce includ ele să funcționeze și aici. {brand} verifică periodic starea contului dumneavoastră Heapforge și șterge datele contului {brand} atunci când vă ștergeți contul Heapforge. Puteți solicita un export al datelor {brand} din contul dumneavoastră Heapforge."
 privacy_s5_5_title:
   other: "5.4 Stripe"
 privacy_s5_5_p1:
@@ -1178,7 +1314,7 @@ privacy_s5_6_p1:
 privacy_s6_p4:
   other: "Dacă vă autentificați, {brand} setează două cookie-uri strict necesare pe domeniul API-ului său: „yy_refresh”, care vă menține autentificat (trimis doar către adresele de autentificare și păstrat până la 30 de zile după ultima vizită), și „yy_device”, care recunoaște acest dispozitiv printre dispozitivele dumneavoastră. Browserul păstrează și o copie a datelor contului („account” în local storage), alegerea dacă acest dispozitiv se sincronizează („syncMode”), un token de autentificare de scurtă durată („yyAccess” în session storage) și o copie a pachetului din cont în IndexedDB, pentru ca aplicația să funcționeze și offline. Deconectarea le elimină."
 privacy_s8_li4:
-  other: "Date de cont – păstrate cât timp contul există și șterse atunci când vă ștergeți contul Heapforge. Cardurile șterse sunt păstrate ca marcaje timp de 180 de zile, pentru a fi șterse și pe celelalte dispozitive; rundele de exersare sunt păstrate 400 de zile; dispozitivele nefolosite timp de 90 de zile sunt eliminate; înregistrările de audit sunt păstrate 400 de zile, iar adresa IP și detaliile browserului din ele 90 de zile."
+  other: "Date de cont – păstrate cât timp contul există și șterse atunci când vă ștergeți contul Heapforge. Cardurile șterse sunt păstrate ca marcaje timp de 180 de zile, pentru a fi șterse și pe celelalte dispozitive; rundele de exersare sunt păstrate 400 de zile; dispozitivele nefolosite timp de 90 de zile sunt eliminate; înregistrările de audit sunt păstrate 90 de zile, iar adresa IP și detaliile browserului din ele 30 de zile."
 clear_account_confirm_signed_in:
   other: "Aceasta elimină tot ce păstrează {brand} pe acest dispozitiv: profilul său local și copia contului tău. Contul tău își păstrează pachetele și progresul, care sunt descărcate din nou. Modificările nesincronizate se pierd. Continui?"
 

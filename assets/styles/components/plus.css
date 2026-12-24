@@ -465,8 +465,16 @@ body.unlimited-lives .app-bar-stat-hearts {
     gap: 0.5rem;
 }
 
+.plus-actions[hidden] {
+    display: none;
+}
+
 .plus-actions .card-button-edit {
     margin: 0;
+}
+
+.plus-actions a.card-button-edit {
+    text-decoration: none;
 }
 
 .plus-invoices ul {
@@ -636,6 +644,20 @@ body.unlimited-lives .app-bar-stat-hearts {
     font-weight: 600;
 }
 
+/* A card's character with its variant (Kanji, Hanja) as a small chip beside it */
+.plus-item-key-wrap {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.plus-item-variant {
+    min-height: 22px;
+    padding: 0 0.5rem;
+    font-size: 0.6875rem;
+}
+
 .plus-plan-days {
     display: flex;
     align-items: flex-end;
@@ -661,14 +683,57 @@ body.unlimited-lives .app-bar-stat-hearts {
     background-color: var(--main-accent-colour);
 }
 
+/* A day with nothing due keeps a stub of a bar, muted so it doesn't read as a little work */
+.plus-plan-day.is-empty .plus-plan-bar {
+    background-color: var(--hairline);
+}
+
 .plus-plan-label {
     font-size: 0.6875rem;
+}
+
+/* ------------------------------------ Account activity ------------------------------------ */
+
+.activity-log {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.activity-entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.625rem;
+    padding: 0.5rem 0;
+}
+
+.activity-entry + .activity-entry {
+    border-top: 1px solid var(--hairline);
+}
+
+.activity-action {
+    flex: 1 1 12rem;
+    min-width: 0;
+    color: var(--main-text-colour);
+    font-weight: 600;
+}
+
+.activity-meta {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.activity-failed {
+    color: var(--main-error-colour);
 }
 
 /* base.css lays every <ul> out as a wrapping row; these are plain vertical lists */
 .plus-perks,
 .plus-invoices ul,
 .device-list,
-.plus-item-list {
+.plus-item-list,
+.activity-log {
     display: block;
 }

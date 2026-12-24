@@ -9,7 +9,9 @@
 // itself (402 subscription_required).
 //
 // The banner under the app bar warns about the account on every page: a failed payment still inside
-// its grace period, a subscription that has ended, or a ban or suspension.
+// its grace period, a subscription that has ended, or a ban or suspension. An account with Plus
+// through Heapforge One (accountPlan() "one") has nothing to warn about, even while a subscription of
+// its own is failing: the API is cancelling that one.
 
 const PLUS_BANNER_DISMISSED_KEY = "plusBannerDismissed";
 
@@ -167,9 +169,7 @@ function renderAccountBanner()
 
     if (restriction !== null)
     {
-        text = restriction.type === "banned"
-            ? lc.account_restricted_banned
-            : lc.account_restricted_suspended.replace("{date}", formatAccountDate(new Date(restriction.until)));
+        text = accountRestrictionText(true);
         kind = "danger";
     }
     else if (plan === "grace")

@@ -770,11 +770,17 @@ function setupAnkiImport()
         input.click();
     });
 
+    const MAX_ANKI_PACKAGE_BYTES = 25 * 1024 * 1024;
     input.addEventListener("change", async () => {
         const file = input.files[0];
         input.value = "";
         if (!file)
             return;
+        if (file.size > MAX_ANKI_PACKAGE_BYTES)
+        {
+            showToast(lc.anki_import_too_large, "warning");
+            return;
+        }
 
         showToast(lc.anki_import_running, "info");
         try

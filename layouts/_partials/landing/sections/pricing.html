@@ -95,5 +95,8 @@
     </article>
     {{- end }}
   </div>
+  {{- with partialCached "landing/func/heapforge-one.html" "one" }}
+  <p class="pricing__one">Plus is also included in <a href="{{ . }}">Heapforge One</a>, one subscription for all of Heapforge's apps and tools, from the Starter tier up.</p>
+  {{- end }}
   <p class="pricing__foot">Prices are listed in euro (EUR). Prices in other currencies are examples, for reference only.</p>
 </section>

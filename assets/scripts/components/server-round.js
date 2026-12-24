@@ -26,8 +26,13 @@ function serverPlayable(item, bPhrase)
     if (!data || Object.keys(data).length === 0)
         return true;
     if (!bPhrase)
-        return data[item.character + (item.variant || "")] !== undefined || data[item.character] !== undefined;
-    return toCharacters(item.phrase).some((c) => data[c] !== undefined);
+        return data[item.character + (item.variant || "")] !== undefined;
+    const cards = (window.profileData && window.profileData.cards) || [];
+    return toCharacters(item.phrase).some((c) => {
+        const match = cards.find((card) => card.character === c);
+        const variant = match && match.variant ? match.variant : "";
+        return data[c + variant] !== undefined;
+    });
 }
 
 /**
@@ -51,6 +56,13 @@ function serverRoundItems()
  */
 async function startServerRound()
 {
+    // The idle screen already holds the start button back; this covers any other way in
+    if (accountReadOnly())
+    {
+        showToast(accountRestrictionText(), "warning");
+        return false;
+    }
+
     // Each item once (the API refuses a round that repeats one), and only what can be drawn
     const seen = new Set();
     const once = (key) => !seen.has(key) && seen.add(key);
@@ -97,6 +109,7 @@ async function startServerRound()
 
     window.serverRound = {
         id: res.id,
+        items: items,
         cardCount: items.filter((i) => i.kind === "card").length,
         itemCount: items.length,
         unlimited: res.unlimitedLives === true,
@@ -251,9 +264,18 @@ async function finishServerRound(completed, options = {})
         return null;
     window.serverRound = null;
 
+    // The API accepts strokes in 1..=64 * keyChars per item (extensive mode can repeat a high-stroke
+    // character up to 5 times, which could otherwise exceed 64 strokes and fail with invalid_results)
     const results = Object.values(round.results).sort((a, b) => a.item - b.item)
         .filter((r) => r.strokes > 0)
-        .map((r) => Object.assign({}, r, { duration_ms: Math.min(r.duration_ms, 3600000) }));
+        .map((r) => {
+            const item = round.items && round.items[r.item];
+            const maxStrokes = item ? 64 * Math.max(1, toCharacters(item.key).length) : r.strokes;
+            return Object.assign({}, r, {
+                strokes: Math.min(r.strokes, maxStrokes),
+                duration_ms: Math.min(r.duration_ms, 3600000),
+            });
+        });
     // A completed round must have a result for every item, or the API takes it for a forged one
     const body = { completed: completed && results.length === round.itemCount, results: results };
     storePendingFinish({ id: round.id, body: body });
@@ -303,7 +325,9 @@ async function retryPendingRoundFinish()
         pending = JSON.parse(window.localStorage.getItem(PENDING_ROUND_FINISH_KEY));
     }
     catch (e) {}
-    if (!pending || !pending.id)
+    // A restricted account's finish would be refused (403) and then dropped as delivered: keep it
+    // until the restriction ends
+    if (!pending || !pending.id || accountReadOnly())
         return;
 
     try

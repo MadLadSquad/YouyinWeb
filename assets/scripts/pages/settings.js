@@ -220,7 +220,10 @@ function setupStreakGoal()
 
     slider.addEventListener("change", (e) => {
         setStreakGoal(Number(e.target.value));
-        saveProfileData(window.profileData).catch(reportSaveFailure);
+        // In server mode setStreakGoal sends PUT /v1/game/streak-goal directly; streakGoal is
+        // server-owned and not part of /v1/sync
+        if (!window.serverMode)
+            saveProfileData(window.profileData).catch(reportSaveFailure);
     });
 
     // streakGoalText is defined by streak-goal.js, loaded before this file
@@ -261,6 +264,37 @@ function setupGameModifiers()
         });
     }
 }
+
+/**
+ * Refreshes the settings controls from window.profileData / window.gameModifiers after a background
+ * sync or server game answer updates them
+ */
+function syncSettingsControls()
+{
+    const extensiveModeCheckbox = $("extensive-mode-checkbox");
+    if (extensiveModeCheckbox !== null && window.gameModifiers)
+        extensiveModeCheckbox.checked = window.gameModifiers.extensive === true;
+
+    const levelReduce = $("level-reduce-slider");
+    if (levelReduce !== null && window.gameModifiers)
+    {
+        levelReduce.value = window.gameModifiers.levelReduce;
+        renderSettingsValue("level-reduce-value", formatDecimal(levelReduce.value));
+    }
+
+    const streakSlider = $("streak-goal-slider");
+    if (streakSlider !== null && window.profileData)
+    {
+        const goal = window.profileData.streakGoal;
+        streakSlider.value = goal > 0 ? goal : window.STREAK_GOAL_MIN;
+        renderSettingsValue("streak-goal-value", streakGoalText(streakSlider.value));
+    }
+
+    const hearts = $("plus-hearts-checkbox");
+    if (hearts !== null && window.profileData)
+        hearts.checked = window.profileData.heartsOn === true;
+}
+window.syncSettingsControls = syncSettingsControls;
 
 // ----------------------------------------- Local data -----------------------------------------
 

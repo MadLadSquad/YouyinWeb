@@ -4,6 +4,7 @@
 
 .pricing__head,
 .pricing__grid,
+.pricing__one,
 .pricing__foot {
   max-width: 920px;
   margin-inline: auto;
@@ -414,6 +415,17 @@
   margin-top: 1px;
   color: var(--accent);
   stroke-width: 2.4;
+}
+
+.pricing__one {
+  margin-top: 24px;
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.pricing__one a {
+  font-weight: 700;
 }
 
 .pricing__foot {

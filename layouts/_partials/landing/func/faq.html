@@ -1,0 +1,16 @@
+{{- /* The entries of data/landing/faq.yaml to show, for its three readers (sections/faq.html,
+       schema.html and assets/llms.txt). One that says `needs: heapforge_one` is left out while
+       Heapforge One isn't mentioned (func/heapforge-one.html). The build fails on any other
+       `needs`. */ -}}
+{{- $one := partialCached "landing/func/heapforge-one.html" "one" -}}
+{{- $entries := slice -}}
+{{- range hugo.Data.landing.faq -}}
+  {{- $needs := .needs | default "" -}}
+  {{- if not (in (slice "" "heapforge_one") $needs) -}}
+    {{- errorf "data/landing/faq.yaml: unknown needs %q in %q" $needs .q -}}
+  {{- end -}}
+  {{- if or (eq $needs "") $one -}}
+    {{- $entries = $entries | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- return $entries -}}

@@ -143,6 +143,9 @@
                         <li>{{ partial "t.html" (dict "k" "plus_perk_reminders") }}</li>
                     </ul>
                     <div class="plus-actions" id="plus-actions"></div>
+                    {{- with site.Params.heapforge_one_url }}
+                    <p class="t-meta" id="plus-one-offer">{{ partial "t.html" (dict "k" "heapforge_one_offer") }} <a href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ partial "t.html" (dict "k" "heapforge_one_offer_link") }}</a></p>
+                    {{- end }}
                 </div>
                 {{- end }}
             </section>

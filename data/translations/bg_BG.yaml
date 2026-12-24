@@ -552,7 +552,7 @@ privacy_hero_eyebrow:
 privacy_hero_title:
   other: "Политика за поверителност"
 privacy_last_updated:
-  other: "Последна актуализация: 16 декември 2026 г."
+  other: "Последна актуализация: 22 декември 2026 г."
 privacy_hero_lead:
   other: "{brand} е изграден с приоритет върху локалното съхранение. Без профил вашият напредък в обучението, създадените карти и настройките се съхраняват единствено на вашето устройство и никога не се изпращат към нашите сървъри. Ако решите да влезете с Heapforge ID, тестето, напредъкът и настройките ви се пазят в профила ви, за да ви следват и на другите ви устройства."
 privacy_hl_local_title:
@@ -906,6 +906,8 @@ account_error_rate_limited:
   other: "Твърде много заявки. Изчакайте малко и опитайте отново."
 account_error_upstream:
   other: "Услуга, от която зависи {brand}, не отговаря. Моля, опитайте по-късно."
+account_error_deck_full:
+  other: "Тестето ви достигна ограничението за размер на профила. Премахнете някои карти или фрази и опитайте отново."
 account_import_title:
   other: "Да прехвърля ли тестето от това устройство в профила ви?"
 account_import_body:
@@ -930,6 +932,8 @@ account_restricted_banned:
   other: "Този профил е блокиран. Упражненията и промените са изключени."
 account_restricted_suspended:
   other: "Този профил е спрян до {date}. Дотогава не можете да се упражнявате или да правите промени."
+account_restricted_reason:
+  other: "Причина: {reason}"
 account_session_ended:
   other: "Излязохте от профила си. Това устройство отново използва собствения си локален профил."
 account_signed_in:
@@ -984,6 +988,14 @@ plus_cancel_confirm_button:
   other: "Откажи абонамента"
 plus_cancel_done:
   other: "Абонаментът ви е отказан. Plus остава до {date}."
+plus_error_already_canceling:
+  other: "Абонаментът ви вече е настроен да приключи."
+plus_error_not_canceling:
+  other: "Абонаментът ви не е настроен да приключи, така че няма какво да се възобнови."
+plus_error_subscription_ended:
+  other: "Този абонамент вече е приключил. Абонирайте се отново, за да върнете Plus."
+plus_error_no_subscription:
+  other: "Нямате абонамент, който да промените."
 plus_card_header:
   other: "{brand} Plus"
 plus_device_last_seen:
@@ -1028,6 +1040,120 @@ plus_invoice_view:
   other: "Преглед"
 plus_invoices_header:
   other: "Фактури"
+heapforge_manage_header:
+  other: "Управление на Heapforge ID"
+heapforge_manage_desc:
+  other: "Паролата, методите за вход, свързаните приложения и експортът на данни се управляват в Heapforge ID."
+heapforge_link_security:
+  other: "Профил и сигурност"
+heapforge_link_services:
+  other: "Свързани приложения"
+heapforge_link_export:
+  other: "Изтегляне на данните ви"
+heapforge_billing_header:
+  other: "Данни за фактуриране"
+heapforge_billing_note:
+  other: "Фактурите използват името, адреса и ДДС номера, запазени в Heapforge ID. Добавете ги, преди да се абонирате."
+heapforge_link_billing:
+  other: "Данни за фактуриране и ДДС номер"
+heapforge_link_invoices:
+  other: "Всички фактури"
+heapforge_link_one:
+  other: "Управление на Heapforge One"
+heapforge_one_offer:
+  other: "Plus е включен и в Heapforge One, от ниво Starter нагоре."
+heapforge_one_offer_link:
+  other: "Вижте Heapforge One"
+activity_header:
+  other: "Активност в профила"
+activity_desc:
+  other: "Последни влизания и промени в профила ви в {brand}."
+activity_empty:
+  other: "Все още няма записана активност."
+activity_more:
+  other: "Покажи още"
+activity_failed:
+  other: "Неуспешно"
+activity_by_system:
+  other: "От {brand}"
+activity_by_stripe:
+  other: "Чрез Stripe"
+activity_by_heapforge:
+  other: "Чрез Heapforge ID"
+activity_other:
+  other: "Промяна в профила"
+activity_sync_count:
+  other: "{count} пъти"
+activity_auth_login:
+  other: "Вход"
+activity_auth_logout:
+  other: "Изход"
+activity_auth_refresh_token_reused:
+  other: "Сесията е прекратена: токен за вход е използван повторно"
+activity_auth_upstream_session_ended:
+  other: "Сесията е прекратена от Heapforge ID"
+activity_auth_other_devices_signed_out:
+  other: "Другите устройства са излезли от профила"
+activity_account_settings_changed:
+  other: "Езикът или часовата зона са променени"
+activity_account_notification_prefs_changed:
+  other: "Настройките за напомняния са променени"
+activity_device_renamed:
+  other: "Устройството е преименувано"
+activity_device_removed:
+  other: "Устройството е премахнато"
+activity_device_push_subscribed:
+  other: "Известията в браузъра са включени"
+activity_device_push_unsubscribed:
+  other: "Известията в браузъра са изключени"
+activity_sync_local_profile_imported:
+  other: "Тестето от устройството е добавено към профила"
+activity_sync_changes_applied:
+  other: "Тестето и настройките са синхронизирани"
+activity_sync_anki_imported:
+  other: "Импортирано тесте от Anki"
+activity_game_streak_goal_set:
+  other: "Дневната цел е променена"
+activity_game_hearts_bought:
+  other: "Закупени сърца"
+activity_game_streak_freezes_bought:
+  other: "Закупени замразявания"
+activity_game_cheat_flagged:
+  other: "Серия е отхвърлена"
+activity_billing_checkout_started:
+  other: "Започнато плащане"
+activity_billing_portal_opened:
+  other: "Отворен портал за плащания"
+activity_billing_cancel_requested:
+  other: "Абонаментът е отказан"
+activity_billing_resumed:
+  other: "Абонаментът е възобновен"
+activity_billing_subscription_changed:
+  other: "Абонаментът е обновен"
+activity_billing_invoice_changed:
+  other: "Фактурата е обновена"
+activity_billing_subscription_superseded:
+  other: "Абонаментът е заменен от Heapforge One"
+activity_billing_subscription_refunded:
+  other: "Абонаментът е прекратен, а неизползваната част е възстановена"
+activity_billing_subscription_not_refunded:
+  other: "Абонаментът е прекратен"
+activity_heapforge_account_closed:
+  other: "Профилът в Heapforge ID е закрит"
+activity_heapforge_entitlements_changed:
+  other: "Продуктите ви в Heapforge са променени"
+activity_heapforge_data_exported:
+  other: "Данните са експортирани за Heapforge ID"
+activity_admin_user_banned:
+  other: "Профилът е блокиран"
+activity_admin_user_unbanned:
+  other: "Блокирането е премахнато"
+activity_admin_user_suspended:
+  other: "Профилът е спрян"
+activity_admin_user_unsuspended:
+  other: "Спирането е отменено"
+activity_audit_purged:
+  other: "Старата активност е изтрита"
 plus_locked_free:
   other: "Абонирайте се за Plus, за да отключите това."
 plus_locked_lapsed:
@@ -1056,6 +1182,8 @@ plus_plan_due_one:
   other: "1 елемент е за преговор сега."
 plus_plan_due_now:
   other: "За преговор сега"
+plus_plan_due_on:
+  other: "За преговор на {date}"
 plus_plan_empty:
   other: "Още няма какво да преговаряте. Изиграйте една серия, за да започне планът ви."
 plus_push_label:
@@ -1112,6 +1240,10 @@ plus_stats_rounds_total:
   other: "Общо серии"
 plus_stats_time_30:
   other: "Упражнения (30 дни)"
+plus_stats_never_reviewed:
+  other: "Неупражнявани"
+plus_stats_restricted:
+  other: "Статистиката не е достъпна, докато профилът ви е ограничен."
 plus_status_active:
   other: "Plus е активен. Подновява се на {date}."
 plus_status_canceling:
@@ -1122,6 +1254,10 @@ plus_status_grace:
   other: "Плащането ви не бе успешно. Plus остава до {date}: обновете начина си на плащане, за да го запазите."
 plus_status_lapsed:
   other: "Абонаментът ви за Plus приключи."
+plus_status_one:
+  other: "Plus е включен в плана ви {plan}."
+plus_status_one_replacing:
+  other: "Отделният ви абонамент за Plus се прекратява, а неизползваната част от последното ви плащане се възстановява."
 plus_status_signed_out:
   other: "Влезте или създайте Heapforge ID, за да вземете Plus."
 plus_sync_label:
@@ -1151,9 +1287,9 @@ round_rejected:
 
 # Privacy policy: accounts and Plus
 privacy_s3_li6:
-  other: "Данни за профила – ако влезете с Heapforge ID: вашият потребителски идентификатор в Heapforge, потребителско име, имейл адрес, език и часова зона; вашите устройства (име и user agent на браузъра) и сесии за вход; вашите тестета, настройки, игрови напредък и дневна активност; сериите за упражнения, които играете, с техните резултати, които използваме, за да ги оценим и да откриваме измами; предпочитанията ви за известия и, ако ги включите, абонаментите за push известия на вашите браузъри; както и запис на промените в профила ви."
+  other: "Данни за профила – ако влезете с Heapforge ID: вашият потребителски идентификатор в Heapforge, потребителско име, имейл адрес, език и часова зона; продуктите на Heapforge, които имате (например Heapforge One); вашите устройства (име и user agent на браузъра) и сесии за вход; вашите тестета, настройки, игрови напредък и дневна активност; сериите за упражнения, които играете, с техните резултати, които използваме, за да ги оценим и да откриваме измами; предпочитанията ви за известия и, ако ги включите, абонаментите за push известия на вашите браузъри; както и запис на промените в профила ви."
 privacy_s3_li7:
-  other: "Информация за абонамента – ако се абонирате за Plus: вашият клиентски идентификатор в Stripe, вашите абонаменти и фактури. Името, адресът и ДДС номерът във фактурите ви се вземат от профила ви в Heapforge."
+  other: "Информация за абонамента – ако се абонирате за Plus: вашият клиентски идентификатор в Stripe, вашите абонаменти, фактури и възстановени суми. Името, адресът и ДДС номерът във фактурите ви се вземат от профила ви в Heapforge."
 privacy_s4_row8_purpose:
   other: "Поддържане на профила ви, синхронизиране на тестетата и настройките, работата на играта и изпращане на включените от вас напомняния и на известията за плащания по абонамента ви"
 privacy_s4_row8_basis:
@@ -1165,7 +1301,7 @@ privacy_s4_row9_basis:
 privacy_s5_4_title:
   other: "5.3 Heapforge ID"
 privacy_s5_4_p1:
-  other: "Влизането използва Heapforge ID – услугата за профили на Heapforge Ltd. Heapforge потвърждава самоличността ви и предоставя на {brand} вашия потребителски идентификатор, потребителско име и имейл адрес. {brand} редовно проверява състоянието на профила ви в Heapforge и изтрива данните от профила ви в {brand}, когато изтриете профила си в Heapforge. Можете да заявите експорт на данните си от {brand} от профила си в Heapforge."
+  other: "Влизането използва Heapforge ID – услугата за профили на Heapforge Ltd. Heapforge потвърждава самоличността ви и предоставя на {brand} вашия потребителски идентификатор, потребителско име, имейл адрес и продуктите на Heapforge, които имате, за да важи и тук това, което те включват. {brand} редовно проверява състоянието на профила ви в Heapforge и изтрива данните от профила ви в {brand}, когато изтриете профила си в Heapforge. Можете да заявите експорт на данните си от {brand} от профила си в Heapforge."
 privacy_s5_5_title:
   other: "5.4 Stripe"
 privacy_s5_5_p1:
@@ -1177,7 +1313,7 @@ privacy_s5_6_p1:
 privacy_s6_p4:
   other: "Ако влезете в профила си, {brand} задава две строго необходими бисквитки в домейна на своя API: „yy_refresh“, която ви държи влезли (изпраща се само до адресите за вход и се пази до 30 дни след последното ви посещение), и „yy_device“, която разпознава това устройство сред вашите устройства. Браузърът ви пази и копие на данните за профила ви („account“ в local storage), избора ви дали това устройство да се синхронизира („syncMode“), краткотраен токен за вход („yyAccess“ в session storage) и копие на тестето от профила ви в IndexedDB, за да работи приложението и без връзка. Излизането от профила ги премахва."
 privacy_s8_li4:
-  other: "Данни за профила – пазят се, докато профилът ви съществува, и се изтриват, когато изтриете профила си в Heapforge. Изтритите карти се пазят като отметки 180 дни, за да бъдат изтрити и на другите ви устройства; сериите за упражнения се пазят 400 дни; неизползваните 90 дни устройства се премахват; одитните записи се пазят 400 дни, а IP адресът и данните за браузъра в тях – 90 дни."
+  other: "Данни за профила – пазят се, докато профилът ви съществува, и се изтриват, когато изтриете профила си в Heapforge. Изтритите карти се пазят като отметки 180 дни, за да бъдат изтрити и на другите ви устройства; сериите за упражнения се пазят 400 дни; неизползваните 90 дни устройства се премахват; одитните записи се пазят 90 дни, а IP адресът и данните за браузъра в тях – 30 дни."
 clear_account_confirm_signed_in:
   other: "Това премахва всичко, което {brand} пази на това устройство: локалния му профил и копието на профила ви. Самият профил запазва тестетата и напредъка ви и те се изтеглят отново. Несинхронизираните промени се губят. Да продължа ли?"
 

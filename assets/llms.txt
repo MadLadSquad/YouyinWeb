@@ -67,6 +67,10 @@ Youyin's stroke data is the largest single unified open-source handwriting datab
 - Includes: {{ delimit .features "; " }}
 {{ end }}
 Yearly billing of the Plus subscription takes at least {{ $off }}% off twelve months of monthly billing.
+{{- with partialCached "landing/func/heapforge-one.html" "one" }}
+
+Plus is also included in Heapforge One, one subscription for all of Heapforge's apps and tools, from its Starter tier up: {{ . }}
+{{- end }}
 
 ## Plus prices in every currency
 
@@ -81,7 +85,7 @@ Prices are listed in euro (EUR). The prices in other currencies are examples, fo
 {{- end }}{{ end }}
 
 ## FAQ
-{{ range hugo.Data.landing.faq }}
+{{ range partialCached "landing/func/faq.html" "faq" }}
 ### {{ .q }}
 
 {{ partial "landing/func/fill.html" .a }}

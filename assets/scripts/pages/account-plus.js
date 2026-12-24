@@ -82,7 +82,7 @@ function renderAccountHero()
 
 /**
  * Shows the Youyin Plus subscription prompt on the account page when the user does not already
- * hold Plus. Subscribers manage their plan, payment method and invoices on the settings page.
+ * hold Plus, by subscription or through Heapforge One. Subscribers manage their plan, payment method and invoices on the settings page.
  */
 function renderPlusPrompt()
 {
@@ -90,12 +90,11 @@ function renderPlusPrompt()
     if (card === null)
         return;
 
-    const plan = accountPlan();
-    const bSubscribed = plan === "active" || plan === "canceling" || plan === "grace";
-    card.hidden = bSubscribed;
-    if (bSubscribed)
+    card.hidden = hasEntitlement("plus");
+    if (card.hidden)
         return;
 
+    const plan = accountPlan();
     const status = $("plus-status");
     const actions = $("plus-actions");
     actions.replaceChildren();
@@ -140,6 +139,35 @@ const EXAMPLE_PLAN = {
     ],
 };
 
+/**
+ * Renders a card or phrase key cleanly, splitting "-jp" / "-ko" card variant postfixes into a
+ * readable badge instead of printing raw keys like "骨-jp"
+ * @param { HTMLElement } parent
+ * @param { { kind?: string, key: string } } item
+ */
+function renderPlusItemKey(parent, item)
+{
+    const wrap = addElement("span", "", "", "plus-item-key-wrap", "", parent);
+    let text = item.key || "";
+    let variantLabel = "";
+    if (item.kind === "card")
+    {
+        if (text.endsWith("-jp"))
+        {
+            text = text.slice(0, -3);
+            variantLabel = lc.character_variant_kanji;
+        }
+        else if (text.endsWith("-ko"))
+        {
+            text = text.slice(0, -3);
+            variantLabel = lc.character_variant_hanja;
+        }
+    }
+    addElement("span", text, "", "plus-item-key", "", wrap);
+    if (variantLabel !== "")
+        addElement("span", variantLabel, "", "chip plus-item-variant", "", wrap);
+}
+
 function renderStatTiles(stats)
 {
     const grid = $("plus-stats-grid");
@@ -151,13 +179,18 @@ function renderStatTiles(stats)
         addElement("p", value, "", "t-num-sm", "", el);
         addElement("span", label, "", "stat-label", "", el);
     };
-    const minutes = (ms) => Math.round(ms / 60000) + " " + lc.minutes;
+    const accuracyText = stats.last_30_days.accuracy === null || stats.last_30_days.accuracy === undefined
+        ? "—"
+        : Math.round(stats.last_30_days.accuracy * 100) + "%";
+    const time30 = getLocalisedTimePostfix(stats.last_30_days.time_ms || 0);
     tile(lc.plus_stats_rounds_30, String(stats.last_30_days.rounds));
     tile(lc.plus_stats_active_days, String(stats.last_30_days.active_days));
-    tile(lc.plus_stats_accuracy, Math.round((stats.last_30_days.accuracy || 0) * 100) + "%");
-    tile(lc.plus_stats_time_30, minutes(stats.last_30_days.time_ms));
+    tile(lc.plus_stats_accuracy, accuracyText);
+    tile(lc.plus_stats_time_30, formatDecimal(time30.time) + " " + time30.postfix);
     tile(lc.plus_stats_rounds_total, String(stats.totals.rounds));
     tile(lc.plus_stats_mastered, String(stats.deck.mastered) + " / " + stats.deck.items);
+    if (typeof stats.deck.never_reviewed === "number")
+        tile(lc.plus_stats_never_reviewed, String(stats.deck.never_reviewed));
 
     const bars = $("plus-level-bars");
     bars.replaceChildren();
@@ -178,7 +211,7 @@ function renderStatTiles(stats)
     for (const item of stats.weakest.slice(0, 8))
     {
         const li = addElement("li", "", "", "plus-item", "", list);
-        addElement("span", item.key, "", "plus-item-key", "", li);
+        renderPlusItemKey(li, item);
         addElement("span", lc.plus_stats_error_rate.replace("{rate}", Math.round(item.error_rate * 100)), "", "t-meta", "", li);
     }
 }
@@ -195,12 +228,14 @@ function renderRevisionPlan(plan)
     const most = Math.max(1, ...plan.upcoming.map((d) => d.count));
     for (const day of plan.upcoming)
     {
-        const col = addElement("div", "", "", "plus-plan-day", "", days);
-        col.title = String(day.count);
+        const date = new Date(day.day * 86400000);
+        const fullDate = date.toLocaleDateString(lc.locale, { month: "short", day: "numeric", timeZone: "UTC" });
+        const col = addElement("div", "", "", "plus-plan-day" + (day.count === 0 ? " is-empty" : ""), "", days);
+        col.title = `${fullDate}: ${day.count}`;
         const bar = addElement("div", "", "", "plus-plan-bar", "", col);
-        bar.style.height = Math.max(4, day.count / most * 100) + "%";
+        bar.style.height = day.count === 0 ? "4%" : Math.max(8, day.count / most * 100) + "%";
         // A local day index, as localDayIndex counts them
-        const label = new Date(day.day * 86400000).toLocaleDateString(lc.locale, { weekday: "narrow", timeZone: "UTC" });
+        const label = date.toLocaleDateString(lc.locale, { weekday: "narrow", timeZone: "UTC" });
         addElement("span", label, "", "t-meta plus-plan-label", "", col);
     }
 
@@ -211,9 +246,45 @@ function renderRevisionPlan(plan)
     for (const item of plan.items.slice(0, 10))
     {
         const li = addElement("li", "", "", "plus-item", "", list);
-        addElement("span", item.key, "", "plus-item-key", "", li);
-        addElement("span", item.due ? lc.plus_plan_due_now : lc.plus_stats_level.replace("{level}", item.knowledge), "", "t-meta", "", li);
+        renderPlusItemKey(li, item);
+        let statusText;
+        if (item.due)
+            statusText = lc.plus_plan_due_now;
+        else if (item.due_at)
+            statusText = lc.plus_plan_due_on.replace("{date}", formatAccountDate(new Date(item.due_at)));
+        else
+            statusText = lc.plus_stats_level.replace("{level}", formatDecimal(item.knowledge));
+        addElement("span", statusText, "", "t-meta", "", li);
     }
+}
+
+function renderStatsUnavailable(message)
+{
+    const grid = $("plus-stats-grid");
+    if (grid !== null)
+    {
+        grid.replaceChildren();
+        addElement("p", message, "", "t-meta", "", grid);
+    }
+    const bars = $("plus-level-bars");
+    if (bars !== null)
+        bars.replaceChildren();
+    const weakest = $("plus-weakest-list");
+    if (weakest !== null)
+        weakest.replaceChildren();
+}
+
+function renderPlanUnavailable(message)
+{
+    const due = $("plus-plan-due");
+    if (due !== null)
+        due.textContent = message;
+    const days = $("plus-plan-days");
+    if (days !== null)
+        days.replaceChildren();
+    const list = $("plus-plan-list");
+    if (list !== null)
+        list.replaceChildren();
 }
 
 function loadPlusStats()
@@ -222,15 +293,26 @@ function loadPlusStats()
         return;
     if (!hasEntitlement("stats"))
     {
+        bStatsRequested = false;
         renderStatTiles(EXAMPLE_STATS);
         renderRevisionPlan(EXAMPLE_PLAN);
+        return;
+    }
+    if (accountRestriction() !== null)
+    {
+        renderStatsUnavailable(lc.plus_stats_restricted);
+        renderPlanUnavailable(lc.plus_stats_restricted);
         return;
     }
     if (bStatsRequested)
         return;
     bStatsRequested = true;
-    apiFetch("GET", "/v1/stats").then(renderStatTiles).catch(() => renderStatTiles(EXAMPLE_STATS));
-    apiFetch("GET", "/v1/revision-plan?limit=20").then(renderRevisionPlan).catch(() => renderRevisionPlan(EXAMPLE_PLAN));
+    apiFetch("GET", "/v1/stats")
+        .then(renderStatTiles)
+        .catch((err) => renderStatsUnavailable(describeApiError(err)));
+    apiFetch("GET", "/v1/revision-plan?limit=20")
+        .then(renderRevisionPlan)
+        .catch((err) => renderPlanUnavailable(describeApiError(err)));
 }
 
 // ---------------------------------------------- Entry ----------------------------------------------

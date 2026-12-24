@@ -80,7 +80,29 @@ function setProfileCardData()
         }));
     }
     else
-        renderStatValue("last-session-date-field", lc.no_sessions_recorded);
+    {
+        // GET /v1/game carries activityByDay rather than a raw timestamp; fall back to the most
+        // recent active local day so signed-in users see when they last practised across devices
+        const activity = window.profileData.activityByDay || {};
+        let latestDay = 0;
+        for (const key of Object.keys(activity))
+        {
+            const day = Number(key);
+            if (activity[key] > 0 && day > latestDay)
+                latestDay = day;
+        }
+        if (latestDay > 0)
+        {
+            renderStatValue("last-session-date-field", new Date(latestDay * 86400000).toLocaleDateString(lc.locale,
+            {
+                month: "short",
+                day: "numeric",
+                timeZone: "UTC",
+            }));
+        }
+        else
+            renderStatValue("last-session-date-field", lc.no_sessions_recorded);
+    }
 
     let knowledge = 0;
     for (const card of window.profileData.cards)
@@ -99,6 +121,7 @@ function setProfileCardData()
     renderTodayProgress();
     renderProfileSubline();
 }
+window.setProfileCardData = setProfileCardData;
 
 /**
  * Fills the hero's "today" bar: how many rounds have been completed against the daily goal. Both

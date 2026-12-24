@@ -1,0 +1,8 @@
+{{- /* The URL of the page that sells Heapforge One, whose tiers from Starter up include Plus, or ""
+       while the landing page shouldn't mention it: without `params.heapforge_one_url`, or until
+       Plus itself is on sale (func/plus-on-sale.html), since Plus only works with an account. */ -}}
+{{- $url := "" -}}
+{{- if partialCached "landing/func/plus-on-sale.html" "onsale" -}}
+  {{- $url = site.Params.heapforge_one_url | default "" -}}
+{{- end -}}
+{{- return $url -}}

@@ -553,7 +553,7 @@ privacy_hero_eyebrow:
 privacy_hero_title:
   other: "Privacy Policy"
 privacy_last_updated:
-  other: "Last updated: 16 December 2026"
+  other: "Last updated: 22 December 2026"
 privacy_hero_lead:
   other: "{brand} is built local-first. Without an account, your learning progress, custom flashcards and preferences are stored only on your own device and are never sent to our servers. If you choose to sign in with a Heapforge ID, your deck, progress and settings are kept in your account, so they can follow you to your other devices."
 privacy_hl_local_title:
@@ -907,6 +907,8 @@ account_error_rate_limited:
   other: "Too many requests. Please wait a moment and try again."
 account_error_upstream:
   other: "A service {brand} depends on isn't responding. Please try again later."
+account_error_deck_full:
+  other: "Your deck has reached the size limit of your account. Remove some cards or phrases and try again."
 account_import_title:
   other: "Bring this device's deck to your account?"
 account_import_body:
@@ -931,6 +933,8 @@ account_restricted_banned:
   other: "This account has been banned. Practising and changes are disabled."
 account_restricted_suspended:
   other: "This account is suspended until {date}. Until then you can't practise or make changes."
+account_restricted_reason:
+  other: "Reason: {reason}"
 account_session_ended:
   other: "You were signed out. This device is back on its own local profile."
 account_signed_in:
@@ -985,6 +989,14 @@ plus_cancel_confirm_button:
   other: "Cancel subscription"
 plus_cancel_done:
   other: "Your subscription is cancelled. Plus stays until {date}."
+plus_error_already_canceling:
+  other: "Your subscription is already set to end."
+plus_error_not_canceling:
+  other: "Your subscription isn't set to end, so there is nothing to resume."
+plus_error_subscription_ended:
+  other: "This subscription has already ended. Subscribe again to get Plus back."
+plus_error_no_subscription:
+  other: "You don't have a subscription to change."
 plus_card_header:
   other: "{brand} Plus"
 plus_device_last_seen:
@@ -1029,6 +1041,120 @@ plus_invoice_view:
   other: "View"
 plus_invoices_header:
   other: "Invoices"
+heapforge_manage_header:
+  other: "Manage your Heapforge ID"
+heapforge_manage_desc:
+  other: "Your password, sign-in methods, connected apps and data export are managed in Heapforge ID."
+heapforge_link_security:
+  other: "Profile & security"
+heapforge_link_services:
+  other: "Connected apps"
+heapforge_link_export:
+  other: "Download your data"
+heapforge_billing_header:
+  other: "Billing details"
+heapforge_billing_note:
+  other: "Invoices use the name, address and VAT ID saved in your Heapforge ID. Add them before you subscribe."
+heapforge_link_billing:
+  other: "Billing details & VAT ID"
+heapforge_link_invoices:
+  other: "All invoices"
+heapforge_link_one:
+  other: "Manage Heapforge One"
+heapforge_one_offer:
+  other: "Plus is also included in Heapforge One, from the Starter tier up."
+heapforge_one_offer_link:
+  other: "See Heapforge One"
+activity_header:
+  other: "Account activity"
+activity_desc:
+  other: "Recent sign-ins and changes to your {brand} account."
+activity_empty:
+  other: "No activity recorded yet."
+activity_more:
+  other: "Show more"
+activity_failed:
+  other: "Failed"
+activity_by_system:
+  other: "By {brand}"
+activity_by_stripe:
+  other: "Via Stripe"
+activity_by_heapforge:
+  other: "Via Heapforge ID"
+activity_other:
+  other: "Account change"
+activity_sync_count:
+  other: "{count} times"
+activity_auth_login:
+  other: "Signed in"
+activity_auth_logout:
+  other: "Signed out"
+activity_auth_refresh_token_reused:
+  other: "Session ended: a sign-in token was used twice"
+activity_auth_upstream_session_ended:
+  other: "Session ended by Heapforge ID"
+activity_auth_other_devices_signed_out:
+  other: "Other devices signed out"
+activity_account_settings_changed:
+  other: "Language or time zone changed"
+activity_account_notification_prefs_changed:
+  other: "Reminder settings changed"
+activity_device_renamed:
+  other: "Device renamed"
+activity_device_removed:
+  other: "Device removed"
+activity_device_push_subscribed:
+  other: "Browser notifications turned on"
+activity_device_push_unsubscribed:
+  other: "Browser notifications turned off"
+activity_sync_local_profile_imported:
+  other: "Device deck added to the account"
+activity_sync_changes_applied:
+  other: "Deck and settings synced"
+activity_sync_anki_imported:
+  other: "Anki deck imported"
+activity_game_streak_goal_set:
+  other: "Daily goal changed"
+activity_game_hearts_bought:
+  other: "Hearts bought"
+activity_game_streak_freezes_bought:
+  other: "Streak freezes bought"
+activity_game_cheat_flagged:
+  other: "A round was rejected"
+activity_billing_checkout_started:
+  other: "Checkout started"
+activity_billing_portal_opened:
+  other: "Billing portal opened"
+activity_billing_cancel_requested:
+  other: "Subscription cancelled"
+activity_billing_resumed:
+  other: "Subscription resumed"
+activity_billing_subscription_changed:
+  other: "Subscription updated"
+activity_billing_invoice_changed:
+  other: "Invoice updated"
+activity_billing_subscription_superseded:
+  other: "Subscription replaced by Heapforge One"
+activity_billing_subscription_refunded:
+  other: "Subscription cancelled and unused part refunded"
+activity_billing_subscription_not_refunded:
+  other: "Subscription cancelled"
+activity_heapforge_account_closed:
+  other: "Heapforge ID account closed"
+activity_heapforge_entitlements_changed:
+  other: "Heapforge products changed"
+activity_heapforge_data_exported:
+  other: "Data exported for Heapforge ID"
+activity_admin_user_banned:
+  other: "Account banned"
+activity_admin_user_unbanned:
+  other: "Ban lifted"
+activity_admin_user_suspended:
+  other: "Account suspended"
+activity_admin_user_unsuspended:
+  other: "Suspension lifted"
+activity_audit_purged:
+  other: "Old activity removed"
 plus_locked_free:
   other: "Subscribe to Plus to unlock this."
 plus_locked_lapsed:
@@ -1057,6 +1183,8 @@ plus_plan_due_one:
   other: "1 item is due for revision now."
 plus_plan_due_now:
   other: "Due now"
+plus_plan_due_on:
+  other: "Due {date}"
 plus_plan_empty:
   other: "Nothing to revise yet. Practise a round to start your plan."
 plus_push_label:
@@ -1113,6 +1241,10 @@ plus_stats_rounds_total:
   other: "Rounds in total"
 plus_stats_time_30:
   other: "Practice (30 days)"
+plus_stats_never_reviewed:
+  other: "Never practised"
+plus_stats_restricted:
+  other: "Statistics aren't available while your account is restricted."
 plus_status_active:
   other: "Plus is active. It renews on {date}."
 plus_status_canceling:
@@ -1123,6 +1255,10 @@ plus_status_grace:
   other: "Your payment failed. Plus stays until {date}: update your payment method to keep it."
 plus_status_lapsed:
   other: "Your Plus subscription has ended."
+plus_status_one:
+  other: "Plus is included in your {plan} plan."
+plus_status_one_replacing:
+  other: "Your separate Plus subscription is being cancelled, and any unused part of your last payment is refunded."
 plus_status_signed_out:
   other: "Log in or create a Heapforge ID to get Plus."
 plus_sync_label:
@@ -1152,9 +1288,9 @@ round_rejected:
 
 # Privacy policy: accounts and Plus
 privacy_s3_li6:
-  other: "Account data – if you sign in with a Heapforge ID: your Heapforge user ID, username, email address, language and time zone; your devices (a name and the browser's user agent) and sign-in sessions; your decks, settings, game progress and daily activity; the practice rounds you play, with their results, which we use to score them and to detect cheating; your notification preferences and, if you turn them on, the push subscriptions of your browsers; and a record of the changes made to your account."
+  other: "Account data – if you sign in with a Heapforge ID: your Heapforge user ID, username, email address, language and time zone; the Heapforge products you have (such as Heapforge One); your devices (a name and the browser's user agent) and sign-in sessions; your decks, settings, game progress and daily activity; the practice rounds you play, with their results, which we use to score them and to detect cheating; your notification preferences and, if you turn them on, the push subscriptions of your browsers; and a record of the changes made to your account."
 privacy_s3_li7:
-  other: "Subscription information – if you subscribe to Plus: your Stripe customer reference, your subscriptions and your invoices. The name, address and VAT ID on your invoices are taken from your Heapforge account."
+  other: "Subscription information – if you subscribe to Plus: your Stripe customer reference, your subscriptions, your invoices and any refunds. The name, address and VAT ID on your invoices are taken from your Heapforge account."
 privacy_s4_row8_purpose:
   other: "Keeping your account, syncing your decks and settings, running the game, and sending the reminders you turn on and the billing notices of your subscription"
 privacy_s4_row8_basis:
@@ -1166,7 +1302,7 @@ privacy_s4_row9_basis:
 privacy_s5_4_title:
   other: "5.3 Heapforge ID"
 privacy_s5_4_p1:
-  other: "Signing in uses Heapforge ID, the account service of Heapforge Ltd. Heapforge confirms who you are and shares your user ID, username and email address with {brand}. {brand} checks your Heapforge account's status regularly, and deletes your {brand} account data when you delete your Heapforge account. You can request an export of your {brand} data from your Heapforge account."
+  other: "Signing in uses Heapforge ID, the account service of Heapforge Ltd. Heapforge confirms who you are and shares your user ID, username, email address and the Heapforge products you have with {brand}, so that what they include works here too. {brand} checks your Heapforge account's status regularly, and deletes your {brand} account data when you delete your Heapforge account. You can request an export of your {brand} data from your Heapforge account."
 privacy_s5_5_title:
   other: "5.4 Stripe"
 privacy_s5_5_p1:
@@ -1178,7 +1314,7 @@ privacy_s5_6_p1:
 privacy_s6_p4:
   other: "If you sign in, {brand} sets two strictly necessary cookies on the domain of its API: \"yy_refresh\", which keeps you signed in (sent only to its sign-in addresses, and kept for up to 30 days after your last visit) and \"yy_device\", which recognises this device among your devices. Your browser also keeps a copy of your account's details (\"account\" in local storage), your choice of whether this device syncs (\"syncMode\"), a short-lived sign-in token (\"yyAccess\" in session storage) and a copy of your account's deck in IndexedDB, so the app keeps working offline. Signing out removes them."
 privacy_s8_li4:
-  other: "Account data – kept while your account exists, and deleted when you delete your Heapforge account. Deleted cards are kept as markers for 180 days so your other devices delete them too; practice rounds are kept for 400 days; devices unused for 90 days are removed; audit records are kept for 400 days, and the IP address and browser details in them for 90 days."
+  other: "Account data – kept while your account exists, and deleted when you delete your Heapforge account. Deleted cards are kept as markers for 180 days so your other devices delete them too; practice rounds are kept for 400 days; devices unused for 90 days are removed; audit records are kept for 90 days, and the IP address and browser details in them for 30 days."
 clear_account_confirm_signed_in:
   other: "This removes everything {brand} keeps on this device: its local profile and its copy of your account. Your account itself keeps your decks and progress, and they are downloaded again. Changes not yet synced are lost. Continue?"
 
