@@ -133,7 +133,7 @@ function renderTodayProgress()
 {
     const data = window.profileData;
     const goal = data.streakGoal > 0 ? data.streakGoal : 0;
-    const done = (data.activityByDay && data.activityByDay[localDayIndex(new Date())]) || 0;
+    const done = (data.activityByDay && data.activityByDay[currentGameDay()]) || 0;
 
     renderStatValue("today-rounds-value", done);
 

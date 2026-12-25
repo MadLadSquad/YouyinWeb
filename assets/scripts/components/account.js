@@ -412,10 +412,15 @@ function syncAccountPreferences(me)
     apiFetch("PATCH", "/v1/me", { body: patch }).then(() => {
         if (accountState !== null)
             storeAccountSnapshot(Object.assign({}, accountState, patch));
+        // On first sign-in the account starts in UTC; once the real time zone is saved, refresh
+        // /v1/game so today's day index and daily checks reflect it at once
+        if (patch.timezone !== undefined && window.serverMode)
+            refreshServerGame().catch(() => {});
     }).catch((err) => {
-        // PATCH /v1/me runs locale and timezone in one transaction, so a timezone rate-limit
-        // (once per 24h) rolls back the locale update too: retry locale on its own
-        if (err instanceof ApiError && err.code === "timezone_change_too_soon" && patch.locale !== undefined)
+        // PATCH /v1/me runs locale and timezone in one transaction, so a rejected timezone (once
+        // per 24h, or a browser zone name the server doesn't recognise) rolls back the locale
+        // update too: retry locale on its own
+        if (err instanceof ApiError && (err.code === "timezone_change_too_soon" || err.code === "invalid_timezone") && patch.locale !== undefined)
         {
             const localeOnly = { locale: patch.locale };
             apiFetch("PATCH", "/v1/me", { body: localeOnly }).then(() => {
@@ -631,7 +636,7 @@ function describeApiError(err)
         return lc.plus_error_no_subscription;
     if (err.code === "deck_full" || err.code === "deck_too_large")
         return lc.account_error_deck_full;
-    if (err.status === 502 || err.code === "upstream_unavailable")
+    if (err.status === 502 || err.code === "upstream_error")
         return lc.account_error_upstream;
     return lc.account_error_generic;
 }

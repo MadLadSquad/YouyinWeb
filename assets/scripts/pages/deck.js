@@ -134,7 +134,7 @@ function buildPhraseMembership(phrases)
             seen.add(ch);
             if (!map.has(ch))
                 map.set(ch, []);
-            map.get(ch).push(p.name);
+            map.get(ch).push(p.name || "");
         }
     }
     return map;
@@ -266,21 +266,22 @@ function constructCard(it, index, container, localIndex)
 
     // Name and knowledge used to share one <h3> ("好 2.4/4"). They are separated so the level can be
     // a labelled bar — a reading and a progress figure are not the same kind of information
-    addElement("h3", it.name, "", "deck-card-name", "", div);
+    addElement("h3", it.name || "", "", "deck-card-name", "", div);
 
+    const knowledge = it.knowledge || 0;
     const level = addElement("div", "", "", "deck-card-level", "", div);
     const levelHead = addElement("div", "", "", "deck-card-level-head", "", level);
     addElement("span", lc.deck_knowledge_label, "", "stat-label", "", levelHead);
-    addElement("span", `${formatDecimal(it.knowledge)}/${window.MAX_KNOWLEDGE_LEVEL}`, "", "deck-card-level-value", "", levelHead);
+    addElement("span", `${formatDecimal(knowledge)}/${window.MAX_KNOWLEDGE_LEVEL}`, "", "deck-card-level-value", "", levelHead);
     const bar = addElement("div", "", "", "bar deck-card-bar", "", level);
     const fill = addElement("i", "", "", "", "", bar);
-    fill.style.setProperty("width", (it.knowledge / window.MAX_KNOWLEDGE_LEVEL) * 100 + "%");
+    fill.style.setProperty("width", (knowledge / window.MAX_KNOWLEDGE_LEVEL) * 100 + "%");
 
     addElement("p", `${lc.deck_definitions}`, "", "stat-label deck-card-definitions-label", "", div);
 
     // Add the list to the card and fill it with elements
     let list = addElement("ol", "", "", "deck-card-definitions", "", div);
-    for (const f of it.definitions)
+    for (const f of (it.definitions || []))
         addElement("li", `${f}`, "", "", "", list);
 
     // If it's a character, list the phrases that contain it. Looked up from the prebuilt membership
@@ -325,7 +326,7 @@ function constructCard(it, index, container, localIndex)
         {
             // Draw the cheap static outline at rest; the full animated writer is built lazily the
             // first time the card is hovered, and stashed on the card so teardown can stop it
-            const fullCharacter = it.character + it.variant;
+            const fullCharacter = it.character + (it.variant || "");
             createStaticOutline(target, fullCharacter, window.CARD_WRITER_SIZE);
 
             let writer = null;
@@ -712,7 +713,7 @@ function renderDeckSummary()
 
     let knowledge = 0;
     for (const card of data.cards)
-        knowledge += card.knowledge;
+        knowledge += card.knowledge || 0;
     knowledge /= data.cards.length;
     if (isNaN(knowledge))
         knowledge = 0;
@@ -765,6 +766,11 @@ function setupAnkiImport()
         if (!window.serverMode)
         {
             showToast(lc.anki_needs_sync, "info");
+            return;
+        }
+        if (accountReadOnly())
+        {
+            showToast(accountRestrictionText(), "warning");
             return;
         }
         input.click();

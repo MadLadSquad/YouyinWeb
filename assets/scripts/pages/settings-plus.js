@@ -234,10 +234,17 @@ function renderBillingView()
             addButton(actions, lc.plus_manage_billing, "card-button-edit card-button-secondary", openBillingPortal);
             break;
         case "grace":
+        {
+            const a = accountSnapshot();
+            const sub = a !== null ? a.subscription : null;
             status.textContent = lc.plus_status_grace.replace("{date}", formatAccountDate(graceEndsAt()));
             addButton(actions, lc.plus_update_payment, "card-button-edit", openBillingPortal);
-            addButton(actions, lc.plus_cancel, "card-button-edit card-button-danger", confirmCancel);
+            if (sub && sub.cancel_at_period_end)
+                addButton(actions, lc.plus_resume, "card-button-edit card-button-secondary", () => setSubscriptionCanceling(false));
+            else
+                addButton(actions, lc.plus_cancel, "card-button-edit card-button-danger", confirmCancel);
             break;
+        }
         case "lapsed":
             status.textContent = lc.plus_status_lapsed;
             offerPlans();
@@ -664,6 +671,12 @@ function vapidKeyBytes(base64url)
  */
 async function setPushOnThisDevice(bOn)
 {
+    if (bOn && accountRestriction() !== null)
+    {
+        showToast(accountRestrictionText(), "warning");
+        renderPlusSettings();
+        return;
+    }
     try
     {
         const registration = await navigator.serviceWorker.ready;

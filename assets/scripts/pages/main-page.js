@@ -229,7 +229,7 @@ function renderSessionIdle()
 {
     const data = window.profileData;
     const goal = data.streakGoal > 0 ? data.streakGoal : 0;
-    const done = (data.activityByDay && data.activityByDay[localDayIndex(new Date())]) || 0;
+    const done = (data.activityByDay && data.activityByDay[currentGameDay()]) || 0;
 
     const doneEl = $("session-goal-done");
     if (doneEl !== null)
@@ -451,7 +451,7 @@ function updateIndividualSidebarElementText(prefix, spelling, errors, obj)
     list.replaceChildren();
 
     if (obj !== null)
-        for (const def of obj.definitions)
+        for (const def of (obj.definitions || []))
             addElement("li", def, "", "", "", list);
 }
 
@@ -467,10 +467,10 @@ function changeSidebarText(phrase, phraseNum, card, cardNum)
     let definitionParagraph = $("character-info-widget-def-p");
 
     if (phrase !== null && phraseNum > 0)
-        updateIndividualSidebarElementText("phrase", `${lc.phrases_count_spelling}: ${phrase.name}`, `${lc.phrases_count_phrase}: ${window.currentPhraseIndex + 1}/${phraseNum}; ${lc.phrases_count_errors}: ${window.totalSessionErrors}`, phrase);
+        updateIndividualSidebarElementText("phrase", `${lc.phrases_count_spelling}: ${phrase.name || ""}`, `${lc.phrases_count_phrase}: ${window.currentPhraseIndex + 1}/${phraseNum}; ${lc.phrases_count_errors}: ${window.totalSessionErrors}`, phrase);
 
     if (card !== null && cardNum > 0)
-        updateIndividualSidebarElementText("character", `${lc.phrases_count_spelling}: ${card.name}`, cardSidebarText(cardNum), card);
+        updateIndividualSidebarElementText("character", `${lc.phrases_count_spelling}: ${card.name || ""}`, cardSidebarText(cardNum), card);
     else
     {
         updateIndividualSidebarElementText("character", lc.unknown_character, cardSidebarText(cardNum), null);
@@ -898,13 +898,14 @@ function ignoreWriterFailure(result)
 function setWriterState(ref)
 {
     const writer = window.writer;
-    window.sessionHintThreshold = ref.knowledge >= 3 ? window.WRITER_SHOW_HINT_ON_ERRORS_LVL_3 : window.WRITER_SHOW_HINT_ON_ERRORS;
+    const knowledge = ref.knowledge || 0;
+    window.sessionHintThreshold = knowledge >= 3 ? window.WRITER_SHOW_HINT_ON_ERRORS_LVL_3 : window.WRITER_SHOW_HINT_ON_ERRORS;
 
     // theme.js recolours the radical on a theme change only while it is shown
-    window.WRITER_RADICAL_VISIBLE = ref.knowledge < 1;
+    window.WRITER_RADICAL_VISIBLE = knowledge < 1;
     ignoreWriterFailure(writer.updateColor("radicalColor", window.WRITER_RADICAL_VISIBLE ? window.WRITER_RADICAL_COLOUR : null));
 
-    if (ref.knowledge >= 2)
+    if (knowledge >= 2)
         ignoreWriterFailure(writer.hideOutline());
     else
         ignoreWriterFailure(writer.showOutline());

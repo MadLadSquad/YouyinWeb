@@ -14,7 +14,7 @@ function streakCountedToday()
     const data = window.profileData;
     if (data === null || data === undefined)
         return false;
-    return data.streak > 0 && data.lastStreakDay >= localDayIndex(new Date());
+    return data.streak > 0 && data.lastStreakDay >= currentGameDay();
 }
 
 /**
@@ -179,7 +179,7 @@ function localeFirstWeekday()
 function renderStreakWeek(week)
 {
     const data = window.profileData;
-    const today = localDayIndex(new Date());
+    const today = currentGameDay();
     // Day 0 of localDayIndex is 1 January 1970, a Thursday (getDay() 4)
     const weekStart = today - (today + 4 - localeFirstWeekday() + 7) % 7;
     const firstCounted = data.lastStreakDay - data.streak + 1;
@@ -389,7 +389,7 @@ function createStreakPanel(button, mode)
 function updateDailyStreak()
 {
     let data = window.profileData;
-    const today = localDayIndex(new Date());
+    const today = currentGameDay();
 
     const goal = data.streakGoal > 0 ? data.streakGoal : 1;
     const done = (data.activityByDay && data.activityByDay[today]) || 0;
@@ -471,7 +471,7 @@ function checkStreakExpiry()
 function applyDailyLevelReduction()
 {
     let data = window.profileData;
-    const today = localDayIndex(new Date());
+    const today = currentGameDay();
 
     // First run (fresh user or a deck from before the feature shipped): start counting from today
     // instead of retroactively punishing days where the modifier could not have run

@@ -178,8 +178,10 @@ function activityWeeksForYear(year, activity)
     const cursor = new Date(year, 0, 1);
 
     // Cap at today so future days stay blank rather than rendering as empty dots. Past years end on
-    // Dec 31; the current year ends on today (today's local midnight still precedes the live time)
-    const today = new Date();
+    // Dec 31; the current year ends on today in the active game calendar (the account timezone in
+    // server mode, or the device's local clock otherwise)
+    const todayUtc = new Date(currentGameDay() * 86400000);
+    const today = new Date(todayUtc.getUTCFullYear(), todayUtc.getUTCMonth(), todayUtc.getUTCDate());
     const end = today < dec31 ? today : dec31;
 
     while (cursor <= end)
@@ -323,7 +325,7 @@ function renderActivityCalendar(containerId)
     container.replaceChildren();
 
     const activity = (window.profileData && window.profileData.activityByDay) || {};
-    const currentYear = new Date().getFullYear();
+    const currentYear = new Date(currentGameDay() * 86400000).getUTCFullYear();
 
     // Years that have any activity, plus the current year (so a brand-new user still sees this
     // year). localDayIndex packs the LOCAL Y/M/D through Date.UTC, so reverse it with the UTC getter
@@ -369,3 +371,4 @@ function renderActivityCalendar(containerId)
 
     selectYear(currentYear);
 }
+window.renderActivityCalendar = renderActivityCalendar;

@@ -90,7 +90,8 @@ function renderPlusPrompt()
     if (card === null)
         return;
 
-    card.hidden = hasEntitlement("plus");
+    // Restricted (banned/suspended) accounts are refused checkout by POST /v1/billing/checkout
+    card.hidden = hasEntitlement("plus") || accountRestriction() !== null;
     if (card.hidden)
         return;
 

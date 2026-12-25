@@ -82,15 +82,15 @@ function constructPreviewCardGeneric(index, it, owner)
 
     let root = addElement("div", "", `character-preview-${index}`, "card centered", "", owner);
 
-    addElement("h3", lit.name, `card-preview-name-${index}`, "", "", root);
+    addElement("h3", lit.name || "", `card-preview-name-${index}`, "", "", root);
     let writerArea = addElement("div", "", `card-character-target-div-preview-${index}`, "", "", root);
     addElement("p", `${lc.deck_definitions}`, "", "", "", root);
     let list = addElement("ol", "", `card-preview-list-${index}`, "", "", root);
 
-    for (const definition of lit.definitions)
+    for (const definition of (lit.definitions || []))
         addElement("li", definition, "", "", "", list);
 
-    writerArea.writer = createCardWriter(`card-character-target-div-preview-${index}`, lit.character + lit.variant);
+    writerArea.writer = createCardWriter(`card-character-target-div-preview-${index}`, lit.character + (lit.variant || ""));
     writerArea.addEventListener("mouseenter", function(){
         this.writer.animateCharacter();
     })
@@ -157,7 +157,7 @@ function constructPhraseEditCardPreview(it) {
     }
 
     let phrasePreviewRoot = addElement("div", "", "character-preview-phrase", "card centered", "", $("phrase-preview-section-container"));
-    addElement("h3", lit.name, "card-preview-name-phrase", "", "", phrasePreviewRoot);
+    addElement("h3", lit.name || "", "card-preview-name-phrase", "", "", phrasePreviewRoot);
 
     // Draw the phrase as one writer per character (like the deck page's phrase cards) rather than as a
     // plain text header, so hovering animates each character's strokes one after another
@@ -187,7 +187,7 @@ function constructPhraseEditCardPreview(it) {
 
     addElement("p", `${lc.deck_definitions}`, "", "", "", phrasePreviewRoot);
     let list = addElement("ol", "", "card-preview-list-phrase", "", "", phrasePreviewRoot)
-    for (const definition of lit.definitions)
+    for (const definition of (lit.definitions || []))
         addElement("li", definition, "", "", "", list);
     return lit;
 }
@@ -342,7 +342,7 @@ function constructEditCard(index, it, root, bPhrase)
     container.dataset.readonly = bReadOnly.toString();
 
     addElement("h3", `${lc.card_name}: ` + (bReadOnly
-                                                    ? lit.name
+                                                    ? (lit.name || "")
                                                     : ""),
                                                     "", "", "", container);
 
@@ -350,7 +350,7 @@ function constructEditCard(index, it, root, bPhrase)
     {
         constructInputElement(container, `name-text-field-${index}`, "", "text", lc.name_text_field_aria, lc.name_text_field_aria, `card-preview-name-${index}`, (event) => {
             lit.name = event.target.value;
-        }).value = lit !== null ? lit.name : "";
+        }).value = lit !== null ? (lit.name || "") : "";
     }
 
     addElement("h3", 
@@ -413,7 +413,7 @@ function constructEditCard(index, it, root, bPhrase)
                 let variantWrapper = $(`character-variant-wrapper-${index}`);
                 if (variantWrapper)
                     constructCharacterVariantSelect(variantWrapper, `character-variant-box-${index}`, "centered", lc.character_variant_box_aria, lc.character_variant_box_aria, lit);
-                $(`card-character-target-div-preview-${index}`).writer.setCharacter(lit.character + lit.variant);
+                $(`card-character-target-div-preview-${index}`).writer.setCharacter(lit.character + (lit.variant || ""));
             })
         }
     }
@@ -443,13 +443,15 @@ function constructEditCard(index, it, root, bPhrase)
             textField.value = "";
             if (definition === "")
                 return;
+            if (!Array.isArray(lit.definitions))
+                lit.definitions = [];
             lit.definitions.push(definition);
 
             reconstructDefinitionList($(`card-preview-list-${index}`), $(`definition-list-current-edit-${index}`), lit.definitions, false)
         });
     }
     let ol = addElement("ol", "", `definition-list-current-edit-${index}`, "", "", container);
-    reconstructDefinitionList($(`card-preview-list-${index}`), ol, lit.definitions, bReadOnly)
+    reconstructDefinitionList($(`card-preview-list-${index}`), ol, lit.definitions || [], bReadOnly)
 }
 
 /**
@@ -506,6 +508,12 @@ function constructListElements()
         // stringify/parse round-trip is a safe, dependency-free deep clone. deckEditMain's Finish handler
         // commits this working copy back at the original index; Cancel just navigates away and discards it.
         let it = JSON.parse(JSON.stringify(dataContainer[index]));
+        if (it["character"] !== undefined && it.variant === undefined)
+            it.variant = "";
+        if (it.name === undefined)
+            it.name = "";
+        if (!Array.isArray(it.definitions))
+            it.definitions = [];
         window.editContext = { array: dataContainer, index: index, working: it };
 
         if (it["character"])
@@ -693,7 +701,7 @@ function deckEditMain()
         const seenCharacters = new Set();
         for (const card of window.previewCards)
         {
-            const key = card.character + card.variant;
+            const key = card.character + (card.variant || "");
             if (!seenCharacters.has(key))
             {
                 seenCharacters.add(key);

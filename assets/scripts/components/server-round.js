@@ -22,6 +22,10 @@ const MISTAKE_FLUSH_TIMEOUT_MS = 3000;
  */
 function serverPlayable(item, bPhrase)
 {
+    // Items that failed syncableItem() were never pushed to the API and would make POST /v1/rounds
+    // fail with 409 unknown_items
+    if (typeof window.syncableItem === "function" && !window.syncableItem(bPhrase ? "phrase" : "card", item))
+        return false;
     const data = window.characterData;
     if (!data || Object.keys(data).length === 0)
         return true;
@@ -276,6 +280,19 @@ async function finishServerRound(completed, options = {})
                 duration_ms: Math.min(r.duration_ms, 3600000),
             });
         });
+    // Nothing was finished (e.g. left early or ran out of hearts on the first item): leave the
+    // round to be abandoned instead of posting empty results, which would trip errors_below_reported
+    // if any mistake was already reported on that unfinished item
+    if (results.length === 0)
+    {
+        if (!options.keepalive)
+        {
+            await Promise.race([round.mistakes, new Promise((r) => setTimeout(r, MISTAKE_FLUSH_TIMEOUT_MS))]);
+            refreshServerGame().catch(() => {});
+        }
+        return null;
+    }
+
     // A completed round must have a result for every item, or the API takes it for a forged one
     const body = { completed: completed && results.length === round.itemCount, results: results };
     storePendingFinish({ id: round.id, body: body });

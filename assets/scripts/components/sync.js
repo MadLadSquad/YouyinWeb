@@ -20,8 +20,9 @@
 const SERVER_PROFILE_KEY = "serverProfile";
 const SYNC_STATE_KEY = "syncState";
 const SYNC_PAGE_SIZE = 2000;
-// POST /v1/sync takes at most this many changes at once
+// POST /v1/sync takes at most this many changes at once, and the API caps request bodies at 256 KiB
 const MAX_PUSH_CHANGES = 500;
+const MAX_PUSH_BYTES = 200 * 1024;
 const SYNC_DEBOUNCE_MS = 1500;
 // The account (its id) whose offer to bring this device's deck in was declined here
 const LOCAL_IMPORT_DECLINED_KEY = "localImportDeclined";
@@ -185,6 +186,7 @@ function syncableItem(kind, value)
     }
     return true;
 }
+window.syncableItem = syncableItem;
 
 function listOf(profile, kind)
 {
@@ -391,6 +393,8 @@ function applyGameTo(profile, game)
  */
 function applyServerGame(game)
 {
+    const prevActivity = canonicalJSON((window.profileData && window.profileData.activityByDay) || {});
+    const prevToday = window.serverGame !== null ? window.serverGame.today : null;
     applyGameTo(window.profileData, game);
     persistServerCounters(window.profileData);
     renderUnlimitedLives();
@@ -399,12 +403,30 @@ function applyServerGame(game)
         window.renderTodayProgress();
     if (window.setProfileCardData)
         window.setProfileCardData();
+    if (window.renderActivityCalendar && $("activity-calendar-container") !== null
+        && (canonicalJSON(window.profileData.activityByDay || {}) !== prevActivity || window.serverGame.today !== prevToday))
+        window.renderActivityCalendar("activity-calendar-container");
     if (window.syncSettingsControls)
         window.syncSettingsControls();
     if (window.renderSessionIdle)
         window.renderSessionIdle();
 }
 window.applyServerGame = applyServerGame;
+
+/**
+ * The local calendar day the game is currently on: the API's day in the account's time zone while
+ * in server mode (once GET /v1/game has answered), otherwise the device's own localDayIndex. Keeps
+ * today's progress, the streak flame and the week strip in step with the API whenever the account's
+ * time zone differs from the browser's
+ * @returns { number }
+ */
+function currentGameDay()
+{
+    if (window.serverMode && window.serverGame !== null && typeof window.serverGame.today === "number")
+        return window.serverGame.today;
+    return localDayIndex(new Date());
+}
+window.currentGameDay = currentGameDay;
 
 /**
  * Whether mistakes cost no hearts: Plus, with the hearts setting off. The API says so for the
@@ -604,6 +626,45 @@ function computeSyncChanges(profile, state)
     return { changes: changes, settings: settings };
 }
 
+const syncTextEncoder = new TextEncoder();
+
+/**
+ * Picks one POST /v1/sync batch that stays inside both the API's item cap (MAX_PUSH_CHANGES) and
+ * its 256 KiB request body limit (MAX_PUSH_BYTES)
+ * @param { { changes: Array, settings: (Object|null) } } pending
+ * @returns { { changes: Array, settings: (Object|null) } }
+ */
+function selectPushBatch(pending)
+{
+    const settingsBytes = pending.settings !== null
+        ? syncTextEncoder.encode(JSON.stringify(pending.settings)).length + 16
+        : 0;
+    if (pending.changes.length === 0)
+        return { changes: [], settings: pending.settings };
+
+    const changes = [];
+    let bytes = 32; // {"changes":[]}
+    let settings = null;
+    const firstBytes = syncTextEncoder.encode(JSON.stringify(pending.changes[0])).length;
+    if (pending.settings !== null && bytes + settingsBytes + firstBytes <= MAX_PUSH_BYTES)
+    {
+        settings = pending.settings;
+        bytes += settingsBytes;
+    }
+
+    const limit = Math.min(pending.changes.length, MAX_PUSH_CHANGES);
+    for (let i = 0; i < limit; i++)
+    {
+        const change = pending.changes[i];
+        const size = (i === 0 ? firstBytes : syncTextEncoder.encode(JSON.stringify(change)).length) + 1;
+        if (changes.length > 0 && bytes + size > MAX_PUSH_BYTES)
+            break;
+        changes.push(change);
+        bytes += size;
+    }
+    return { changes: changes, settings: settings };
+}
+
 /**
  * Pushes this device's changes. On a conflict (another device changed the same items) merges the
  * server's copies in and tries again
@@ -621,15 +682,15 @@ async function pushChanges(profile, state)
         if (pending.changes.length === 0 && pending.settings === null)
             return;
 
-        const changes = pending.changes.slice(0, MAX_PUSH_CHANGES);
-        const body = { changes: changes };
-        if (pending.settings !== null)
-            body.settings = pending.settings;
+        const batch = selectPushBatch(pending);
+        const body = { changes: batch.changes };
+        if (batch.settings !== null)
+            body.settings = batch.settings;
 
         try
         {
             const res = await apiFetch("POST", "/v1/sync", { body: body });
-            for (const c of changes)
+            for (const c of batch.changes)
             {
                 const id = c.kind + ":" + c.key;
                 if (c.value === null)
@@ -637,8 +698,8 @@ async function pushChanges(profile, state)
                 else
                     state.items[id] = { version: res.version, json: canonicalJSON(c.value) };
             }
-            if (pending.settings !== null)
-                state.settings = { version: res.version, json: canonicalJSON(pending.settings.data) };
+            if (batch.settings !== null)
+                state.settings = { version: res.version, json: canonicalJSON(batch.settings.data) };
         }
         catch (err)
         {
@@ -655,7 +716,7 @@ async function pushChanges(profile, state)
             // The API returns settings: null both when settings did NOT conflict (only items did)
             // and when settings conflicted against an absent row. Only overwrite state.settings
             // when the server returned a newer settings object or when no items conflicted
-            if (pending.settings !== null && (err.data.settings !== null && err.data.settings !== undefined || itemConflicts.length === 0))
+            if (batch.settings !== null && (err.data.settings !== null && err.data.settings !== undefined || itemConflicts.length === 0))
                 applyRemoteSettings(profile, state, err.data.settings || null);
         }
     }
@@ -696,9 +757,10 @@ let bSyncAgain = false;
  * Pushes this device's changes and pulls everyone else's. Works on the cached copy in IndexedDB under
  * a lock shared by every tab, so two tabs never push the same change twice, then hands the result to
  * the page (unless a round is being played, which picks it up when it ends)
+ * @param { { pullOnly?: boolean, forceAdopt?: boolean } } [options]
  * @returns { Promise<void> }
  */
-function syncNow()
+function syncNow(options = {})
 {
     if (!window.serverMode || accountReadOnly())
         return Promise.resolve();
@@ -713,7 +775,8 @@ function syncNow()
         const state = (await idbGet(SYNC_STATE_KEY)) || newSyncState();
         try
         {
-            await pushChanges(profile, state);
+            if (options.pullOnly !== true)
+                await pushChanges(profile, state);
             await pullChanges(profile, state);
         }
         finally
@@ -721,7 +784,7 @@ function syncNow()
             await idbPut(SERVER_PROFILE_KEY, profile);
             await idbPut(SYNC_STATE_KEY, state);
         }
-        adoptSyncedProfile(profile);
+        adoptSyncedProfile(profile, options.forceAdopt === true);
     }).finally(() => {
         syncInFlight = null;
         if (bSyncAgain)
@@ -773,9 +836,9 @@ let pendingSyncedProfile = null;
  * card editor is open, both of which hold work a swap would lose
  * @param { Object } profile
  */
-function adoptSyncedProfile(profile)
+function adoptSyncedProfile(profile, bForce = false)
 {
-    if (window.bInTest || pageNameFromPath(location.pathname) === "deck-edit-card")
+    if (!bForce && (window.bInTest || pageNameFromPath(location.pathname) === "deck-edit-card"))
     {
         pendingSyncedProfile = profile;
         return;
@@ -1040,9 +1103,18 @@ async function enterServerMode()
         {
             await idbPut(SERVER_PROFILE_KEY, window.profileData);
             await idbPut(SYNC_STATE_KEY, newSyncState());
-            const [game] = await Promise.all([apiFetch("GET", "/v1/game"), syncNow()]);
+            // Fresh device: pull the account's deck and settings first instead of pushing empty
+            // defaults, and adopt the result even on deck-edit-card (the editor hasn't started yet)
+            const [game] = await Promise.all([
+                apiFetch("GET", "/v1/game"),
+                syncNow({ pullOnly: true, forceAdopt: true }),
+            ]);
             applyGameTo(window.profileData, game);
-            await idbPut(SERVER_PROFILE_KEY, window.profileData);
+            await withSyncLock(async () => {
+                const synced = (await idbGet(SERVER_PROFILE_KEY)) || window.profileData;
+                applyGameTo(synced, game);
+                await idbPut(SERVER_PROFILE_KEY, synced);
+            });
         }
         catch (err)
         {

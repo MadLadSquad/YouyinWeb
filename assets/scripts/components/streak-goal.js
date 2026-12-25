@@ -103,6 +103,8 @@ window.showStreakGoalModal = showStreakGoalModal;
 // so that the two never fight over the screen. tutorialDone is exactly the "has been here before"
 // signal: index.js's maybeStartTutorial already stamps it on users who predate the tutorial too.
 window.profileReady.then(() => {
+    if (accountReadOnly())
+        return;
     if (window.profileData.streakGoal > 0)
         return;
     if (window.localStorage.getItem("tutorialStep") !== null)
