@@ -165,6 +165,10 @@ function localeFirstWeekday()
     return 1;
 }
 
+// The week strip's weekday formatter, built once per locale
+let streakWeekdayFmtLocale = null;
+let streakWeekdayFmt = null;
+
 /**
  * Fills the streak panel's week strip: seven days, each filled when the streak covers it. Covered
  * rather than practised: a day bridged by a freeze is part of the streak too, so it is filled as
@@ -178,6 +182,12 @@ function localeFirstWeekday()
  */
 function renderStreakWeek(week)
 {
+    if (streakWeekdayFmtLocale !== lc.locale || streakWeekdayFmt === null)
+    {
+        streakWeekdayFmtLocale = lc.locale;
+        streakWeekdayFmt = new Intl.DateTimeFormat(lc.locale, { weekday: "narrow", timeZone: "UTC" });
+    }
+
     const data = window.profileData;
     const today = currentGameDay();
     // Day 0 of localDayIndex is 1 January 1970, a Thursday (getDay() 4)
@@ -198,7 +208,7 @@ function renderStreakWeek(week)
             cls += " streak-panel-day-today";
 
         // localDayIndex counts UTC midnights, so the weekday is read back in UTC
-        const label = new Date(day * 86400000).toLocaleDateString(lc.locale, { weekday: "narrow", timeZone: "UTC" });
+        const label = streakWeekdayFmt.format(new Date(day * 86400000));
         addElement("li", label, "", cls, "", week);
     }
 }

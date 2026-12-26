@@ -31,19 +31,7 @@ function redirectWithLanguage(localStorageLang)
     const last = segments[segments.length - 1];
     url.pathname = "/" + segments.join("/") + (last.includes(".") ? "" : "/");
 
-    const destination = url.href;
-
-    if (!('pageswap' in window) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    {
-        document.body.classList.add('page-exiting');
-        setTimeout(() => {
-            location.href = destination;
-        }, 200);
-    }
-    else
-    {
-        location.href = destination;
-    }
+    location.href = url.href;
 }
 
 // Locales that actually ship with the site — each needs a data/translations/<locale>.yaml, a

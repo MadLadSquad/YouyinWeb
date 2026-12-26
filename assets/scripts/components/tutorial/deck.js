@@ -1,9 +1,9 @@
 'use strict';
 // Tutorial: deck-page stages — deck tour, card review and deck review.
 //
-// Bundled only into the deck page's script bundle, ahead of the bootstrap() call, so these stage functions
-// are defined before main() resolves profileReady and tutorial.js's tutDispatch routes to them. The
-// cross-page core in scripts/components/tutorial.js (helpers, tutRunTour, tutDispatch) lives in the core bundle. These stages run
+// Part of the lazy tutorial bundle (see scripts/components/tutorial-loader.js), ahead of the cross-page core
+// in scripts/components/tutorial.js (helpers, tutRunTour, tutDispatch), whose tutDispatch routes to these
+// stage functions. These stages run
 // when the orchestrator returns to the deck between the editor visits.
 
 // ---------------------------------------------------------------------------------------------------------

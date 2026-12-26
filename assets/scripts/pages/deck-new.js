@@ -202,7 +202,9 @@ function constructPhraseEditCardPreview(it) {
  */
 function testVariantExists(character, postfix)
 {
-    return !characterDatabaseLoaded() || charDataLoader(character + postfix, null, null) !== undefined;
+    if (!window.characterDatabaseLoaded || !window.characterDatabaseLoaded())
+        return true;
+    return window.hasCharacterStrokeData(character + postfix);
 }
 
 /**
@@ -504,10 +506,9 @@ function constructListElements()
         // mutates "it" in place (name / character / variant / definitions), so editing the live object
         // would (a) leave a cancelled edit applied in window.profileData and (b) let an unrelated
         // background save — the daily level reduction or the visibility-change streak check — persist an
-        // abandoned half-edit. The data is plain JSON (strings, numbers, string arrays), so a
-        // stringify/parse round-trip is a safe, dependency-free deep clone. deckEditMain's Finish handler
-        // commits this working copy back at the original index; Cancel just navigates away and discards it.
-        let it = JSON.parse(JSON.stringify(dataContainer[index]));
+        // abandoned half-edit. deckEditMain's Finish handler commits this working copy back at the
+        // original index; Cancel just navigates away and discards it.
+        let it = structuredClone(dataContainer[index]);
         if (it["character"] !== undefined && it.variant === undefined)
             it.variant = "";
         if (it.name === undefined)
@@ -577,18 +578,6 @@ function clearNewEntryInput(id)
 }
 
 /**
- * Whether the character database has been loaded. When the download failed there is nothing to check
- * characters against, and refusing every save would lock the editor
- * @returns { boolean }
- */
-function characterDatabaseLoaded()
-{
-    for (const _ in window.characterData)
-        return true;
-    return false;
-}
-
-/**
  * Checks everything the Finish button is about to save and returns the first problem found. The
  * practice page can only draw a character that is a single code point and has stroke data, so an
  * entry that fails either check would otherwise sit in the deck as a card that can never be revised
@@ -613,14 +602,14 @@ function validateEditorEntries()
     if (editContext !== null && editContext.working["character"] !== undefined)
         cards.push(editContext.working);
 
-    const bCheckStrokes = characterDatabaseLoaded();
+    const bCheckStrokes = window.characterDatabaseLoaded ? window.characterDatabaseLoaded() : false;
     for (const card of cards)
     {
         if (toCharacters(card.character).length !== 1)
             return lc.deck_edit_error_single_character;
 
         const variant = card.variant || "";
-        if (bCheckStrokes && charDataLoader(card.character + variant, null, null) === undefined)
+        if (bCheckStrokes && !window.hasCharacterStrokeData(card.character + variant))
             return lc.deck_edit_error_no_stroke_data.replace("{character}", card.character);
 
         // A card whose character and variant another card already has would be revised twice
@@ -644,8 +633,8 @@ function validateEditorEntries()
     if (phrase !== null && bCheckStrokes)
     {
         for (const character of toCharacters(phrase.phrase))
-            if (charDataLoader(character + findPhraseCharacterVariant(character), null, null) === undefined &&
-                charDataLoader(character, null, null) === undefined)
+            if (!window.hasCharacterStrokeData(character + findPhraseCharacterVariant(character)) &&
+                !window.hasCharacterStrokeData(character))
                 return lc.deck_edit_error_no_stroke_data.replace("{character}", character);
     }
 

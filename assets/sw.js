@@ -13,8 +13,8 @@
   {{- $dir := $lang.Params.dir -}}
   {{- range $slugs -}}
     {{- $a := partialCached "assets.html" (dict "loc" $dir "slug" .) $dir . -}}
-    {{- $urls = $urls | append $a.core $a.page -}}
-    {{- if eq $li 0 -}}{{- $shared = $shared | append $a.css $a.boot $a.themesData -}}{{- range $a.fonts -}}{{- $shared = $shared | append . -}}{{- end -}}{{- end -}}
+    {{- $urls = $urls | append $a.core $a.page $a.tutorialJs -}}
+    {{- if eq $li 0 -}}{{- $shared = $shared | append $a.css $a.tutorialCss $a.boot $a.hanziVendor $a.themesData -}}{{- range $a.fonts -}}{{- $shared = $shared | append . -}}{{- end -}}{{- end -}}
     {{- /* Page URLs. The home page is served by its directory URL, so it is listed as "/<loc>/"
            rather than as a document — an explicit index entry would duplicate that URL and make
            cache.addAll() reject, failing the whole install. */ -}}

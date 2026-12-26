@@ -98,6 +98,10 @@ window.phrasesReviewedCounter = 0;
 // deck page's DECK_RESIZE_DEBOUNCE_MS
 const MAIN_PAGE_RESIZE_DEBOUNCE_MS = 200;
 
+// O(1) lookup from character glyph to its first card object in profileData.cards, rebuilt whenever
+// shuffleSessionOrder() prepares a round so phrase scoring/variant lookup never linearly scans the deck
+let sessionCardByChar = new Map();
+
 /**
  * Draws a fresh random order for the next session. Only the session's own copies are shuffled; the
  * profile's lists are left in the user's order
@@ -112,6 +116,41 @@ function shuffleSessionOrder()
     window.sessionPhrases = window.profileData.phrases.map(copy);
     fisherYates(window.sessionCards);
     fisherYates(window.sessionPhrases);
+
+    sessionCardByChar = new Map();
+    for (const c of window.profileData.cards)
+        if (!sessionCardByChar.has(c.character))
+            sessionCardByChar.set(c.character, c);
+}
+
+/**
+ * Pre-warms ONLY the IndexedDB character stroke chunks needed for the cards and phrases queued in
+ * the upcoming round, so starting the round and scoring each character hits window.characterData
+ * synchronously with zero per-stroke latency and minimal RAM usage.
+ */
+function preloadSessionCharacters()
+{
+    if (!window.ensureCharactersLoaded)
+        return;
+
+    const chars = [];
+    const cardCap = sessionRevisionCount(window.sessionCards);
+    for (let i = 0; i < cardCap; i++)
+    {
+        const c = window.sessionCards[i];
+        chars.push(c.character + (c.variant || ""));
+    }
+    const phraseCap = sessionRevisionCount(window.sessionPhrases);
+    for (let i = 0; i < phraseCap; i++)
+    {
+        for (const ch of toCharacters(window.sessionPhrases[i].phrase))
+        {
+            const card = sessionCardByChar.get(ch);
+            chars.push(ch + (card ? (card.variant || "") : ""));
+        }
+    }
+    if (chars.length > 0)
+        window.ensureCharactersLoaded(chars).catch(() => {});
 }
 
 /**
@@ -545,13 +584,19 @@ function countUpTo(el, to, format)
     }
 
     const start = performance.now();
+    let lastText = format(0);
+    el.textContent = lastText;
     const tick = (now) => {
         const t = Math.min((now - start) / FINISH_COUNT_DURATION, 1);
-        el.textContent = format(to * (1 - Math.pow(1 - t, 3)));
+        const nextText = format(to * (1 - Math.pow(1 - t, 3)));
+        if (nextText !== lastText)
+        {
+            lastText = nextText;
+            el.textContent = nextText;
+        }
         if (t < 1)
             requestAnimationFrame(tick);
     };
-    el.textContent = format(0);
     requestAnimationFrame(tick);
 }
 
@@ -787,7 +832,9 @@ function playStreakFireAnimation(rect = window.lastWriterRect)
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
         return;
 
-    let container = addElement("div", "", "streak-fire-container", "streak-fire-container", "", document.body);
+    // Build all 36 emoji nodes detached before inserting once so the DOM and emoji observer see a
+    // single insertion instead of 37 live mutations
+    let container = addElement("div", "", "streak-fire-container", "streak-fire-container", "", null);
     container.setAttribute("aria-hidden", "true");
     container.style.setProperty("left", rect.left + "px");
     container.style.setProperty("top", rect.top + "px");
@@ -815,6 +862,7 @@ function playStreakFireAnimation(rect = window.lastWriterRect)
                 container.remove();
         });
     }
+    document.body.appendChild(container);
 }
 
 /**
@@ -987,15 +1035,7 @@ function resetPlayForPhrases(data)
         ++window.phrasesReviewedCounter;
     let currentPhrase = window.sessionPhrases[window.currentPhraseIndex];
     const phraseChars = toCharacters(currentPhrase.phrase);
-    let card = null;
-    for (const c of data.cards)
-    {
-        if (phraseChars[window.currentIndex] === c.character)
-        {
-            card = c;
-            break;
-        }
-    }
+    const card = sessionCardByChar.get(phraseChars[window.currentIndex]) || null;
 
     // A phrase character is drawn in the variant of its own card, the way the deck page shows it, and
     // styled by that card's knowledge. Revert to using the phrase score if no card is found
@@ -1006,9 +1046,7 @@ function resetPlayForPhrases(data)
 
 /**
  * Rewrites every id in a cloned subtree to a fresh unique value, fixing up the references to them
- * (url(#id) in clip-path/mask/fill/... and href="#id") so the clone is self-contained. Needed
- * because the snapshot is inserted into the live document next to the writer it was cloned from -
- * duplicate ids would make url(#id) resolve to whichever element comes first, corrupting both.
+ * (url(#id) in clip-path/mask/fill/... and href="#id") in a single regex pass.
  * @param { Element } root - The cloned subtree to rewrite in place
  */
 function uniquifyElementIds(root)
@@ -1017,32 +1055,30 @@ function uniquifyElementIds(root)
     if (ided.length === 0)
         return;
 
-    // Collect the old ids longest-first so that an id which is a prefix of another (e.g. "x1" vs
-    // "x10") can't be partially matched when we rewrite references
-    const oldIds = [];
-    ided.forEach(el => oldIds.push(el.getAttribute("id")));
-    oldIds.sort((a, b) => b.length - a.length);
-
+    const oldIds = new Set();
     const suffix = "-fly-" + Math.random().toString(36).slice(2, 9);
-    ided.forEach(el => el.setAttribute("id", el.getAttribute("id") + suffix));
+    for (let i = 0; i < ided.length; i++)
+    {
+        const oldId = ided[i].getAttribute("id");
+        oldIds.add(oldId);
+        ided[i].setAttribute("id", oldId + suffix);
+    }
 
-    const escapeForRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    // A reference is "#id" not immediately followed by another id character, so the prefix case
-    // above is handled and "#x1" won't be matched inside "#x10"
-    const patterns = oldIds.map(id => new RegExp("#" + escapeForRegex(id) + "(?![\\w-])", "g"));
-
-    root.querySelectorAll("*").forEach(el => {
-        for (const attr of Array.from(el.attributes))
+    const refPattern = /#([\w-]+)/g;
+    const all = root.querySelectorAll("*");
+    for (let i = 0; i < all.length; i++)
+    {
+        const attrs = all[i].attributes;
+        for (let a = 0; a < attrs.length; a++)
         {
+            const attr = attrs[a];
             if (attr.value.indexOf("#") === -1)
                 continue;
-            let value = attr.value;
-            for (let i = 0; i < oldIds.length; i++)
-                value = value.replace(patterns[i], "#" + oldIds[i] + suffix);
-            if (value !== attr.value)
-                el.setAttribute(attr.name, value);
+            const replaced = attr.value.replace(refPattern, (m, id) => oldIds.has(id) ? "#" + id + suffix : m);
+            if (replaced !== attr.value)
+                all[i].setAttribute(attr.name, replaced);
         }
-    });
+    }
 }
 
 /**
@@ -1336,14 +1372,9 @@ async function writerOnComplete(result)
     {
         // A signed-in user's cards are scored by the API, from the round's results
         const phraseChars = toCharacters(window.sessionPhrases[window.currentPhraseIndex].phrase);
-        for (const card of data.cards)
-        {
-            if (phraseChars[(window.currentIndex - 1)] === card.character)
-            {
-                card.knowledge = computeScore(strokeNum, window.errors, card.knowledge);
-                break;
-            }
-        }
+        const card = sessionCardByChar.get(phraseChars[window.currentIndex - 1]);
+        if (card !== undefined)
+            card.knowledge = computeScore(strokeNum, window.errors, card.knowledge);
     }
 
     // Reset the errors
@@ -1492,6 +1523,7 @@ async function writerOnComplete(result)
     };
     $("character-target-div").remove();
     $("main-content").classList.remove("in-session");
+    document.body.classList.remove("in-session");
     setSessionProgressVisible(false);
 
     // Save user data. The recap reports the round's active time, which excludes any stretch the tab
@@ -1550,6 +1582,7 @@ async function writerOnComplete(result)
     else
         saveProfileData(data).catch(reportSaveFailure);
     shuffleSessionOrder();
+    preloadSessionCharacters();
 
     // A phone round swapped the header's links for an Exit link; put them back
     if (window.linkChildren !== null)
@@ -1850,7 +1883,10 @@ function createStartButton()
             bStartingRound = false;
             startButton.disabled = false;
             if (bStarted)
+            {
+                preloadSessionCharacters();
                 beginRound();
+            }
             else
                 renderSessionIdle();
         });
@@ -1895,6 +1931,7 @@ function beginRound()
     // Reveal the sidebar for the duration of the revision round (see styles/pages/index.css). It is removed
     // again in writerOnComplete when we switch to the finished-round recap
     $("main-content").classList.add("in-session");
+    document.body.classList.add("in-session");
 
     // The progress strip is measured by getDrawElementHeight, so it has to be visible before the
     // writer is sized below — otherwise the writer is laid out for a viewport that is 53px taller
@@ -1973,16 +2010,21 @@ function mainPageMain()
             return;
         }
         shuffleSessionOrder();
+        preloadSessionCharacters();
         renderSessionIdle();
     };
 
     shuffleSessionOrder();
-    getDrawElementHeight();
+    preloadSessionCharacters();
     setupSessionEndButton();
 
     // If there are no cards there, create a widget to inform the user that they need to create a deck
     if (window.profileData.cards.length === 0)
     {
+        // Called for its side effect: it sizes <main> to the viewport, which createStartButton does on
+        // the ordinary path
+        getDrawElementHeight();
+
         // The whole idle block goes, not just the button: its ring and "what is queued" line describe
         // a round that cannot be started yet
         const idle = $("session-idle");
@@ -2027,6 +2069,18 @@ function mainPageMain()
             renderSessionIdle();
     };
 
+    // Coalesce multiple post-load signals (fonts.ready, load) into a single animation frame so
+    // initial page load never pays 3-4 synchronous layout reflows back to back.
+    let notifyRaf = null;
+    const scheduleNotify = function() {
+        if (notifyRaf !== null)
+            return;
+        notifyRaf = requestAnimationFrame(function() {
+            notifyRaf = null;
+            notify();
+        });
+    };
+
     // notify recomputes geometry through getDrawElementHeight (layout reads + writes) and can call
     // writer.updateDimensions, so running it on every resize event the browser fires during a window
     // drag thrashes layout. Debounce it so it runs once the resize settles, mirroring the deck page's
@@ -2037,18 +2091,12 @@ function mainPageMain()
         resizeTimer = setTimeout(notify, MAIN_PAGE_RESIZE_DEBOUNCE_MS);
     });
 
-    // getDrawElementHeight measures the header/footer chrome, but this can run before the Ubuntu
-    // webfont has loaded and before twemoji has swapped the app bar's emoji for images. Both change the
-    // chrome's height afterwards, which would leave the page sized for stale chrome (the "works half
-    // the time / needs a refresh" symptom noted on getDrawElementHeight), so recompute once each has
-    // settled. This runs after the profile loads, by which point the load event has often fired
-    // already, so check for that rather than only listening
+    // getDrawElementHeight measures the header/footer chrome, which can settle slightly once the
+    // Ubuntu webfont loads or the window load event finishes; coalesce both into one frame.
     if (document.fonts && document.fonts.ready)
-        document.fonts.ready.then(notify);
-    if (document.readyState === "complete")
-        notify();
-    else
-        window.addEventListener("load", notify, { once: true });
+        document.fonts.ready.then(scheduleNotify);
+    if (document.readyState !== "complete")
+        window.addEventListener("load", scheduleNotify, { once: true });
 
     // Keep an unfinished round's progress (time spent, knowledge changes, gems) when the tab is hidden
     // or closed. visibilitychange is the last event mobile browsers reliably deliver, and pagehide

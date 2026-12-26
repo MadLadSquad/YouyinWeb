@@ -1,9 +1,9 @@
 'use strict';
 // Tutorial: index-page stages (intro / session / outro).
 //
-// Bundled only into the index page's script bundle, ahead of the bootstrap() call, so these stage functions
-// are defined before main() resolves profileReady and tutorial.js's tutDispatch routes to them. The
-// cross-page core in scripts/components/tutorial.js (helpers, tutRunTour, tutDispatch) lives in the core bundle. Defines the
+// Part of the lazy tutorial bundle (see scripts/components/tutorial-loader.js), ahead of the cross-page core
+// in scripts/components/tutorial.js (helpers, tutRunTour, tutDispatch), whose tutDispatch routes to these
+// stage functions. Defines the
 // landing-page stage functions that tutDispatch() routes to: the bespoke intro/outro modals (the
 // intro embeds the animated 你好 hanzi-writer widgets) and the practice-session walkthrough.
 
@@ -18,13 +18,15 @@
 // once it lands
 function tutHelloCharDataLoader(character, onLoad, onError)
 {
-    window.charDataReady.then(() => {
-        const data = window.characterData[character];
-        if (data !== undefined)
-            onLoad(data);
-        else
-            onError(new Error(`No stroke data for "${character}"`));
-    });
+    window.charDataReady
+        .then(() => window.ensureCharactersLoaded ? window.ensureCharactersLoaded([character]) : undefined)
+        .then(() => {
+            const data = window.characterData[character];
+            if (data !== undefined)
+                onLoad(data);
+            else
+                onError(new Error(`No stroke data for "${character}"`));
+        }, onError);
 }
 
 function tutCreateHelloWriter(targetId, character)

@@ -2,9 +2,9 @@
 // Tutorial: account-page stage — profile stats and activity calendar, then hands off to the
 // settings page for game modifiers, appearance, data and tutorial replay.
 //
-// Bundled only into the account page's script bundle, ahead of the bootstrap() call, so these stage functions
-// are defined before main() resolves profileReady and tutorial.js's tutDispatch routes to them. The
-// cross-page core in scripts/components/tutorial.js (helpers, tutRunTour, tutDispatch) lives in the core bundle.
+// Part of the lazy tutorial bundle (see scripts/components/tutorial-loader.js), ahead of the cross-page core
+// in scripts/components/tutorial.js (helpers, tutRunTour, tutDispatch), whose tutDispatch routes to these
+// stage functions.
 
 async function tutRunAccount()
 {

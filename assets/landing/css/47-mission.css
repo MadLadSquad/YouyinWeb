@@ -42,6 +42,10 @@
   .mission__track {
     animation: drift 70s linear infinite;
   }
+
+  .mission__track.is-offscreen {
+    animation-play-state: paused;
+  }
 }
 
 /* The track is two copies of the same row, so moving it left by half its

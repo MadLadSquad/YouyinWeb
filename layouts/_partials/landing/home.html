@@ -1,3 +1,15 @@
+<svg class="svg-defs" aria-hidden="true" focusable="false"><defs>
+  <g id="writer-grid"><line x1="0" y1="0" x2="100" y2="100"></line><line x1="100" y1="0" x2="0" y2="100"></line><line x1="50" y1="0" x2="50" y2="100"></line><line x1="0" y1="50" x2="100" y2="50"></line></g>
+  {{- range $i, $ch := hugo.Data.landing.characters }}
+    {{- $c := partial "landing/func/character.html" $ch.key }}
+    {{- $radical := $c.data.radStrokes | default slice }}
+  {{- /* One path per stroke: strokes overlap and wind in either direction, so merged into a single
+         path their crossings would cancel out and show as holes. */}}
+  <g id="glyph-{{ $i }}" transform="translate(0 900) scale(1 -1)">
+    {{- range $si, $d := $c.data.strokes }}<path class="{{ if in $radical $si }}glyph-rad{{ else }}glyph-base{{ end }}" d="{{ $d }}"></path>{{ end -}}
+  </g>
+  {{- end }}
+</defs></svg>
 {{ partial "landing/sections/hero.html" . }}
 {{ partial "landing/sections/practice.html" . }}
 {{ partial "landing/sections/how.html" . }}

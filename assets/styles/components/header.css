@@ -566,7 +566,8 @@ header {
         display: none;
     }
 
-    body:has(.account-page, .settings-page) .site-footer {
+    body.page-account .site-footer,
+    body.page-settings .site-footer {
         display: flex;
     }
 }

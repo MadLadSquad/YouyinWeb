@@ -175,6 +175,8 @@ function findCharacterVariant(character)
 function createCardWriterObserver()
 {
     return new IntersectionObserver((entries, observer) => {
+        const ready = [];
+        const chars = [];
         for (const entry of entries)
         {
             if (!entry.isIntersecting)
@@ -187,15 +189,30 @@ function createCardWriterObserver()
             if (!hydrate)
                 continue;
 
-            // Card shells render before the character database has finished loading (it is gated on
-            // profileReady, the writers on charDataReady), so hold drawing until the
-            // stroke data is in memory. Re-check the card is still in the DOM — its block may have
-            // been collapsed again while we waited on the data
-            window.charDataReady.then(() => {
-                if (card.isConnected)
-                    hydrate();
-            });
+            ready.push({ card, hydrate });
+            if (card.hydrateChars)
+            {
+                for (let i = 0; i < card.hydrateChars.length; i++)
+                    chars.push(card.hydrateChars[i]);
+                card.hydrateChars = null;
+            }
         }
+        if (ready.length === 0)
+            return;
+
+        // Card shells render on profileReady before the character index is ready; wait for the
+        // index, then batch-load ONLY the needed chunk(s) for this viewport batch in a single IDB
+        // transaction before drawing static outlines.
+        window.charDataReady
+            .then(() => window.ensureCharactersLoaded ? window.ensureCharactersLoaded(chars) : undefined)
+            // A failed read must not leave the batch unhydrated: these cards are no longer observed, so
+            // nothing would retry them. Whatever is in memory is drawn, and hovering loads the rest
+            .catch((err) => console.error("Error: failed to load stroke data for the deck", err))
+            .then(() => {
+                for (let i = 0; i < ready.length; i++)
+                    if (ready[i].card.isConnected)
+                        ready[i].hydrate();
+            });
     }, { rootMargin: window.DECK_WRITER_HYDRATE_MARGIN });
 }
 
@@ -319,25 +336,42 @@ function constructCard(it, index, container, localIndex)
     });
 
     // Defer the writer — the expensive, SVG-heavy part of a card — until it nears the viewport. The
-    // observer runs this closure once and then forgets the card (see createCardWriterObserver)
+    // observer batches chunk loading across all intersecting cards and runs this closure once.
     if (it["character"])
     {
+        const fullCharacter = it.character + (it.variant || "");
+        div.hydrateChars = [fullCharacter];
         div.hydrateWriter = () =>
         {
-            // Draw the cheap static outline at rest; the full animated writer is built lazily the
-            // first time the card is hovered, and stashed on the card so teardown can stop it
-            const fullCharacter = it.character + (it.variant || "");
+            // Draw the cheap static outline at rest; hanzi-writer itself is lazy-loaded and the
+            // animated writer is built only on first hover.
             createStaticOutline(target, fullCharacter, window.CARD_WRITER_SIZE);
 
             let writer = null;
-            target.addEventListener('mouseenter', function()
+            let bLoadingWriter = false;
+            target.addEventListener('mouseenter', async function()
             {
                 if (writer === null)
                 {
+                    if (bLoadingWriter)
+                        return;
+                    bLoadingWriter = true;
+                    try
+                    {
+                        await window.loadHanziWriter();
+                    }
+                    catch (err)
+                    {
+                        bLoadingWriter = false;
+                        return;
+                    }
+                    if (!div.isConnected)
+                        return;
                     // Swap the static outline for a real hanzi-writer on first hover
                     target.replaceChildren();
                     writer = createCardWriter(`card-character-target-div-${index}`, fullCharacter);
                     div.writers = [writer];
+                    bLoadingWriter = false;
                 }
                 writer.animateCharacter();
             });
@@ -345,28 +379,43 @@ function constructCard(it, index, container, localIndex)
     }
     else
     {
+        const phraseChars = toCharacters(it.phrase);
+        const fullChars = phraseChars.map((ch) => ch + findCharacterVariant(ch));
+        div.hydrateChars = fullChars;
         div.hydrateWriter = () =>
         {
-            // Draw each phrase character as a cheap static outline at rest. Each one's own-sized writer
-            // is built on first hover, then their animations are chained so the phrase draws one
-            // character after another
-            const phraseChars = toCharacters(it.phrase);
+            // Draw each phrase character as a cheap static outline at rest. hanzi-writer is
+            // lazy-loaded on first hover and animations are chained sequentially.
             const charTargets = [];
             for (let c = 0; c < phraseChars.length; c++)
             {
                 const charTargetId = `card-phrase-character-target-div-${index}-${c}`;
                 const charEl = addElement("div", "", charTargetId, "phrase-card-character", "", target);
-                const fullCharacter = phraseChars[c] + findCharacterVariant(phraseChars[c]);
-                createStaticOutline(charEl, fullCharacter, window.PHRASE_CARD_WRITER_SIZE);
-                charTargets.push({ id: charTargetId, character: fullCharacter, el: charEl });
+                createStaticOutline(charEl, fullChars[c], window.PHRASE_CARD_WRITER_SIZE);
+                charTargets.push({ id: charTargetId, character: fullChars[c], el: charEl });
             }
 
             let writers = null;
+            let bLoadingWriters = false;
             let bAnimating = false;
             target.addEventListener('mouseenter', async function()
             {
                 if (writers === null)
                 {
+                    if (bLoadingWriters)
+                        return;
+                    bLoadingWriters = true;
+                    try
+                    {
+                        await window.loadHanziWriter();
+                    }
+                    catch (err)
+                    {
+                        bLoadingWriters = false;
+                        return;
+                    }
+                    if (!div.isConnected)
+                        return;
                     // Swap each static outline for a real writer on first hover, and stash them on the
                     // card so the block teardown can stop them
                     writers = [];
@@ -376,6 +425,7 @@ function constructCard(it, index, container, localIndex)
                         writers.push(createCardWriter(ct.id, ct.character, window.PHRASE_CARD_WRITER_SIZE));
                     }
                     div.writers = writers;
+                    bLoadingWriters = false;
                 }
 
                 // Guard against a fresh hover restarting the sequence while it's still running
@@ -402,10 +452,18 @@ function constructCard(it, index, container, localIndex)
  */
 function getDeckColumnCount(container)
 {
+    // Reuse an existing block when one is already mounted so resizes don't mutate the DOM to probe
+    const existing = container.firstElementChild;
+    if (existing && existing.classList.contains("deck-block"))
+    {
+        const template = getComputedStyle(existing).gridTemplateColumns;
+        const count = (template && template !== "none") ? template.split(" ").length : 1;
+        return Math.max(1, count);
+    }
+
     const probe = document.createElement("div");
     probe.className = "deck-block";
     container.appendChild(probe);
-    // getComputedStyle forces layout, so the auto-fill track list is resolved by the time we read it
     const template = getComputedStyle(probe).gridTemplateColumns;
     probe.remove();
     const count = (template && template !== "none") ? template.split(" ").length : 1;
@@ -468,24 +526,46 @@ function renderBlock(block)
     measureBlockSoon(block);
 }
 
-/**
- * Measures a freshly rendered block on the next animation frame and seeds the section's spacer
- * estimate from the first block it manages to measure. No-ops if the block was torn down again before
- * the frame fired
- * @param { Object } block - The block descriptor to measure
- */
-function measureBlockSoon(block)
+// Pending block measurements batched into a single animation frame: every offsetHeight read runs
+// before any applySpacerEstimate minHeight write, preventing interleaved read/write layout thrash
+// when multiple blocks enter the viewport in the same scroll frame.
+let pendingMeasureBlocks = [];
+let measureRafId = null;
+
+function flushPendingBlockMeasures()
 {
-    requestAnimationFrame(() => {
+    measureRafId = null;
+    const blocks = pendingMeasureBlocks;
+    pendingMeasureBlocks = [];
+
+    const sectionsToUpdate = new Set();
+    // Phase 1: all layout reads
+    for (let i = 0; i < blocks.length; i++)
+    {
+        const block = blocks[i];
         if (!block.rendered)
-            return;
+            continue;
         block.measuredHeight = block.el.offsetHeight;
         if (block.section.estimate === null && block.measuredHeight > 0)
         {
             block.section.estimate = block.measuredHeight;
-            applySpacerEstimate(block.section);
+            sectionsToUpdate.add(block.section);
         }
-    });
+    }
+    // Phase 2: all style writes
+    for (const section of sectionsToUpdate)
+        applySpacerEstimate(section);
+}
+
+/**
+ * Queues a freshly rendered block to be measured on the next animation frame.
+ * @param { Object } block - The block descriptor to measure
+ */
+function measureBlockSoon(block)
+{
+    pendingMeasureBlocks.push(block);
+    if (measureRafId === null)
+        measureRafId = requestAnimationFrame(flushPendingBlockMeasures);
 }
 
 /**
@@ -640,24 +720,28 @@ function setupDeckResizeHandler()
 }
 
 /**
- * Tests a card/phrase against the search query: matches against the card's name, the underlying
- * character or phrase glyphs, and each of its definitions. Picking which fields an item contributes is
- * the deck-specific part; the matching itself is the shared searchMatchesFields (card-search.js).
- * @param { string } query - The search text, already normalised (see normaliseSearchQuery)
- * @param { Object } item - A card (has `character`) or phrase (has `phrase`) object
- * @returns { boolean }
+ * Pre-normalises a deck item's searchable fields (name, glyph(s), definitions) once at load so
+ * filtering doesn't re-run Unicode NFD decomposition and lowercasing across every card per keystroke.
+ * @param { Object } item - A card or phrase object
+ * @returns { string[] } - Lower-cased, diacritic-folded field strings
  */
-function deckItemMatches(query, item)
+function normaliseDeckSearchFields(item)
 {
-    return searchMatchesFields(query, [item.name, item.character || item.phrase, ...(item.definitions || [])]);
+    const out = [];
+    if (item.name)
+        out.push(normaliseSearchQuery(item.name));
+    const glyph = item.character || item.phrase;
+    if (glyph)
+        out.push(normaliseSearchQuery(glyph));
+    if (item.definitions)
+        for (let i = 0; i < item.definitions.length; i++)
+            if (item.definitions[i])
+                out.push(normaliseSearchQuery(item.definitions[i]));
+    return out;
 }
 
 /**
- * Filters the deck to the cards/phrases matching the query and rebuilds the virtualized lists. Unlike
- * the marketplace (whose cards all live in the DOM), the deck is virtualized, so search works on the
- * data: each source is reduced to its matching items plus their original indices, deckLists is rebuilt
- * from that subset, and renderDeckLists re-partitions the blocks. A source with no matches has its
- * header hidden and its container emptied so no lone header floats over an empty grid.
+ * Filters the deck to the cards/phrases matching the query and rebuilds the virtualized lists.
  * @param { string } rawQuery - The raw value of the search box
  * @param { boolean } animate - Whether to fade the results in (skipped on the initial render)
  */
@@ -671,7 +755,7 @@ function applyDeckSearch(rawQuery, animate)
         const items = [];
         const indices = [];
         for (let i = 0; i < source.items.length; i++)
-            if (deckItemMatches(query, source.items[i]))
+            if (searchMatchesNormalized(query, source.normalized[i]))
             {
                 items.push(source.items[i]);
                 indices.push(i);
@@ -857,7 +941,14 @@ function deckmain()
         phrasesContainer.remove();
     }
     else
-        deckSearchSources.push({ items: data.phrases, container: phrasesContainer, header: $("deck-phrases-header"), count: $("deck-phrases-count"), domOffset: 0 });
+        deckSearchSources.push({
+            items: data.phrases,
+            normalized: data.phrases.map(normaliseDeckSearchFields),
+            container: phrasesContainer,
+            header: $("deck-phrases-header"),
+            count: $("deck-phrases-count"),
+            domOffset: 0
+        });
 
     if (data.cards.length === 0)
     {
@@ -865,7 +956,14 @@ function deckmain()
         cardsContainer.remove();
     }
     else
-        deckSearchSources.push({ items: data.cards, container: cardsContainer, header: $("deck-characters-header"), count: $("deck-characters-count"), domOffset: data.phrases.length });
+        deckSearchSources.push({
+            items: data.cards,
+            normalized: data.cards.map(normaliseDeckSearchFields),
+            container: cardsContainer,
+            header: $("deck-characters-header"),
+            count: $("deck-characters-count"),
+            domOffset: data.phrases.length
+        });
 
     // The initial render is an empty-query filter (matches everything), which fills deckLists and
     // builds the blocks row-aligned to the current column count. Keep them aligned across resizes

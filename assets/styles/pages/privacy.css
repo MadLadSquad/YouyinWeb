@@ -79,6 +79,12 @@
     padding: 1.375rem 1.5rem;
 }
 
+/* Defer layout and paint of below-the-fold legal sections */
+.privacy-section:nth-of-type(n+3) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 18rem;
+}
+
 .privacy-section:hover {
     border-color: var(--hairline);
     box-shadow: var(--shadow-resting);

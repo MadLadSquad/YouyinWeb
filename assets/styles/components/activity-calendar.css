@@ -18,7 +18,8 @@
     justify-content: center;
     gap: 1rem;
     width: 100%;
-    margin-bottom: 1rem; 
+    margin-bottom: 1rem;
+    contain: layout style;
 }
 
 /* Grid + legend stack. Sizes to the (natural-width) grid so the year sidebar sits directly beside

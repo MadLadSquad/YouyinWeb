@@ -1,21 +1,21 @@
 'use strict';
 // First-visit onboarding tutorial — cross-page core.
 //
-// Part of the core bundle on every page, after scripts/index.js (so window.profileReady exists). The tutorial is inherently multi-page and event-driven — it waits on the character-database
-// download, on a marketplace import committing, and on a practice session finishing — so it can't be a
+// Part of the lazy tutorial bundle, which scripts/components/tutorial-loader.js (in the core bundle) loads
+// on any page while a run is active. The tutorial is inherently multi-page and event-driven — it waits on the
+// character-database download, on a marketplace import committing, and on a practice session finishing — so it can't be a
 // single in-page tour. Instead it's a small state machine persisted in localStorage: each page renders the
 // slice that matches the current step, performs/awaits the relevant action, then advances the step and
 // navigates to the next page.
 //
 // This file holds only the cross-page core: the state machine, the shared helpers, the Driver.js wrapper and
 // the per-page dispatch. The per-page *stage* functions it dispatches to live in scripts/components/tutorial/
-// (main-page.js, marketplace.js, deck.js, deck-new.js, account.js, settings.js) and are bundled only into their page's
-// script bundle, which runs after the core bundle. Because tutDispatch runs from a profileReady.then() (well after every script has parsed)
-// and every case is guarded by an exact tutPage() check, each stage function is only ever called on the page
+// (main-page.js, marketplace.js, deck.js, deck-new.js, account.js, settings.js), ahead of this file in the same bundle.
+// Every case is guarded by an exact tutPage() check, so each stage function is only ever called on the page
 // whose file defines it.
 //
-// Element highlighting/pointer popovers use Driver.js (window.driver.js.driver, vendored into the core
-// bundle just before this file). The intro/outro are bespoke blocking modals (the intro embeds animated
+// Element highlighting/pointer popovers use Driver.js (window.driver.js.driver, vendored at the head
+// of the same bundle). The intro/outro are bespoke blocking modals (the intro embeds animated
 // hanzi-writer widgets). See CLAUDE.md for the full flow. Storage keys mirror the existing localStorage idioms (theme-selector.js).
 
 // ---------------------------------------------------------------------------------------------------------
@@ -52,15 +52,8 @@ function tutFinish()
     window.localStorage.removeItem(TUT_MODE);
 }
 
-// Sets up a replay run: the user already completed the tutorial once (TUT_DONE is set), so clear it and
-// seed the highlight-only walkthrough from the start. Called from the account page button.
-window.startTutorialReplay = function ()
-{
-    window.localStorage.removeItem(TUT_DONE);
-    window.localStorage.setItem(TUT_MODE, "replay");
-    window.localStorage.setItem(TUT_STEP, TUT.intro);
-    window.location.href = window.pageUrl("index");
-};
+// window.startTutorialReplay lives in scripts/components/tutorial-loader.js (in the core bundle)
+// so account.js can kick off a replay without eagerly loading Driver.js and the tutorial bundle.
 
 // ---------------------------------------------------------------------------------------------------------
 // Small helpers
@@ -407,8 +400,8 @@ function tutUnfloatPopup(popup)
 // Per-page dispatch
 // ---------------------------------------------------------------------------------------------------------
 //
-// Each stage function below is defined by the per-page file in scripts/components/tutorial/ that loads on
-// the matching page. The page guards ensure a stage is only invoked where its file is present.
+// Each stage function below is defined by the matching per-page file in scripts/components/tutorial/. The page
+// guards ensure a stage is only invoked on the page it drives.
 
 function tutDispatch()
 {

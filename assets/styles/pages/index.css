@@ -56,9 +56,9 @@
     }
 
     /* Keep the idle start screen clean: hide the nav divider and the hr until a round begins.
-       :has(.writer-page) scopes this to the main page so the shared header keeps its border on
-       every other page; both are restored once the writer page gains .in-session. */
-    body:has(.writer-page:not(.in-session)) header {
+       body.page-index scopes this to the practice page without global :has() invalidation;
+       both are restored once body and #main-content gain .in-session. */
+    body.page-index:not(.in-session) header {
         border-bottom: none;
     }
 
@@ -119,6 +119,8 @@
     box-sizing: border-box;
     /* A long definition list scrolls inside the rail instead of spilling past it */
     overflow-y: auto;
+    /* Isolate per-stroke sidebar text updates from triggering layout outside the rail */
+    contain: layout style;
 }
 
 #main-page-info-container > div {

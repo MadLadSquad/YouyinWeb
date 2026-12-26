@@ -26,16 +26,15 @@ function serverPlayable(item, bPhrase)
     // fail with 409 unknown_items
     if (typeof window.syncableItem === "function" && !window.syncableItem(bPhrase ? "phrase" : "card", item))
         return false;
-    const data = window.characterData;
-    if (!data || Object.keys(data).length === 0)
+    if (!window.characterDatabaseLoaded || !window.characterDatabaseLoaded())
         return true;
     if (!bPhrase)
-        return data[item.character + (item.variant || "")] !== undefined;
+        return window.hasCharacterStrokeData(item.character + (item.variant || ""));
     const cards = (window.profileData && window.profileData.cards) || [];
     return toCharacters(item.phrase).some((c) => {
         const match = cards.find((card) => card.character === c);
         const variant = match && match.variant ? match.variant : "";
-        return data[c + variant] !== undefined;
+        return window.hasCharacterStrokeData(c + variant);
     });
 }
 

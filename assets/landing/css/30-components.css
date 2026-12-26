@@ -210,6 +210,11 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--bg);
+  --glyph-rad: var(--writer-radical);
+}
+
+.writer[data-plain] {
+  --glyph-rad: var(--writer-stroke);
 }
 
 .writer--hero {
@@ -249,6 +254,15 @@
   display: block;
 }
 
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#writer-grid line,
 .writer__grid line {
   stroke: var(--writer-grid);
   stroke-width: 1;
@@ -256,12 +270,14 @@
   vector-effect: non-scaling-stroke;
 }
 
-.writer__static path {
+/* Matched by class alone: the paths are drawn through <use>, and a selector that
+   names an ancestor of the original (.svg-defs) does not match the clone. */
+.glyph-base {
   fill: var(--writer-stroke);
 }
 
-.writer__static path.is-radical {
-  fill: var(--writer-radical);
+.glyph-rad {
+  fill: var(--glyph-rad, var(--writer-radical));
 }
 
 /* While a live writer is on, the static drawing makes way. */
@@ -283,8 +299,8 @@
    need a selector per currency, so they are generated from the data; see
    assets/landing/css-templates/currency.css.
    --------------------------------------------------------------------------- */
-body:has(#billing-monthly:checked) .when-yearly,
-body:has(#billing-yearly:checked) .when-monthly {
+#pricing:has(#billing-monthly:checked) .when-yearly,
+#pricing:has(#billing-yearly:checked) .when-monthly {
   display: none;
 }
 

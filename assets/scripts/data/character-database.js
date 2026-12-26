@@ -1,47 +1,63 @@
 'use strict';
 // ----------------------------- Character database storage layer -------------------------------
-// The character stroke database is downloaded once (all chunks), cached per-chunk in IndexedDB, and
-// held in memory in window.characterData. On every later visit the in-memory copy is rebuilt from
-// IndexedDB and a background task diffs the upstream manifest against the stored one, re-downloading
-// only the chunks whose content hash changed.
+// The character stroke database (20,000+ characters, >50 MB) is downloaded once (all chunks),
+// cached per-chunk in IndexedDB, and indexed by a lightweight CharChunkKeys table (~80 KB) mapping
+// each character key to its chunk index.
+//
+// On every return visit, startup reads ONLY CharManifest + CharChunkKeys in a single IndexedDB
+// transaction (~2-5 ms) to populate window.charChunkIndex. Individual chunks are loaded lazily on
+// demand via ensureCharactersLoaded() in batched single-transaction reads and cached in
+// window.characterData, avoiding >50 MB of eager IndexedDB deserialization on every page load.
+// A low-priority background task diffs the upstream manifest against the stored one and updates
+// only changed chunks.
 //
 // This file is loaded only on the pages that actually draw characters (index/deck/deck-edit-card —
-// see pageNeedsCharacterData in index.js); the IndexedDB helpers (idbGet/idbPut/idbDelete) and the
-// loading UI (showCharLoadOverlay / showCharUpdatePill and their update/hide helpers) it relies on
-// are globals defined in index.js and char-loading-ui.js, both loaded before this file via the footer
+// see pageNeedsCharacterData in index.js); the IndexedDB helpers (idbGet/idbPut/idbGetMany/
+// idbPutMany/idbDelete/idbDeleteMany) and the loading UI live in index.js and char-loading-ui.js.
 
 // ------------------- CONSTANT BLOCK EDIT IF RUNNING ON A CUSTOM SYSTEM ------------------
-// The character stroke database is shipped as numbered chunks. The manifest lists the chunk count
-// and a per-chunk content hash so we can re-download only the chunks that actually changed. Both the
-// manifest and the bulky chunks come from our CDN (params.char_data_url; cacheable, fast)
 window.CHARACTER_MANIFEST_URL = "{{ site.Params.char_data_url }}/character-map-chunks.json";
 window.CHARACTER_CHUNK_URL_BASE = "{{ site.Params.char_data_url }}/character-map-chunks/character-map-full-";
 // Chunks are fetched in batches so only a handful of requests are in flight at once
 window.CHARACTER_CHUNK_BATCH_SIZE = 5;
-// Each manifest/chunk fetch is retried a few times. This rides out transient failures, most notably
-// the brief window when a freshly-installed service worker activates and takes over mid-download —
-// the outgoing worker aborts the requests it was handling, which would otherwise fail the download
+// Each manifest/chunk fetch is retried a few times to ride out transient failures
 window.CHARACTER_FETCH_RETRIES = 4;
 window.CHARACTER_FETCH_RETRY_DELAY_MS = 600;
 // ---------------------------------- CONSTANT BLOCK END ----------------------------------
 
-// In-memory copy of the entire character stroke database, keyed by character (including the regional
-// variant postfix, e.g. "漢-jp"), mapping to the hanzi-writer content object. Populated once at
-// startup from IndexedDB (see loadCharacterDataFromIDB) and kept fresh by backgroundUpdate().
-// charDataLoader (writer.js) reads straight from this map — there is no per-character network fetch
-window.characterData = {};
+// In-memory cache of loaded character stroke objects, keyed by character (including regional
+// variant postfix, e.g. "漢-jp"). Populated on demand per chunk via ensureCharactersLoaded().
+window.characterData = Object.create(null);
 
-// The character database lives in the same IndexedDB store as the profile: one manifest entry plus
-// one entry per chunk. Per chunk storage lets background updates replace only the chunks that changed
-// and rebuild the in-memory map cleanly (so characters that move between or drop out of chunks are
-// handled)
+// Full character -> chunk index map built at startup from CharChunkKeys (~80 KB in IndexedDB).
+// Lets validation (deck-new.js) and variant checks answer O(1) synchronously without loading any
+// stroke polygons into RAM.
+window.charChunkIndex = new Map();
+
+// IndexedDB keys inside the shared profile store
 window.CHAR_MANIFEST_KEY = "CharManifest";
 window.CHAR_CHUNK_PREFIX = "CharChunk:";
-// A first download that was interrupted: the manifest it was downloading against and the chunks it
-// had already stored, so the next visit only fetches the rest. Removed once the download completes
+window.CHAR_CHUNK_KEYS_KEY = "CharChunkKeys";
 window.CHAR_DOWNLOAD_PROGRESS_KEY = "CharDownloadProgress";
 
+// Chunk indices currently loaded into window.characterData, plus deduped in-flight IDB reads
+const loadedCharChunks = new Set();
+const pendingChunkLoads = new Map();
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Yields control back to the browser between slices of long synchronous work (such as the one-time
+ * migration of an existing user's chunks into CharChunkKeys), keeping INP responsive. Uses
+ * scheduler.yield() where available with a setTimeout fallback for Safari.
+ * @returns { Promise<void> }
+ */
+function yieldToMain()
+{
+    if ("scheduler" in window && "yield" in window.scheduler)
+        return window.scheduler.yield();
+    return new Promise((resolve) => setTimeout(resolve, 0));
+}
 
 /**
  * Converts a downloaded chunk array into a { charKey: content } map for cheap merging
@@ -50,7 +66,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  */
 function chunkArrayToMap(arr)
 {
-    const map = {};
+    const map = Object.create(null);
     for (let i = 0; i < arr.length; i++)
         map[arr[i].char] = arr[i].content;
     return map;
@@ -58,8 +74,7 @@ function chunkArrayToMap(arr)
 
 /**
  * Whether a manifest has the shape the download logic indexes into: a chunk count and one content
- * hash per chunk. A malformed upstream (or stored) manifest used to throw from the diff, outside any
- * error handling
+ * hash per chunk.
  * @param { * } manifest - The parsed manifest
  * @returns { boolean }
  */
@@ -71,43 +86,192 @@ function isValidCharManifest(manifest)
 }
 
 /**
- * Loads the stored character database from IndexedDB into window.characterData. Builds a fresh object
- * and swaps it in atomically so the map is never momentarily empty (a writer rendering mid-load would
- * otherwise see undefined)
+ * Populates window.charChunkIndex from an array of per-chunk key lists
+ * @param { Array<string[]|null> } chunkKeys - chunkKeys[chunkIndex] = array of character keys
+ */
+function indexChunkKeys(chunkKeys)
+{
+    window.charChunkIndex.clear();
+    for (let i = 0; i < chunkKeys.length; i++)
+    {
+        const keys = chunkKeys[i];
+        if (!Array.isArray(keys))
+            continue;
+        for (let j = 0; j < keys.length; j++)
+            window.charChunkIndex.set(keys[j], i);
+    }
+}
+
+/**
+ * Whether the character stroke database has been indexed/loaded. O(1) synchronous check.
+ * @returns { boolean }
+ */
+function characterDatabaseLoaded()
+{
+    return window.charChunkIndex.size > 0;
+}
+window.characterDatabaseLoaded = characterDatabaseLoaded;
+
+/**
+ * Whether stroke data exists in the database for a given character key (including variant postfix).
+ * O(1) synchronous check against the lightweight index — loads no stroke polygons into memory.
+ * @param { string } character - Character key (e.g. "好" or "骨-jp")
+ * @returns { boolean }
+ */
+function hasCharacterStrokeData(character)
+{
+    return window.characterData[character] !== undefined || window.charChunkIndex.has(character);
+}
+window.hasCharacterStrokeData = hasCharacterStrokeData;
+
+/**
+ * Ensures the chunks containing the requested character keys are loaded from IndexedDB into
+ * window.characterData. Deduplicates concurrent calls and reads all needed chunks in a single
+ * IndexedDB transaction.
+ * @param { Iterable<string> } characters - Character keys (with optional variant postfix) to load
+ * @returns { Promise<void> }
+ */
+async function ensureCharactersLoaded(characters)
+{
+    if (!characters)
+        return;
+
+    const toFetch = [];
+    const toFetchSet = new Set();
+    const waitPromises = [];
+    const seenPending = new Set();
+
+    for (const ch of characters)
+    {
+        if (!ch || window.characterData[ch] !== undefined)
+            continue;
+        const idx = window.charChunkIndex.get(ch);
+        if (idx === undefined || loadedCharChunks.has(idx))
+            continue;
+        const pending = pendingChunkLoads.get(idx);
+        if (pending !== undefined)
+        {
+            if (!seenPending.has(pending))
+            {
+                seenPending.add(pending);
+                waitPromises.push(pending);
+            }
+            continue;
+        }
+        if (!toFetchSet.has(idx))
+        {
+            toFetchSet.add(idx);
+            toFetch.push(idx);
+        }
+    }
+
+    if (toFetch.length > 0)
+    {
+        const batchPromise = (async () => {
+            try
+            {
+                const keys = toFetch.map((i) => window.CHAR_CHUNK_PREFIX + i);
+                const chunks = await idbGetMany(keys);
+                let deadline = performance.now() + 50;
+                for (let n = 0; n < toFetch.length; n++)
+                {
+                    const chunk = chunks[n];
+                    if (chunk !== null)
+                        Object.assign(window.characterData, chunk);
+                    loadedCharChunks.add(toFetch[n]);
+                    if (n + 1 < toFetch.length && performance.now() >= deadline)
+                    {
+                        await yieldToMain();
+                        deadline = performance.now() + 50;
+                    }
+                }
+            }
+            finally
+            {
+                for (let n = 0; n < toFetch.length; n++)
+                    pendingChunkLoads.delete(toFetch[n]);
+            }
+        })();
+
+        for (let n = 0; n < toFetch.length; n++)
+            pendingChunkLoads.set(toFetch[n], batchPromise);
+        waitPromises.push(batchPromise);
+    }
+
+    if (waitPromises.length > 0)
+        await Promise.all(waitPromises);
+}
+window.ensureCharactersLoaded = ensureCharactersLoaded;
+
+/**
+ * Loads the stored character database index from IndexedDB into window.charChunkIndex.
+ * Normal return visits read ONLY CharManifest + CharChunkKeys in a single IndexedDB transaction
+ * (~2-5 ms, ~80 KB) and defer reading stroke polygons until characters are actually needed.
+ * Existing users whose IndexedDB predates CharChunkKeys transparently run a one-time migration
+ * that builds and persists the index while yielding to the main thread every 50 ms.
  * @returns { Promise<Object|null> } - The stored manifest, or null when nothing has been downloaded
  */
 async function loadCharacterDataFromIDB()
 {
-    const manifest = await idbGet(window.CHAR_MANIFEST_KEY);
-    // A stored manifest that isn't usable is treated as no database, which downloads it afresh
+    const [manifest, storedKeys] = await idbGetMany([window.CHAR_MANIFEST_KEY, window.CHAR_CHUNK_KEYS_KEY]);
     if (!isValidCharManifest(manifest))
         return null;
 
-    // Read every chunk concurrently rather than awaiting them one at a time: the reads are independent
-    // IndexedDB gets, so serializing them paid one round-trip per chunk and dominated startup on large
-    // databases. Each chunk holds a disjoint set of characters, so merge order doesn't matter
-    const chunks = await Promise.all(
-        Array.from({ length: manifest.num }, (_, i) => idbGet(window.CHAR_CHUNK_PREFIX + i)));
+    // Fast path: index already stored. No stroke chunks are deserialized at startup.
+    // An index with a hole in it is rebuilt below instead: trusting it would hide that chunk for good.
+    // (Array.from, because every() skips the holes of a sparse array)
+    if (Array.isArray(storedKeys) && storedKeys.length === manifest.num &&
+        Array.from(storedKeys).every((keys) => Array.isArray(keys)))
+    {
+        indexChunkKeys(storedKeys);
+        loadedCharChunks.clear();
+        window.characterData = Object.create(null);
+        return manifest;
+    }
 
-    const data = {};
-    for (const chunk of chunks)
-        if (chunk !== null)
-            Object.assign(data, chunk);
-    window.characterData = data;
+    // One-time migration for existing users who cached chunks before CharChunkKeys existed:
+    // read all chunks in a single transaction, extract their key lists (yielding every 50 ms so
+    // the UI stays responsive), and persist CharChunkKeys for instant startup on every future visit.
+    const chunkKeyNames = Array.from({ length: manifest.num }, (_, i) => window.CHAR_CHUNK_PREFIX + i);
+    const chunks = await idbGetMany(chunkKeyNames);
+
+    const chunkKeys = new Array(manifest.num);
+    window.charChunkIndex.clear();
+    loadedCharChunks.clear();
+    window.characterData = Object.create(null);
+
+    let deadline = performance.now() + 50;
+    for (let i = 0; i < manifest.num; i++)
+    {
+        const chunk = chunks[i];
+        const keys = chunk !== null ? Object.keys(chunk) : [];
+        chunkKeys[i] = keys;
+        for (let j = 0; j < keys.length; j++)
+            window.charChunkIndex.set(keys[j], i);
+
+        // Release the chunk reference as soon as its keys are indexed so GC can reclaim the polygons
+        chunks[i] = null;
+
+        if (i + 1 < manifest.num && performance.now() >= deadline)
+        {
+            await yieldToMain();
+            deadline = performance.now() + 50;
+        }
+    }
+
+    // Best-effort persist of the index so subsequent loads hit the fast path
+    idbPut(window.CHAR_CHUNK_KEYS_KEY, chunkKeys).catch(() => {});
     return manifest;
 }
 
 /**
  * Fetches a URL, retrying a few times with a delay between attempts to ride out transient failures
- * (see CHARACTER_FETCH_RETRIES). Throws the last error if every attempt fails
  * @param { string } url - The URL to fetch
  * @param { Object } [options] - fetch() options
  * @returns { Promise<Response> } - The successful (ok) response
  */
 async function fetchWithRetry(url, options)
 {
-    // Retrying exists for a worker swapping in mid-download. A browser that knows it is offline would
-    // only spend the whole retry schedule failing, holding the page up for nothing
     const attempts = navigator.onLine === false ? 1 : window.CHARACTER_FETCH_RETRIES;
     let lastErr = null;
     for (let attempt = 0; attempt < attempts; attempt++)
@@ -131,14 +295,15 @@ async function fetchWithRetry(url, options)
 
 /**
  * Fetches the upstream chunk manifest { num, version: [...] }
- * @returns { Promise<Object|null> } - The manifest, or null if it couldn't be fetched, parsed or isn't
- *          a valid manifest
+ * @param { Object } [fetchOptions] - Extra fetch() options (e.g. { priority: "low" } in background)
+ * @returns { Promise<Object|null> }
  */
-async function fetchUpstreamManifest()
+async function fetchUpstreamManifest(fetchOptions)
 {
     try
     {
-        const response = await fetchWithRetry(window.CHARACTER_MANIFEST_URL, { cache: "no-store" });
+        const opts = Object.assign({ cache: "no-store" }, fetchOptions);
+        const response = await fetchWithRetry(window.CHARACTER_MANIFEST_URL, opts);
         const manifest = await response.json();
         if (!isValidCharManifest(manifest))
         {
@@ -155,49 +320,69 @@ async function fetchUpstreamManifest()
 }
 
 /**
- * Downloads the given chunk indices in batches, persisting each to IndexedDB and merging it
- * into window.characterData. Reports progress after every chunk completes
+ * Downloads the given chunk indices in batches, persisting each whole batch (plus optional extra
+ * entries such as download progress) in a single IndexedDB transaction, and recording each chunk's
+ * character key list into chunkKeysOut.
  * @param { number[] } indices - Chunk indices to download
  * @param { function(number, number): void } onProgress - Called with (completed, total)
- * @param { function(number[]): Promise<void> } [onBatchStored] - Called with the indices of each batch
- *        once all of them are stored
- * @returns { Promise<void> } - Resolves once every requested chunk is stored and merged
+ * @param { function(number[]): Array<[string, *]>|null } [buildExtraWrites] - Optional extra IDB
+ *        entries to commit atomically in the same batch transaction
+ * @param { Object } [fetchOptions] - Optional fetch() options (e.g. { priority: "low" })
+ * @param { Array<string[]> } [chunkKeysOut] - Receives Object.keys(map) at chunkKeysOut[index]
+ * @returns { Promise<void> }
  */
-async function downloadChunks(indices, onProgress, onBatchStored)
+async function downloadChunks(indices, onProgress, buildExtraWrites, fetchOptions, chunkKeysOut)
 {
     const total = indices.length;
     let done = 0;
     for (let i = 0; i < indices.length; i += window.CHARACTER_CHUNK_BATCH_SIZE)
     {
         const batch = indices.slice(i, i + window.CHARACTER_CHUNK_BATCH_SIZE);
-        await Promise.all(batch.map(async (index) => {
-            const response = await fetchWithRetry(`${window.CHARACTER_CHUNK_URL_BASE}${index}.json`);
+        const downloaded = await Promise.all(batch.map(async (index) => {
+            const response = await fetchWithRetry(`${window.CHARACTER_CHUNK_URL_BASE}${index}.json`, fetchOptions);
             const map = chunkArrayToMap(await response.json());
-            await idbPut(window.CHAR_CHUNK_PREFIX + index, map);
-            Object.assign(window.characterData, map);
             done++;
             if (onProgress)
                 onProgress(done, total);
+            return { index, map };
         }));
-        if (onBatchStored)
-            await onBatchStored(batch);
+
+        const entries = downloaded.map(({ index, map }) => [window.CHAR_CHUNK_PREFIX + index, map]);
+        if (buildExtraWrites)
+        {
+            const extra = buildExtraWrites(batch);
+            if (extra && extra.length > 0)
+                entries.push(...extra);
+        }
+
+        // Persist the whole batch (plus progress state) in a single IndexedDB transaction
+        await idbPutMany(entries);
+
+        for (const { index, map } of downloaded)
+        {
+            const keys = Object.keys(map);
+            if (chunkKeysOut)
+                chunkKeysOut[index] = keys;
+            for (let j = 0; j < keys.length; j++)
+                window.charChunkIndex.set(keys[j], index);
+            // Keep already-loaded chunks in sync in memory; do not retain all 50+ MB of unloaded
+            // chunks in RAM when they aren't needed yet
+            if (loadedCharChunks.has(index))
+                Object.assign(window.characterData, map);
+        }
     }
 }
 
 /**
  * First-visit path: downloads the entire character database behind a blocking progress modal and
- * stores it (chunks + manifest) in IndexedDB. An earlier attempt that was interrupted is resumed:
- * the chunks it stored, if upstream hasn't changed them since, are loaded from IndexedDB instead of
- * downloaded again
- * @returns { Promise<void> } - Resolves once the database is in memory (or the download failed)
+ * stores it (chunks + CharChunkKeys index + manifest) in IndexedDB. Resumes interrupted downloads.
+ * @returns { Promise<void> }
  */
 async function firstTimeDownload()
 {
     const manifest = await fetchUpstreamManifest();
     if (manifest === null)
     {
-        // Offline / unreachable on a first visit: nothing to load. The app still runs, writers just
-        // render nothing until a later visit succeeds, and the user is told why
         console.error("Error: character database unavailable on first load");
         showCharLoadError();
         return;
@@ -206,17 +391,22 @@ async function firstTimeDownload()
     const overlay = showCharLoadOverlay();
     try
     {
+        const chunkKeys = new Array(manifest.num);
         const progress = await idbGet(window.CHAR_DOWNLOAD_PROGRESS_KEY);
         const stored = new Set();
         if (progress !== null && Array.isArray(progress.done) && Array.isArray(progress.version))
         {
             const candidates = progress.done.filter((i) =>
                 Number.isInteger(i) && i < manifest.num && progress.version[i] === manifest.version[i]);
-            const chunks = await Promise.all(candidates.map((i) => idbGet(window.CHAR_CHUNK_PREFIX + i)));
+            const chunks = await idbGetMany(candidates.map((i) => window.CHAR_CHUNK_PREFIX + i));
             candidates.forEach((i, n) => {
-                if (chunks[n] === null)
+                const chunk = chunks[n];
+                if (chunk === null)
                     return;
-                Object.assign(window.characterData, chunks[n]);
+                const keys = Object.keys(chunk);
+                chunkKeys[i] = keys;
+                for (let j = 0; j < keys.length; j++)
+                    window.charChunkIndex.set(keys[j], i);
                 stored.add(i);
             });
         }
@@ -226,19 +416,23 @@ async function firstTimeDownload()
             if (!stored.has(i))
                 indices.push(i);
 
-        // Recorded after every batch, so the next attempt knows which chunks it can keep
         const state = { version: manifest.version, done: Array.from(stored) };
         updateCharLoadOverlay(overlay, stored.size, manifest.num);
-        await downloadChunks(indices,
+        await downloadChunks(
+            indices,
             (done) => updateCharLoadOverlay(overlay, stored.size + done, manifest.num),
             (batch) => {
                 state.done.push(...batch);
-                return idbPut(window.CHAR_DOWNLOAD_PROGRESS_KEY, state);
-            });
+                return [[window.CHAR_DOWNLOAD_PROGRESS_KEY, state]];
+            },
+            undefined,
+            chunkKeys);
 
-        // Only record the manifest once every chunk is stored, so an interrupted download is never
-        // mistaken for a complete database
-        await idbPut(window.CHAR_MANIFEST_KEY, manifest);
+        // Commit manifest and chunk-key index atomically once every chunk is stored
+        await idbPutMany([
+            [window.CHAR_MANIFEST_KEY, manifest],
+            [window.CHAR_CHUNK_KEYS_KEY, chunkKeys],
+        ]);
         await idbDelete(window.CHAR_DOWNLOAD_PROGRESS_KEY);
     }
     catch (err)
@@ -253,25 +447,26 @@ async function firstTimeDownload()
 }
 
 /**
- * Return-visit path: diffs the upstream manifest against the stored one and re-downloads only the
- * chunks whose content hash changed (plus any new chunks when the count grew, dropping stored chunks
- * when it shrank). Runs unobtrusively in the background and is a no-op when nothing changed
+ * Return-visit path: diffs the upstream manifest against the stored one at low network priority
+ * and re-downloads only the chunks whose content hash changed. Updates CharChunkKeys and refreshes
+ * only the chunks currently loaded in memory.
  * @param { Object } localManifest - The manifest currently stored in IndexedDB
- * @returns { Promise<void> } - Resolves once any update has been applied
+ * @returns { Promise<void> }
  */
 async function backgroundUpdate(localManifest)
 {
-    const upstream = await fetchUpstreamManifest();
+    // Deprioritize background update fetches so they never contend with critical page assets or
+    // user-initiated requests (Fetch Priority API)
+    const lowPriority = { priority: "low" };
+    const upstream = await fetchUpstreamManifest(lowPriority);
     if (upstream === null)
         return;
 
-    // Chunks to (re)download: content hash differs, or the chunk is new because the count grew
     const changed = [];
     for (let i = 0; i < upstream.num; i++)
         if (i >= localManifest.num || upstream.version[i] !== localManifest.version[i])
             changed.push(i);
 
-    // Chunks that no longer exist because the count shrank
     const removed = [];
     for (let i = upstream.num; i < localManifest.num; i++)
         removed.push(i);
@@ -282,14 +477,59 @@ async function backgroundUpdate(localManifest)
     const pill = showCharUpdatePill();
     try
     {
+        let chunkKeys = await idbGet(window.CHAR_CHUNK_KEYS_KEY);
+        if (!Array.isArray(chunkKeys) || chunkKeys.length !== localManifest.num)
+        {
+            // The stored index is missing (writing it is best-effort in loadCharacterDataFromIDB).
+            // Rebuild it from the one in memory: starting empty would store an index that only knows the
+            // chunks downloaded below, and every other character would stay missing from then on
+            chunkKeys = Array.from({ length: localManifest.num }, () => []);
+            for (const [key, index] of window.charChunkIndex)
+                chunkKeys[index].push(key);
+        }
+        chunkKeys.length = upstream.num;
+
         if (changed.length > 0)
-            await downloadChunks(changed, (done, total) => updateCharUpdatePill(pill, done, total));
-        for (const index of removed)
-            await idbDelete(window.CHAR_CHUNK_PREFIX + index);
-        await idbPut(window.CHAR_MANIFEST_KEY, upstream);
-        // Rebuild the in-memory map from the updated chunks so removed characters and characters that
-        // moved between chunks are reflected, not just the newly downloaded ones
-        await loadCharacterDataFromIDB();
+            await downloadChunks(
+                changed,
+                (done, total) => updateCharUpdatePill(pill, done, total),
+                null,
+                lowPriority,
+                chunkKeys);
+
+        if (removed.length > 0)
+            await idbDeleteMany(removed.map((i) => window.CHAR_CHUNK_PREFIX + i));
+
+        await idbPutMany([
+            [window.CHAR_MANIFEST_KEY, upstream],
+            [window.CHAR_CHUNK_KEYS_KEY, chunkKeys],
+        ]);
+
+        // Refresh the chunks cached in memory into a fresh map, so removed and moved characters are
+        // cleaned up without loading the entire 50+ MB database. The live map is only swapped once the
+        // new one is complete: a round scores each character from it synchronously, so it must never be
+        // seen empty. The loop picks up chunks that a concurrent ensureCharactersLoaded() adds meanwhile
+        const data = Object.create(null);
+        const refreshed = new Set();
+        for (;;)
+        {
+            const pending = Array.from(loadedCharChunks).filter((i) => i < upstream.num && !refreshed.has(i));
+            if (pending.length === 0)
+                break;
+            const chunks = await idbGetMany(pending.map((i) => window.CHAR_CHUNK_PREFIX + i));
+            for (let n = 0; n < pending.length; n++)
+            {
+                if (chunks[n] !== null)
+                    Object.assign(data, chunks[n]);
+                refreshed.add(pending[n]);
+            }
+        }
+
+        indexChunkKeys(chunkKeys);
+        window.characterData = data;
+        loadedCharChunks.clear();
+        for (const index of refreshed)
+            loadedCharChunks.add(index);
     }
     catch (err)
     {

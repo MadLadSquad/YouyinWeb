@@ -2,9 +2,9 @@
 // Tutorial: settings-page stage — game modifiers, daily goal, appearance (language/theme), clear
 // account data and tutorial replay across the settings views.
 //
-// Bundled only into the settings page's script bundle, ahead of the bootstrap() call, so these
-// stage functions are defined before main() resolves profileReady and tutorial.js's tutDispatch
-// routes to them.
+// Part of the lazy tutorial bundle (see scripts/components/tutorial-loader.js), ahead of the cross-page core
+// in scripts/components/tutorial.js (helpers, tutRunTour, tutDispatch), whose tutDispatch routes to these
+// stage functions.
 
 async function tutRunSettings()
 {

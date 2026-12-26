@@ -1,9 +1,9 @@
 'use strict';
 // hanzi-writer factory. Wraps the vendored HanziWriter with the site-wide defaults and reads stroke
-// data straight from the in-memory window.characterData map (populated by character-database.js).
-// Loaded only on the pages that draw characters (index/deck/deck-edit-card). HanziWriter and the
-// theme-owned WRITER_*_COLOUR globals are available by the time these factories are actually called
-// (writers are instantiated behind window.charDataReady)
+// data from the local IndexedDB chunk cache (character-database.js). Loaded only on the pages that
+// draw characters (index/deck/deck-edit-card). On index and deck-edit-card the shared hanzi-writer
+// vendor bundle is loaded up front; on deck it is loaded lazily on first card hover via
+// window.loadHanziWriter().
 
 // ------------------- CONSTANT BLOCK EDIT IF RUNNING ON A CUSTOM SYSTEM ------------------
 window.CARD_WRITER_SIZE = 100;
@@ -18,17 +18,71 @@ window.WRITER_PADDING = 5;
 // are owned by theme.js, which runs first (it's in <head>) and sets them from the active theme
 // ---------------------------------- CONSTANT BLOCK END ----------------------------------
 
-// hanzi-writer's data loader. The whole character database is already in memory (downloaded once and
-// cached in IndexedDB — see character-database.js), so this is a synchronous map lookup. A character
-// that isn't in the database is reported through onError: hanzi-writer waits on one of the two
-// callbacks when the loader returns nothing, so staying silent would leave the writer (and a practice
-// round waiting on it) stuck forever. Callers that don't pass the callbacks just get the lookup
-function charDataLoader(character, _, onError)
+// Published URL of the shared hanzi-writer vendor script, injected by layouts/_partials/assets.html
+const HANZI_WRITER_SRC = "{{ .hanziVendor }}";
+
+/**
+ * Lazily loads the shared hanzi-writer vendor bundle the first time it is needed (used by deck.js
+ * on first card hover so browsing/searching a deck never downloads or parses hanzi-writer). Resolves
+ * immediately when HanziWriter is already loaded and dedupes concurrent calls; clears the cached
+ * promise on error so retries work if the network recovers.
+ * @returns { Promise<void> }
+ */
+window.loadHanziWriter = function ()
+{
+    if (typeof window.HanziWriter !== "undefined")
+        return Promise.resolve();
+    if (window.__hanziWriterPromise)
+        return window.__hanziWriterPromise;
+
+    window.__hanziWriterPromise = new Promise(function (resolve, reject) {
+        const script = document.createElement("script");
+        script.src = HANZI_WRITER_SRC;
+        script.onload = function () { resolve(); };
+        script.onerror = function () {
+            window.__hanziWriterPromise = null;
+            script.remove();
+            reject(new Error("Error: failed to load hanzi-writer"));
+        };
+        document.head.appendChild(script);
+    });
+    return window.__hanziWriterPromise;
+};
+
+/**
+ * hanzi-writer's data loader. Reads synchronously from window.characterData when the character's
+ * chunk is already cached in memory; otherwise loads just that character's chunk from IndexedDB
+ * asynchronously via ensureCharactersLoaded() and hands the data to hanzi-writer's onLoad callback.
+ * Missing characters are reported through onError so the writer never hangs.
+ * @param { string } character - Character key (plus optional variant postfix)
+ * @param { function(Object): void } [onLoad] - HanziWriter async load callback
+ * @param { function(Error): void } [onError] - HanziWriter error callback
+ * @returns { Object|undefined }
+ */
+function charDataLoader(character, onLoad, onError)
 {
     const data = window.characterData[character];
-    if (data === undefined && typeof onError === "function")
+    if (data !== undefined)
+        return data;
+
+    if (typeof onLoad === "function" && window.hasCharacterStrokeData && window.hasCharacterStrokeData(character))
+    {
+        window.ensureCharactersLoaded([character]).then(() => {
+            const loaded = window.characterData[character];
+            if (loaded !== undefined)
+                onLoad(loaded);
+            else if (typeof onError === "function")
+                onError(new Error(`No stroke data for "${character}"`));
+        }, (err) => {
+            if (typeof onError === "function")
+                onError(err);
+        });
+        return;
+    }
+
+    if (typeof onError === "function")
         onError(new Error(`No stroke data for "${character}"`));
-    return data;
+    return undefined;
 }
 
 /**

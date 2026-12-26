@@ -25,7 +25,7 @@ function stripDiacritics(str)
 
 /**
  * Normalises a raw search-box value for matching: trimmed, lower-cased, and diacritic-folded. fuzzyMatch
- * expects its inputs already lower-cased (and searchMatchesFields folds the fields the same way), so
+ * expects its inputs already lower-cased (and searchMatchesNormalized takes fields folded the same way), so
  * every page runs its query through this first.
  * @param { string } raw - The raw value of the search box
  * @returns { string } - The normalised query
@@ -36,23 +36,20 @@ function normaliseSearchQuery(raw)
 }
 
 /**
- * Generic multi-field fuzzy match: returns true when the (already-normalised) query fuzzily matches any
- * one of the provided field strings. Fields are tested individually rather than concatenated, so a
- * subsequence can't span a field boundary and cause a surprising match. Nullish/empty fields are
- * skipped, and an empty query matches everything. This is what lets a page "search based on different
- * parameters": the caller decides which fields each item contributes. Fields are diacritic-folded the
- * same way as the query (see normaliseSearchQuery), so plain ASCII matches accented values.
- * @param { string } query - Normalised search text (see normaliseSearchQuery)
- * @param { Array<string|undefined|null> } fields - The item's searchable strings
+ * Whether a search query fuzzy-matches any of an item's fields. An empty query matches everything.
+ * The caller runs normaliseSearchQuery() on every field once at load, which spares each keystroke the
+ * NFD decomposition and lowercasing.
+ * @param { string } query - Normalised search text
+ * @param { string[] } normalizedFields - Pre-normalised searchable field strings
  * @returns { boolean }
  */
-function searchMatchesFields(query, fields)
+function searchMatchesNormalized(query, normalizedFields)
 {
     if (query === "")
         return true;
 
-    for (const field of fields)
-        if (field && fuzzyMatch(query, stripDiacritics(field.toLowerCase())))
+    for (let i = 0; i < normalizedFields.length; i++)
+        if (fuzzyMatch(query, normalizedFields[i]))
             return true;
     return false;
 }

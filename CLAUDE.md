@@ -28,7 +28,8 @@ package.json, no submodule and no compile step.
   code; `not_found_handling` serves the 404 page). `./build.sh` is the build command and must run
   before `wrangler deploy` — plain `hugo` is not enough, see below. Nothing else — no
   post-processing, no `sed` passes. The only GitHub workflow is `release.yml`, which archives a tag.
-  `static/_headers` (the landing page's CSP, on the landing paths only) and `static/_redirects` (the
+  `static/_headers` (the landing page's CSP, on the landing paths only, plus long-lived caching for the
+  fingerprinted app assets) and `static/_redirects` (the
   old root URLs of the app) are published with it; `run.sh`'s Python server ignores both.
 - **The build needs the network.** Besides the app's vendored libraries, the landing page fetches
   hanzi-writer, the stroke data of every character it draws and its Ubuntu font files at build time.
@@ -84,22 +85,23 @@ adapters in `content/<locale>/_content.gotmpl`.
 locale, so runtime JS code can read translated strings via the global `lc` object. It names its
 locale explicitly because the asset pipeline builds all three locales from a single render pass.
 When code needs a translated string from JS (not just from HTML), add the key here as well as to the
-translation files. `jsonify` emits the JS string literal, so a translation containing a quote or a
+translation files (tutorial strings go in `tutorial-i18n.js` beside it, which is built the same way). `jsonify` emits the JS string literal, so a translation containing a quote or a
 backslash is safe.
 
 Other scripts carry build-time variables too and are run through the template engine. The two boot
 scripts are templated where the boot bundle is built: `data/theme.js` (the fingerprinted
 `themes-data.js` URL) and `data/locale-redirect.js` (the locale list). The page scripts
-`data/character-database.js` and `pages/marketplace.js` (CDN URLs) are listed in `$templated` in
+`data/character-database.js` and `pages/marketplace.js` (CDN URLs) and `components/writer.js` (the
+hanzi-writer URL) are listed in `$templated` in
 `layouts/_partials/assets.html`; any other page script with a `{{ ... }}` in it must be added there
 too.
 
 ## Asset pipeline
 
 `layouts/_partials/assets.html` builds every bundle. Each is concatenated, minified and
-fingerprinted, so a page costs **five requests** (document, boot, CSS, core, page) instead of the
-~32 the old unbundled build made. Each JS bundle opens with a single `"use strict"` directive: the
-core and hanzi page bundles start with vendored code, which would otherwise push our files' own
+fingerprinted, so a page costs **five requests** (document, boot, CSS, core, page; six on the two
+pages that load hanzi-writer up front) instead of the ~32 the old unbundled build made. Each JS bundle opens with a single `"use strict"` directive: the
+core, hanzi and tutorial bundles start with vendored code, which would otherwise push our files' own
 directives out of first position and leave all of our code in sloppy mode.
 
 - **`boot`** — `browser-support.js` + `locale-redirect.js` + `theme.js`. A blocking `<script>` in
@@ -107,11 +109,18 @@ directives out of first position and leave all of our code in sloppy mode.
   into their locale directory before the page renders or the app starts (this is what makes the
   installed app's `start_url: "/en_US/"` cheap for a non-English user), and the theme is applied
   before the stylesheet paints.
-- **`app.css`** — every stylesheet plus the vendored `driver.css` and the generated `@font-face`
-  rules, in one locale-independent bundle. `driver.css` must stay before `tutorial.css` so the
-  theme-aware `.tutorial-popover` overrides win the cascade.
+- **`app.css`** — every stylesheet except the tutorial's, plus the generated `@font-face` rules, in
+  one locale-independent bundle.
+- **`vendor/hanzi-writer`** — shared by the pages that draw characters. The index and card editor load
+  it up front (`"hanzi" true` in `$pages`); the deck page draws static outlines and loads it on the
+  first card hover (`loadHanziWriter` in `writer.js`).
+- **`tutorial.<locale>.js` + `tutorial.css`** — Driver.js, the tutorial's strings
+  (`assets/scripts/data/tutorial-i18n.js`) and all its stage scripts, injected by
+  `components/tutorial-loader.js` (in core) only while a run is active. `driver.css` must stay before
+  `tutorial.css` so the theme-aware `.tutorial-popover` overrides win the cascade. The service worker
+  precaches both, so a tour also runs offline.
 - **`core.<locale>`** — `i18n.js` and the shared chrome, in the order the old shared footer loaded
-  them. The only locale-varying bundle.
+  them. Built once per locale, like the tutorial bundle.
 - **`page.<slug>`** — the page's own scripts. `window.bootstrap()` sits between the two halves,
   exactly where the shared footer used to start `main()`: the scripts before it only *define* things
   `main()`'s async continuations reach for, and the ones after it read `window.storageReady` at
@@ -140,7 +149,7 @@ The app is a set of independent pages (`index`, `deck`, `marketplace`, `account`
   - **Deck imports:** the file import on the deck page and the marketplace import both go through `mergeDeckIntoProfile` in `index.js`, which validates and normalises every entry, rejects the whole file if any entry is unusable, and skips cards (character + variant) and phrases the user already has.
   - **Async load + gating:** IndexedDB is asynchronous, so `main()` is `async` and exposes `window.storageReady`. To optimize load sequence, startup is split across readiness signals:
     - `window.profileReady` resolves once the profile and modifiers are loaded and the footer select boxes are initialized (enables deck shells/streaks to render immediately).
-    - `window.charDataReady` resolves once the character stroke database is ready in memory.
+    - `window.charDataReady` resolves once the character stroke database is stored and indexed (`window.charChunkIndex`); the strokes themselves are loaded on demand by `ensureCharactersLoaded`.
     - `window.storageReady` remains the final "everything is loaded" promise that resolves when `main()` completes.
     Every page-script entry point that needs character data must run inside `window.storageReady.then(...)` or wait for `charDataReady`.
   - **Missing stroke data:** `charDataLoader` in `writer.js` reports a character that isn't in the database through hanzi-writer's error callback instead of staying silent (which left the writer waiting forever). `createWriter` installs a no-op `onLoadCharDataError`; the practice page passes `writerOnMissingCharacter`, which skips the character without scoring it. The card editor refuses to save a card that isn't exactly one character, has no stroke data (when the database is loaded) or duplicates an existing card.
@@ -148,8 +157,8 @@ The app is a set of independent pages (`index`, `deck`, `marketplace`, `account`
   - **Legacy migration:** `loadProfileData()` reads IndexedDB first; if a key is empty but the old `localStorage` entry exists, it reads that into memory, and `persistStartupChanges` copies it into IndexedDB and removes the `localStorage` key once consent has been given (one-time move). If IndexedDB is entirely unavailable, it falls back to reading `localStorage` in memory for the session.
 - **Globals & API Structure:**
   - **`assets/scripts/index.js` (Core Globals & Storage):** `MAX_KNOWLEDGE_LEVEL`, time unit constants (`HOUR_UNIX`, `MINUTE_UNIX`, `SECOND_UNIX`), `window.profileData`, `window.gameModifiers`, storage promises (`storageReady`, `profileReady`, `charDataReady`), IndexedDB wrappers (`openDB`, `idbGet`, `idbPut`, `idbDelete`), DOM/animation helpers (`$`, `addElement`, `addTextNode`, `toCharacters`, `runEventAfterAnimation`), `localDayIndex` (the timezone-independent day number every daily system uses), `downloadJSON`, deck import (`mergeDeckIntoProfile`), and profile persistence (`saveProfileData`, `saveGameModifiers`).
-  - **`assets/scripts/components/writer.js` (HanziWriter Wrappers):** `CARD_WRITER_SIZE`, `PHRASE_CARD_WRITER_SIZE`, `createWriter`, `createCardWriter`, and the database loader `charDataLoader`. Note that `charDataLoader` reads synchronously from the in-memory `window.characterData` map populated by `assets/scripts/data/character-database.js` instead of triggering network requests.
-  - **`assets/scripts/data/character-database.js` (Database Sync):** `window.characterData`, `loadCharacterDataFromIDB`, `fetchUpstreamManifest`, `downloadChunks`, `firstTimeDownload`, and `backgroundUpdate` which keep the stroke data updated from CDN chunks and cached locally.
+  - **`assets/scripts/components/writer.js` (HanziWriter Wrappers):** `CARD_WRITER_SIZE`, `PHRASE_CARD_WRITER_SIZE`, `createWriter`, `createCardWriter`, and the database loader `charDataLoader`. `charDataLoader` answers synchronously from `window.characterData` when the character's chunk is in memory and otherwise loads that chunk from IndexedDB, never from the network.
+  - **`assets/scripts/data/character-database.js` (Database Sync):** `window.characterData` (only the chunks used so far), `window.charChunkIndex` (every character → its chunk, stored as `CharChunkKeys`), `ensureCharactersLoaded`, `hasCharacterStrokeData`, `characterDatabaseLoaded`, `loadCharacterDataFromIDB`, `fetchUpstreamManifest`, `downloadChunks`, `firstTimeDownload`, and `backgroundUpdate` which keep the stroke data updated from CDN chunks and cached locally. To ask whether a character exists use `hasCharacterStrokeData`, not `characterData`. `CharChunkKeys` must always cover every chunk: a character missing from it counts as having no stroke data. `backgroundUpdate` swaps `characterData` in one step, because a round scores from it synchronously.
   - **`assets/scripts/components/language-selector.js` (Language Selection):** `setLanguage`, `setLanguageBox`, `redirectWithLanguage`, `effectiveLanguage`, `persistDetectedLanguage` and `SUPPORTED_LOCALES`. A language detected from the browser is used (and redirected to) at once but only stored after privacy consent; a language the user picks is stored immediately. `assets/scripts/data/locale-redirect.js` in the boot bundle repeats the redirect early for a stored language.
   - **`assets/scripts/components/select-box.js` (Popup Plumbing):** `createPopupController` and the shared `window.popupControllers` registry — the single document-level click/keydown handling for all button-triggered popups (language/variant/theme). Each closed popup is `display:none` to avoid mobile overflow.
   - **`assets/scripts/data/theme.js` (Theme Injection):** `applyPalette`, `applyTheme`, `cacheThemePalette`, `loadThemeCatalogue`, and `defaultTheme` (loaded synchronously in `<head>`). Paints the active theme at boot from a small cached palette; the full ~190-palette catalogue lives in `assets/scripts/data/themes-data.js` (`window.themes`) and is loaded **lazily** via `loadThemeCatalogue()` (when the theme picker opens or a one-time palette-cache heal runs), keeping the bulky table off the critical render path. The `default` entry is mirrored in both files — keep them in sync.
@@ -172,7 +181,7 @@ The app is a set of independent pages (`index`, `deck`, `marketplace`, `account`
   - `assets/scripts/pages/settings.js` — the multi-view settings page (`#game`, `#appearance`, `#account`, `#notifications`, `#billing`, `#about`): view switching, game-modifier settings (`setupGameModifiers`), daily streak goal (`setupStreakGoal`), tutorial replay, and data management (`clearAccountData`).
   - `assets/scripts/pages/marketplace.js` — loads deck lists from `{{ marketplace_cdn_url }}/...` (the deck repository's layout, mirrored on the R2 CDN) and imports them into the user's deck (IndexedDB).
   - `assets/scripts/utils/IME.js` — Romaji↔Kana and pinyin tone-mark conversion using `soundTables` (loaded from data files).
-- **Onboarding tutorial (`assets/scripts/components/tutorial.js` + `assets/scripts/components/tutorial/*.js`):** A first-visit, cross-page guided tour. Because it spans pages and waits on real events (character-database download, a marketplace import committing, a practice session finishing), it's a small state machine persisted in `localStorage` (`tutorialStep`/`Done`/`Mode`): each page renders the slice matching the current step, awaits the action, advances, then navigates on. `tutorial.js` is the cross-page core (state machine, shared helpers, Driver.js wrapper, per-page `tutDispatch`); the per-page stage functions live in `assets/scripts/components/tutorial/` (`main-page.js`, `marketplace.js`, `deck.js`, `deck-new.js`, `account.js`, `settings.js`) and load only on their page. Element highlighting uses **Driver.js** (`window.driver.js.driver`, vendored into the core bundle, with `driver.css` in `app.css`).
+- **Onboarding tutorial (`assets/scripts/components/tutorial.js` + `assets/scripts/components/tutorial/*.js`):** A first-visit, cross-page guided tour. Because it spans pages and waits on real events (character-database download, a marketplace import committing, a practice session finishing), it's a small state machine persisted in `localStorage` (`tutorialStep`/`Done`/`Mode`): each page renders the slice matching the current step, awaits the action, advances, then navigates on. `tutorial.js` is the cross-page core (state machine, shared helpers, Driver.js wrapper, per-page `tutDispatch`); the per-page stage functions live in `assets/scripts/components/tutorial/` (`main-page.js`, `marketplace.js`, `deck.js`, `deck-new.js`, `account.js`, `settings.js`) and are guarded by the page they drive. All of it ships in the lazy tutorial bundle (see "Asset pipeline"); `startTutorialReplay` is in `tutorial-loader.js`, since the settings page needs it without the bundle. Element highlighting uses **Driver.js** (`window.driver.js.driver`, in the same bundle).
 
 When adding strings that get rendered from JS into the DOM, you must (a) add the translation entry to every `data/translations/<locale>.yaml`, and (b) expose it through `assets/scripts/data/i18n.js` as `lc.<key> = {{ partial "t.html" (dict "k" "<key>" "loc" $.loc) | jsonify }};`. Strings used only inside layouts need step (a) only. A key missing from a locale falls back to `en_US` with a build warning; a key missing everywhere fails the build.
 
@@ -317,6 +326,12 @@ namespaced so it never meets the app's files: `layouts/landing.html`, `layouts/c
   stroke data and currencies reach the bundle as `@params`; the page fetches nothing at run time.
   Keep the static drawing's 1064-unit viewBox and the live writer's padding (`size × 20 / 1064`) in
   step. Nothing animates under `prefers-reduced-motion`.
+- **Glyph definitions** are written once, in the `<defs>` at the top of `landing/home.html`, and drawn
+  through `<use>` by `landing/glyph.html`. Keep one `<path>` per stroke (merged strokes cancel out where
+  they cross) and style them by class alone (a selector naming an ancestor doesn't match inside
+  `<use>`). `shell.html` reads the characters to bundle off the rendered `data-writer` markup.
+- **No `content-visibility`** on the landing sections: their real heights differ from any estimate, so
+  links such as `#pricing` stop in the wrong place.
 - **Pricing** is CSS, not JavaScript: billing radios and a `<details id="currency">` popup, read
   with `:has()` (fallbacks via `data-billing`/`data-currency` on `<html>`). Both prices of every
   plan are written down per currency in `data/landing/plans.yaml`, never derived; templates never
@@ -355,7 +370,7 @@ namespaced so it never meets the app's files: `layouts/landing.html`, `layouts/c
 
 ## Other notable things
 
-- The character stroke database is downloaded once in chunks, cached in IndexedDB, and held in memory; there is no per-character network fetch during sessions, and no writer uses hanzi-writer's own CDN loader (the tutorial intro's writers wait for the local database too). An interrupted first download is resumed from `CharDownloadProgress` on the next visit; a failed one shows a notice (`showCharLoadError`).
+- The character stroke database is downloaded once in chunks, cached in IndexedDB, and read back chunk by chunk as characters are needed (chunks are grouped by code point, so a 100-card deck touches about half of them); there is no per-character network fetch during sessions, and no writer uses hanzi-writer's own CDN loader (the tutorial intro's writers wait for the local database too). An interrupted first download is resumed from `CharDownloadProgress` on the next visit; a failed one shows a notice (`showCharLoadError`).
 - Marketplace decks live in `YouyinPublicDeckRepository` (fetched at runtime from its mirror on `params.marketplace_cdn_url`).
 - Service worker (`assets/sw.js`) pre-caches the app shell for offline use as a PWA. Its `STATIC_ASSETS` list and its `CACHE_NAME` are **generated from the asset pipeline** — it enumerates every locale's bundles and hashes the result — so there is nothing to hand-maintain and no `CACHE_NAME` to bump. Third-party code is vendored into the bundles, so nothing cross-origin is precached. Runtime data from the hosts in `CDN_HOSTS` (jsDelivr plus `params.additional_cdn_hosts`, which must include the `char_data_url` and `marketplace_cdn_url` hosts) goes into a separate `data-v2` cache that survives deploys — except the character database, which the page already keeps in IndexedDB and the worker leaves alone. Fingerprinted bundles, stylesheets and fonts are served cache-first; pages and other same-origin files network-first, with a cached page served after a 3 s timeout on a slow connection. Of the root only `/404.html` is cached: a page load of `/` (without `?home`) is answered with a redirect to `/en_US/` (`isRootNavigation`), because the worker only exists after privacy consent and a consenting visitor has been through the landing page. That also covers installed apps whose manifest still names `/` as `start_url`; the manifest now has `"id": "/"` (keeping installed apps' identity) and `"start_url": "/en_US/"`. The home page is listed as its directory URL (`/en_US/`) rather than a document: a duplicate URL would make `cache.addAll` reject and fail the whole install.
 - **SEO / AI discoverability:** `assets/robots.txt` (welcomes general and AI/LLM crawlers), `assets/llms.txt` (LLM-oriented site summary) and `assets/sitemap.xml` are templates published to the site root by `layouts/_partials/root-files.html`, alongside `sw.js` and `manifest.json`. `layouts/_partials/head.html` carries Open Graph/Twitter meta, `hreflang` alternates and JSON-LD structured data. Hugo's own sitemap is disabled: it emits Hugo's lowercased locale directories, and the `hreflang`/`x-default` entries have to be written by hand anyway. `x-default` is the default locale's page (`/en_US/...`), not the root, which is the landing page; the sitemap lists the landing page and its coming soon page separately, without alternates. `llms.txt` also carries the landing page's content (plans, prices, FAQ) from `data/landing/`. `<lastmod>` comes from `data/lastmod.yaml`, which `build.sh` regenerates from git (a page's date only moves when its layout, the shared chrome, or the translations changed).
