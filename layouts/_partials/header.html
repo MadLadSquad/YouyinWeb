@@ -29,6 +29,7 @@
                 <li><a href="{{ partial "url.html" (dict "slug" "deck") }}" class="nav-link">{{ partial "t.html" (dict "k" "no_cards_link_deck") }}</a></li>
                 <li><a href="{{ partial "url.html" (dict "slug" "marketplace") }}" class="nav-link">{{ partial "t.html" (dict "k" "marketplace-deck-button") }}</a></li>
                 <li><a href="{{ partial "url.html" (dict "slug" "account") }}" class="nav-link">{{ partial "t.html" (dict "k" "account") }}</a></li>
+                <li><a href="{{ partial "url.html" (dict "slug" "settings") }}" class="nav-link">{{ partial "t.html" (dict "k" "settings_nav") }}</a></li>
             </ul>
         </nav>
         <div class="app-bar-end">
@@ -52,9 +53,23 @@
                 <span class="app-bar-stat-emoji" aria-hidden="true">💎</span>
                 <b id="header-gems-value">0</b>
             </button>
+            {{- if site.Params.api_url }}
+            <!-- The account: Log in / Register while signed out, the user's chip once signed in. Rendered
+                 hidden and revealed by scripts/components/account.js, which knows which applies; a
+                 build without params.api_url has no accounts and leaves this out altogether. -->
+            <div class="app-bar-account" id="app-bar-account" hidden>
+                <button type="button" class="app-bar-auth" id="header-login">{{ partial "t.html" (dict "k" "account_log_in") }}</button>
+                <button type="button" class="app-bar-auth app-bar-auth-primary" id="header-register">{{ partial "t.html" (dict "k" "account_register") }}</button>
+                <a class="chip app-bar-user" id="header-user" href="{{ partial "url.html" (dict "slug" "account") }}" hidden>
+                    <span class="app-bar-user-initial" id="header-user-initial" aria-hidden="true"></span>
+                    <span class="app-bar-user-name" id="header-user-name"></span>
+                    <span class="plus-badge" id="header-user-plus" hidden>{{ partial "t.html" (dict "k" "plus_badge") }}</span>
+                </a>
+            </div>
+            {{- end }}
             <!-- The two pickers are grouped so a phone can drop them in one move: below the mobile
                  breakpoint the bar keeps the streak and gem chips instead, and language and theme
-                 stay reachable from their duplicates in the account page's settings list. -->
+                 stay reachable from their duplicates on the settings page. -->
             <div class="app-bar-pickers">
                 <span class="app-bar-divider" aria-hidden="true"></span>
                 <!-- The ids and the .lang-select-widget / .theme-button classes are the query contract
@@ -71,9 +86,14 @@
         </div>
     </div>
 </header>
+{{- if site.Params.api_url }}
+<!-- Warnings about the account (a failed payment in its grace period, Plus that has ended, a ban or
+     suspension), filled by scripts/components/plus-gate.js. -->
+<div id="account-banner" class="account-banner" role="status" hidden></div>
+{{- end }}
 <!-- Phone navigation. The app bar's nav collapses below the breakpoint and this takes over: always
      visible, in the thumb zone, and it frees the ~190px the stacked 32px links used to occupy above
-     the fold. Same four destinations, so nothing becomes unreachable. -->
+     the fold. Same five destinations, so nothing becomes unreachable. -->
 <nav class="tab-bar" aria-label="{{ partial "t.html" (dict "k" "nav_primary_label") }}">
     <a href="{{ partial "url.html" (dict "slug" "") }}" class="tab-item">
         <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
@@ -103,5 +123,12 @@
             <path d="M4.6 16.6a5.4 5.4 0 0 1 10.8 0"></path>
         </svg>
         <span>{{ partial "t.html" (dict "k" "account") }}</span>
+    </a>
+    <a href="{{ partial "url.html" (dict "slug" "settings") }}" class="tab-item">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <circle cx="10" cy="10" r="2.6"></circle>
+            <path d="M16.1 11.4a1.2 1.2 0 0 0 .24 1.32l.04.04a1.45 1.45 0 1 1-2.05 2.05l-.04-.04a1.2 1.2 0 0 0-1.32-.24 1.2 1.2 0 0 0-.73 1.1v.12a1.45 1.45 0 1 1-2.9 0v-.06a1.2 1.2 0 0 0-.78-1.1 1.2 1.2 0 0 0-1.32.24l-.04.04a1.45 1.45 0 1 1-2.05-2.05l.04-.04a1.2 1.2 0 0 0 .24-1.32 1.2 1.2 0 0 0-1.1-.73h-.12a1.45 1.45 0 1 1 0-2.9h.06a1.2 1.2 0 0 0 1.1-.78 1.2 1.2 0 0 0-.24-1.32l-.04-.04a1.45 1.45 0 1 1 2.05-2.05l.04.04a1.2 1.2 0 0 0 1.32.24h.06a1.2 1.2 0 0 0 .73-1.1v-.12a1.45 1.45 0 1 1 2.9 0v.06a1.2 1.2 0 0 0 .73 1.1 1.2 1.2 0 0 0 1.32-.24l.04-.04a1.45 1.45 0 1 1 2.05 2.05l-.04.04a1.2 1.2 0 0 0-.24 1.32v.06a1.2 1.2 0 0 0 1.1.73h.12a1.45 1.45 0 1 1 0 2.9h-.06a1.2 1.2 0 0 0-1.1.73z"></path>
+        </svg>
+        <span>{{ partial "t.html" (dict "k" "settings_nav") }}</span>
     </a>
 </nav>

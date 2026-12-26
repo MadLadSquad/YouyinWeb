@@ -48,11 +48,16 @@ export function initPractice() {
   // that arrives late does nothing.
   let round = 0;
 
-  const writer = createWriter(stage, keys[0], { showCharacter: false });
-  // The character the writer holds. Setting the one it already has, above
-  // all while its first render is still under way, leaves that render's
-  // strokes behind without their clip paths, drawn as thick bars.
+  // Lazily instantiate the practice HanziWriter once the section approaches the viewport (or on
+  // first user interaction), keeping initial page load free of offscreen SVG construction.
+  let writer = null;
   let loaded = keys[0];
+  let started = false;
+
+  const ensureWriter = () => {
+    if (!writer) writer = createWriter(stage, keys[0], { showCharacter: false });
+    return writer;
+  };
 
   const level = () => Number(root.querySelector('input[name="level"]:checked').value);
 
@@ -81,11 +86,12 @@ export function initPractice() {
 
   // The aids of the app's knowledge levels.
   const applyLevel = () => {
+    const w = ensureWriter();
     const value = level();
     threshold = value >= 3 ? HINT_AFTER_MISSES_LVL_3 : HINT_AFTER_MISSES;
-    writer.updateColor('radicalColor', value < 1 ? radical : null);
-    if (value >= 2) writer.hideOutline();
-    else writer.showOutline();
+    w.updateColor('radicalColor', value < 1 ? radical : null);
+    if (value >= 2) w.hideOutline();
+    else w.showOutline();
   };
 
   const floatGems = () => {
@@ -123,20 +129,22 @@ export function initPractice() {
   };
 
   const quiz = async () => {
+    started = true;
+    const w = ensureWriter();
     const mine = ++round;
     const key = keys[index];
     const info = characterInfo(key);
-    writer.cancelQuiz();
+    w.cancelQuiz();
     if (key !== loaded) {
       loaded = key;
-      await writer.setCharacter(key);
+      await w.setCharacter(key);
       if (mine !== round) return;
     }
     applyLevel();
     paint();
     say(`Write ${info.char}, ${info.reading}: ${info.strokes.length} strokes. Start with the first.`);
 
-    writer.quiz({
+    w.quiz({
       showHintAfterMisses: threshold,
       onCorrectStroke: (data) => {
         if (mine !== round) return;
@@ -196,10 +204,11 @@ export function initPractice() {
 
     if (action === 'show') {
       if (!find('done').hidden || !find('out').hidden) return;
+      const w = ensureWriter();
       round += 1;
-      writer.cancelQuiz();
+      w.cancelQuiz();
       say('Watch the strokes, then write it yourself.');
-      await writer.animateCharacter();
+      await w.animateCharacter();
       await wait(400);
       quiz();
     } else if (action === 'again') {
@@ -212,5 +221,22 @@ export function initPractice() {
   });
 
   root.classList.add('is-ready');
-  quiz();
+
+  const startOnce = () => {
+    if (started) return;
+    quiz();
+  };
+
+  if ('IntersectionObserver' in window && location.hash !== '#try') {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        startOnce();
+      }
+    }, { rootMargin: '250px 0px' });
+    observer.observe(root);
+    root.addEventListener('pointerdown', startOnce, { once: true });
+  } else {
+    startOnce();
+  }
 }

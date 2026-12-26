@@ -54,6 +54,9 @@
 {{- end }}
 {{- if .isHome }}
 {{ partial "landing/schema.html" $page }}
+{{- with resources.Get "landing/speculation.json" }}
+  {{- (. | resources.ExecuteAsTemplate "landing/speculation.json" $page).Publish }}
+{{- end }}
 {{- end }}
 
 <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">

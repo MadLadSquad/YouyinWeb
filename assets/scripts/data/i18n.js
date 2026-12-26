@@ -167,97 +167,8 @@ lc.char_updating_label = {{ partial "t.html" (dict "k" "char_updating_label" "lo
 lc.deck_import_title = {{ partial "t.html" (dict "k" "deck_import_title" "loc" $.loc) | jsonify }};
 lc.deck_import_subtitle = {{ partial "t.html" (dict "k" "deck_import_subtitle" "loc" $.loc) | jsonify }};
 
-// onboarding tutorial (tutorial.js and scripts/components/tutorial/)
-lc.tutorial_next = {{ partial "t.html" (dict "k" "tutorial_next" "loc" $.loc) | jsonify }};
-lc.tutorial_done = {{ partial "t.html" (dict "k" "tutorial_done" "loc" $.loc) | jsonify }};
-lc.tutorial_skip = {{ partial "t.html" (dict "k" "tutorial_skip" "loc" $.loc) | jsonify }};
-lc.tutorial_continue = {{ partial "t.html" (dict "k" "tutorial_continue" "loc" $.loc) | jsonify }};
-lc.tutorial_finish = {{ partial "t.html" (dict "k" "tutorial_finish" "loc" $.loc) | jsonify }};
-
-lc.tutorial_intro_title = {{ partial "t.html" (dict "k" "tutorial_intro_title" "loc" $.loc) | jsonify }};
-lc.tutorial_intro_body = {{ partial "t.html" (dict "k" "tutorial_intro_body" "loc" $.loc) | jsonify }};
-lc.tutorial_outro_title = {{ partial "t.html" (dict "k" "tutorial_outro_title" "loc" $.loc) | jsonify }};
-lc.tutorial_outro_body = {{ partial "t.html" (dict "k" "tutorial_outro_body" "loc" $.loc) | jsonify }};
-
-lc.tutorial_marketplace_title = {{ partial "t.html" (dict "k" "tutorial_marketplace_title" "loc" $.loc) | jsonify }};
-lc.tutorial_marketplace_intro = {{ partial "t.html" (dict "k" "tutorial_marketplace_intro" "loc" $.loc) | jsonify }};
-lc.tutorial_marketplace_search_title = {{ partial "t.html" (dict "k" "tutorial_marketplace_search_title" "loc" $.loc) | jsonify }};
-lc.tutorial_marketplace_search = {{ partial "t.html" (dict "k" "tutorial_marketplace_search" "loc" $.loc) | jsonify }};
-lc.tutorial_marketplace_import_title = {{ partial "t.html" (dict "k" "tutorial_marketplace_import_title" "loc" $.loc) | jsonify }};
-lc.tutorial_marketplace_import = {{ partial "t.html" (dict "k" "tutorial_marketplace_import" "loc" $.loc) | jsonify }};
-lc.tutorial_marketplace_import_replay = {{ partial "t.html" (dict "k" "tutorial_marketplace_import_replay" "loc" $.loc) | jsonify }};
-lc.tutorial_marketplace_unavailable = {{ partial "t.html" (dict "k" "tutorial_marketplace_unavailable" "loc" $.loc) | jsonify }};
-
-lc.tutorial_deck_title = {{ partial "t.html" (dict "k" "tutorial_deck_title" "loc" $.loc) | jsonify }};
-lc.tutorial_deck_intro = {{ partial "t.html" (dict "k" "tutorial_deck_intro" "loc" $.loc) | jsonify }};
-lc.tutorial_deck_newcard_title = {{ partial "t.html" (dict "k" "tutorial_deck_newcard_title" "loc" $.loc) | jsonify }};
-lc.tutorial_deck_newcard = {{ partial "t.html" (dict "k" "tutorial_deck_newcard" "loc" $.loc) | jsonify }};
-
-lc.tutorial_review_edit_title = {{ partial "t.html" (dict "k" "tutorial_review_edit_title" "loc" $.loc) | jsonify }};
-lc.tutorial_review_edit = {{ partial "t.html" (dict "k" "tutorial_review_edit" "loc" $.loc) | jsonify }};
-lc.tutorial_review_partof_title = {{ partial "t.html" (dict "k" "tutorial_review_partof_title" "loc" $.loc) | jsonify }};
-lc.tutorial_review_partof = {{ partial "t.html" (dict "k" "tutorial_review_partof" "loc" $.loc) | jsonify }};
-
-lc.tutorial_card_ime_title = {{ partial "t.html" (dict "k" "tutorial_card_ime_title" "loc" $.loc) | jsonify }};
-lc.tutorial_card_ime = {{ partial "t.html" (dict "k" "tutorial_card_ime" "loc" $.loc) | jsonify }};
-lc.tutorial_card_input_title = {{ partial "t.html" (dict "k" "tutorial_card_input_title" "loc" $.loc) | jsonify }};
-lc.tutorial_card_input = {{ partial "t.html" (dict "k" "tutorial_card_input" "loc" $.loc) | jsonify }};
-lc.tutorial_card_preview_title = {{ partial "t.html" (dict "k" "tutorial_card_preview_title" "loc" $.loc) | jsonify }};
-lc.tutorial_card_preview = {{ partial "t.html" (dict "k" "tutorial_card_preview" "loc" $.loc) | jsonify }};
-lc.tutorial_card_save_title = {{ partial "t.html" (dict "k" "tutorial_card_save_title" "loc" $.loc) | jsonify }};
-lc.tutorial_card_save = {{ partial "t.html" (dict "k" "tutorial_card_save" "loc" $.loc) | jsonify }};
-
-lc.tutorial_phrase_input_title = {{ partial "t.html" (dict "k" "tutorial_phrase_input_title" "loc" $.loc) | jsonify }};
-lc.tutorial_phrase_input = {{ partial "t.html" (dict "k" "tutorial_phrase_input" "loc" $.loc) | jsonify }};
-lc.tutorial_phrase_save_title = {{ partial "t.html" (dict "k" "tutorial_phrase_save_title" "loc" $.loc) | jsonify }};
-lc.tutorial_phrase_save = {{ partial "t.html" (dict "k" "tutorial_phrase_save" "loc" $.loc) | jsonify }};
-
-lc.tutorial_session_title = {{ partial "t.html" (dict "k" "tutorial_session_title" "loc" $.loc) | jsonify }};
-lc.tutorial_session_start = {{ partial "t.html" (dict "k" "tutorial_session_start" "loc" $.loc) | jsonify }};
-lc.tutorial_session_replay = {{ partial "t.html" (dict "k" "tutorial_session_replay" "loc" $.loc) | jsonify }};
-lc.tutorial_session_done_title = {{ partial "t.html" (dict "k" "tutorial_session_done_title" "loc" $.loc) | jsonify }};
-lc.tutorial_session_done = {{ partial "t.html" (dict "k" "tutorial_session_done" "loc" $.loc) | jsonify }};
-
-lc.tutorial_account_stats_title = {{ partial "t.html" (dict "k" "tutorial_account_stats_title" "loc" $.loc) | jsonify }};
-lc.tutorial_account_stats = {{ partial "t.html" (dict "k" "tutorial_account_stats" "loc" $.loc) | jsonify }};
-
-lc.tutorial_card_pron_title = {{ partial "t.html" (dict "k" "tutorial_card_pron_title" "loc" $.loc) | jsonify }};
-lc.tutorial_card_pron = {{ partial "t.html" (dict "k" "tutorial_card_pron" "loc" $.loc) | jsonify }};
-lc.tutorial_card_defs_title = {{ partial "t.html" (dict "k" "tutorial_card_defs_title" "loc" $.loc) | jsonify }};
-lc.tutorial_card_defs = {{ partial "t.html" (dict "k" "tutorial_card_defs" "loc" $.loc) | jsonify }};
-lc.tutorial_cardreview_title = {{ partial "t.html" (dict "k" "tutorial_cardreview_title" "loc" $.loc) | jsonify }};
-lc.tutorial_cardreview = {{ partial "t.html" (dict "k" "tutorial_cardreview" "loc" $.loc) | jsonify }};
-lc.tutorial_cardreview_phrase_title = {{ partial "t.html" (dict "k" "tutorial_cardreview_phrase_title" "loc" $.loc) | jsonify }};
-lc.tutorial_cardreview_phrase = {{ partial "t.html" (dict "k" "tutorial_cardreview_phrase" "loc" $.loc) | jsonify }};
-lc.tutorial_phrase_pron_title = {{ partial "t.html" (dict "k" "tutorial_phrase_pron_title" "loc" $.loc) | jsonify }};
-lc.tutorial_phrase_pron = {{ partial "t.html" (dict "k" "tutorial_phrase_pron" "loc" $.loc) | jsonify }};
-lc.tutorial_phrase_defs_title = {{ partial "t.html" (dict "k" "tutorial_phrase_defs_title" "loc" $.loc) | jsonify }};
-lc.tutorial_phrase_defs = {{ partial "t.html" (dict "k" "tutorial_phrase_defs" "loc" $.loc) | jsonify }};
-lc.tutorial_phrase_subcard_title = {{ partial "t.html" (dict "k" "tutorial_phrase_subcard_title" "loc" $.loc) | jsonify }};
-lc.tutorial_phrase_subcard = {{ partial "t.html" (dict "k" "tutorial_phrase_subcard" "loc" $.loc) | jsonify }};
-lc.tutorial_review_phrase_title = {{ partial "t.html" (dict "k" "tutorial_review_phrase_title" "loc" $.loc) | jsonify }};
-lc.tutorial_review_phrase = {{ partial "t.html" (dict "k" "tutorial_review_phrase" "loc" $.loc) | jsonify }};
-lc.tutorial_review_navigate_title = {{ partial "t.html" (dict "k" "tutorial_review_navigate_title" "loc" $.loc) | jsonify }};
-lc.tutorial_review_navigate = {{ partial "t.html" (dict "k" "tutorial_review_navigate" "loc" $.loc) | jsonify }};
-
-lc.tutorial_card_variant_title = {{ partial "t.html" (dict "k" "tutorial_card_variant_title" "loc" $.loc) | jsonify }};
-lc.tutorial_card_variant = {{ partial "t.html" (dict "k" "tutorial_card_variant" "loc" $.loc) | jsonify }};
-lc.tutorial_account_extensive_title = {{ partial "t.html" (dict "k" "tutorial_account_extensive_title" "loc" $.loc) | jsonify }};
-lc.tutorial_account_extensive = {{ partial "t.html" (dict "k" "tutorial_account_extensive" "loc" $.loc) | jsonify }};
-lc.tutorial_account_levelreduce_title = {{ partial "t.html" (dict "k" "tutorial_account_levelreduce_title" "loc" $.loc) | jsonify }};
-lc.tutorial_account_levelreduce = {{ partial "t.html" (dict "k" "tutorial_account_levelreduce" "loc" $.loc) | jsonify }};
-lc.tutorial_account_goal_title = {{ partial "t.html" (dict "k" "tutorial_account_goal_title" "loc" $.loc) | jsonify }};
-lc.tutorial_account_goal = {{ partial "t.html" (dict "k" "tutorial_account_goal" "loc" $.loc) | jsonify }};
-lc.tutorial_account_language_title = {{ partial "t.html" (dict "k" "tutorial_account_language_title" "loc" $.loc) | jsonify }};
-lc.tutorial_account_language = {{ partial "t.html" (dict "k" "tutorial_account_language" "loc" $.loc) | jsonify }};
-lc.tutorial_account_theme_title = {{ partial "t.html" (dict "k" "tutorial_account_theme_title" "loc" $.loc) | jsonify }};
-lc.tutorial_account_theme = {{ partial "t.html" (dict "k" "tutorial_account_theme" "loc" $.loc) | jsonify }};
-lc.tutorial_account_replay_title = {{ partial "t.html" (dict "k" "tutorial_account_replay_title" "loc" $.loc) | jsonify }};
-lc.tutorial_account_replay = {{ partial "t.html" (dict "k" "tutorial_account_replay" "loc" $.loc) | jsonify }};
-lc.tutorial_account_clear_title = {{ partial "t.html" (dict "k" "tutorial_account_clear_title" "loc" $.loc) | jsonify }};
-lc.tutorial_account_clear = {{ partial "t.html" (dict "k" "tutorial_account_clear" "loc" $.loc) | jsonify }};
-lc.tutorial_account_activity_title = {{ partial "t.html" (dict "k" "tutorial_account_activity_title" "loc" $.loc) | jsonify }};
-lc.tutorial_account_activity = {{ partial "t.html" (dict "k" "tutorial_account_activity" "loc" $.loc) | jsonify }};
+// onboarding tutorial strings live in assets/scripts/data/tutorial-i18n.js (lazy-loaded with the
+// tutorial bundle only when an onboarding or replay run is active)
 
 // activity calendar (activity-calendar.js). The {count}/{date} placeholders survive the build and
 // are filled in at runtime
@@ -293,8 +204,136 @@ lc.deck_edit_error_duplicate_phrase = {{ partial "t.html" (dict "k" "deck_edit_e
 lc.deck_import_failed = {{ partial "t.html" (dict "k" "deck_import_failed" "loc" $.loc) | jsonify }};
 lc.char_loading_failed = {{ partial "t.html" (dict "k" "char_loading_failed" "loc" $.loc) | jsonify }};
 lc.language_label = {{ partial "t.html" (dict "k" "language_label" "loc" $.loc) | jsonify }};
-lc.tutorial_def_good = {{ partial "t.html" (dict "k" "tutorial_def_good" "loc" $.loc) | jsonify }};
-lc.tutorial_def_fine = {{ partial "t.html" (dict "k" "tutorial_def_fine" "loc" $.loc) | jsonify }};
-lc.tutorial_def_ok = {{ partial "t.html" (dict "k" "tutorial_def_ok" "loc" $.loc) | jsonify }};
-lc.tutorial_def_hello = {{ partial "t.html" (dict "k" "tutorial_def_hello" "loc" $.loc) | jsonify }};
-lc.tutorial_def_you = {{ partial "t.html" (dict "k" "tutorial_def_you" "loc" $.loc) | jsonify }};
+
+// Accounts and Plus
+lc.guest = {{ partial "t.html" (dict "k" "guest" "loc" $.loc) | jsonify }};
+lc.guest_initial = {{ partial "t.html" (dict "k" "guest_initial" "loc" $.loc) | jsonify }};
+lc.account_log_in = {{ partial "t.html" (dict "k" "account_log_in" "loc" $.loc) | jsonify }};
+lc.account_banner_dismiss = {{ partial "t.html" (dict "k" "account_banner_dismiss" "loc" $.loc) | jsonify }};
+lc.account_billing_updated = {{ partial "t.html" (dict "k" "account_billing_updated" "loc" $.loc) | jsonify }};
+lc.account_checkout_success = {{ partial "t.html" (dict "k" "account_checkout_success" "loc" $.loc) | jsonify }};
+lc.account_checkout_cancelled = {{ partial "t.html" (dict "k" "account_checkout_cancelled" "loc" $.loc) | jsonify }};
+lc.account_checkout_unavailable = {{ partial "t.html" (dict "k" "account_checkout_unavailable" "loc" $.loc) | jsonify }};
+lc.account_error_generic = {{ partial "t.html" (dict "k" "account_error_generic" "loc" $.loc) | jsonify }};
+lc.account_error_network = {{ partial "t.html" (dict "k" "account_error_network" "loc" $.loc) | jsonify }};
+lc.account_error_rate_limited = {{ partial "t.html" (dict "k" "account_error_rate_limited" "loc" $.loc) | jsonify }};
+lc.account_error_upstream = {{ partial "t.html" (dict "k" "account_error_upstream" "loc" $.loc) | jsonify }};
+lc.account_error_deck_full = {{ partial "t.html" (dict "k" "account_error_deck_full" "loc" $.loc) | jsonify }};
+lc.account_import_title = {{ partial "t.html" (dict "k" "account_import_title" "loc" $.loc) | jsonify }};
+lc.account_import_body = {{ partial "t.html" (dict "k" "account_import_body" "loc" $.loc) | jsonify }};
+lc.account_import_note = {{ partial "t.html" (dict "k" "account_import_note" "loc" $.loc) | jsonify }};
+lc.account_import_accept = {{ partial "t.html" (dict "k" "account_import_accept" "loc" $.loc) | jsonify }};
+lc.account_import_skip = {{ partial "t.html" (dict "k" "account_import_skip" "loc" $.loc) | jsonify }};
+lc.account_import_button = {{ partial "t.html" (dict "k" "account_import_button" "loc" $.loc) | jsonify }};
+lc.account_import_done = {{ partial "t.html" (dict "k" "account_import_done" "loc" $.loc) | jsonify }};
+lc.account_loading_title = {{ partial "t.html" (dict "k" "account_loading_title" "loc" $.loc) | jsonify }};
+lc.account_loading_body = {{ partial "t.html" (dict "k" "account_loading_body" "loc" $.loc) | jsonify }};
+lc.account_not_enough_gems = {{ partial "t.html" (dict "k" "account_not_enough_gems" "loc" $.loc) | jsonify }};
+lc.account_restricted_banned = {{ partial "t.html" (dict "k" "account_restricted_banned" "loc" $.loc) | jsonify }};
+lc.account_restricted_suspended = {{ partial "t.html" (dict "k" "account_restricted_suspended" "loc" $.loc) | jsonify }};
+lc.account_restricted_reason = {{ partial "t.html" (dict "k" "account_restricted_reason" "loc" $.loc) | jsonify }};
+lc.account_session_ended = {{ partial "t.html" (dict "k" "account_session_ended" "loc" $.loc) | jsonify }};
+lc.account_signed_in = {{ partial "t.html" (dict "k" "account_signed_in" "loc" $.loc) | jsonify }};
+lc.account_signin_failed = {{ partial "t.html" (dict "k" "account_signin_failed" "loc" $.loc) | jsonify }};
+lc.account_signin_expired = {{ partial "t.html" (dict "k" "account_signin_expired" "loc" $.loc) | jsonify }};
+lc.account_signin_cancelled = {{ partial "t.html" (dict "k" "account_signin_cancelled" "loc" $.loc) | jsonify }};
+lc.account_unreachable = {{ partial "t.html" (dict "k" "account_unreachable" "loc" $.loc) | jsonify }};
+lc.anki_import_running = {{ partial "t.html" (dict "k" "anki_import_running" "loc" $.loc) | jsonify }};
+lc.anki_import_done = {{ partial "t.html" (dict "k" "anki_import_done" "loc" $.loc) | jsonify }};
+lc.anki_import_invalid = {{ partial "t.html" (dict "k" "anki_import_invalid" "loc" $.loc) | jsonify }};
+lc.anki_import_too_large = {{ partial "t.html" (dict "k" "anki_import_too_large" "loc" $.loc) | jsonify }};
+lc.anki_needs_sync = {{ partial "t.html" (dict "k" "anki_needs_sync" "loc" $.loc) | jsonify }};
+lc.dialog_cancel = {{ partial "t.html" (dict "k" "dialog_cancel" "loc" $.loc) | jsonify }};
+lc.out_of_hearts_plus = {{ partial "t.html" (dict "k" "out_of_hearts_plus" "loc" $.loc) | jsonify }};
+lc.out_of_hearts_plus_lapsed = {{ partial "t.html" (dict "k" "out_of_hearts_plus_lapsed" "loc" $.loc) | jsonify }};
+lc.plus_badge = {{ partial "t.html" (dict "k" "plus_badge" "loc" $.loc) | jsonify }};
+lc.plus_get = {{ partial "t.html" (dict "k" "plus_get" "loc" $.loc) | jsonify }};
+lc.plus_already_subscribed = {{ partial "t.html" (dict "k" "plus_already_subscribed" "loc" $.loc) | jsonify }};
+lc.plus_banner_grace = {{ partial "t.html" (dict "k" "plus_banner_grace" "loc" $.loc) | jsonify }};
+lc.plus_banner_lapsed = {{ partial "t.html" (dict "k" "plus_banner_lapsed" "loc" $.loc) | jsonify }};
+lc.plus_buy_monthly = {{ partial "t.html" (dict "k" "plus_buy_monthly" "loc" $.loc) | jsonify }};
+lc.plus_buy_yearly = {{ partial "t.html" (dict "k" "plus_buy_yearly" "loc" $.loc) | jsonify }};
+lc.plus_cancel = {{ partial "t.html" (dict "k" "plus_cancel" "loc" $.loc) | jsonify }};
+lc.plus_cancel_confirm_title = {{ partial "t.html" (dict "k" "plus_cancel_confirm_title" "loc" $.loc) | jsonify }};
+lc.plus_cancel_confirm_body = {{ partial "t.html" (dict "k" "plus_cancel_confirm_body" "loc" $.loc) | jsonify }};
+lc.plus_cancel_confirm_button = {{ partial "t.html" (dict "k" "plus_cancel_confirm_button" "loc" $.loc) | jsonify }};
+lc.plus_cancel_done = {{ partial "t.html" (dict "k" "plus_cancel_done" "loc" $.loc) | jsonify }};
+lc.plus_error_already_canceling = {{ partial "t.html" (dict "k" "plus_error_already_canceling" "loc" $.loc) | jsonify }};
+lc.plus_error_not_canceling = {{ partial "t.html" (dict "k" "plus_error_not_canceling" "loc" $.loc) | jsonify }};
+lc.plus_error_subscription_ended = {{ partial "t.html" (dict "k" "plus_error_subscription_ended" "loc" $.loc) | jsonify }};
+lc.plus_error_no_subscription = {{ partial "t.html" (dict "k" "plus_error_no_subscription" "loc" $.loc) | jsonify }};
+lc.plus_device_last_seen = {{ partial "t.html" (dict "k" "plus_device_last_seen" "loc" $.loc) | jsonify }};
+lc.plus_device_remove = {{ partial "t.html" (dict "k" "plus_device_remove" "loc" $.loc) | jsonify }};
+lc.plus_device_remove_title = {{ partial "t.html" (dict "k" "plus_device_remove_title" "loc" $.loc) | jsonify }};
+lc.plus_device_remove_body = {{ partial "t.html" (dict "k" "plus_device_remove_body" "loc" $.loc) | jsonify }};
+lc.plus_device_rename = {{ partial "t.html" (dict "k" "plus_device_rename" "loc" $.loc) | jsonify }};
+lc.plus_device_renamed = {{ partial "t.html" (dict "k" "plus_device_renamed" "loc" $.loc) | jsonify }};
+lc.plus_device_this = {{ partial "t.html" (dict "k" "plus_device_this" "loc" $.loc) | jsonify }};
+lc.plus_devices_example = {{ partial "t.html" (dict "k" "plus_devices_example" "loc" $.loc) | jsonify }};
+lc.plus_invoice_paid = {{ partial "t.html" (dict "k" "plus_invoice_paid" "loc" $.loc) | jsonify }};
+lc.plus_invoice_open = {{ partial "t.html" (dict "k" "plus_invoice_open" "loc" $.loc) | jsonify }};
+lc.plus_invoice_void = {{ partial "t.html" (dict "k" "plus_invoice_void" "loc" $.loc) | jsonify }};
+lc.plus_invoice_uncollectible = {{ partial "t.html" (dict "k" "plus_invoice_uncollectible" "loc" $.loc) | jsonify }};
+lc.plus_invoice_draft = {{ partial "t.html" (dict "k" "plus_invoice_draft" "loc" $.loc) | jsonify }};
+lc.plus_invoice_view = {{ partial "t.html" (dict "k" "plus_invoice_view" "loc" $.loc) | jsonify }};
+lc.plus_locked_free = {{ partial "t.html" (dict "k" "plus_locked_free" "loc" $.loc) | jsonify }};
+lc.plus_locked_lapsed = {{ partial "t.html" (dict "k" "plus_locked_lapsed" "loc" $.loc) | jsonify }};
+lc.plus_locked_signed_out = {{ partial "t.html" (dict "k" "plus_locked_signed_out" "loc" $.loc) | jsonify }};
+lc.plus_manage_billing = {{ partial "t.html" (dict "k" "plus_manage_billing" "loc" $.loc) | jsonify }};
+lc.plus_plan_due = {{ partial "t.html" (dict "k" "plus_plan_due" "loc" $.loc) | jsonify }};
+lc.plus_plan_due_one = {{ partial "t.html" (dict "k" "plus_plan_due_one" "loc" $.loc) | jsonify }};
+lc.plus_plan_due_now = {{ partial "t.html" (dict "k" "plus_plan_due_now" "loc" $.loc) | jsonify }};
+lc.plus_plan_due_on = {{ partial "t.html" (dict "k" "plus_plan_due_on" "loc" $.loc) | jsonify }};
+lc.plus_plan_empty = {{ partial "t.html" (dict "k" "plus_plan_empty" "loc" $.loc) | jsonify }};
+lc.plus_push_description = {{ partial "t.html" (dict "k" "plus_push_description" "loc" $.loc) | jsonify }};
+lc.plus_push_blocked = {{ partial "t.html" (dict "k" "plus_push_blocked" "loc" $.loc) | jsonify }};
+lc.plus_push_failed = {{ partial "t.html" (dict "k" "plus_push_failed" "loc" $.loc) | jsonify }};
+lc.plus_push_unsupported = {{ partial "t.html" (dict "k" "plus_push_unsupported" "loc" $.loc) | jsonify }};
+lc.plus_resubscribe = {{ partial "t.html" (dict "k" "plus_resubscribe" "loc" $.loc) | jsonify }};
+lc.plus_resume = {{ partial "t.html" (dict "k" "plus_resume" "loc" $.loc) | jsonify }};
+lc.plus_resume_done = {{ partial "t.html" (dict "k" "plus_resume_done" "loc" $.loc) | jsonify }};
+lc.plus_stats_accuracy = {{ partial "t.html" (dict "k" "plus_stats_accuracy" "loc" $.loc) | jsonify }};
+lc.plus_stats_active_days = {{ partial "t.html" (dict "k" "plus_stats_active_days" "loc" $.loc) | jsonify }};
+lc.plus_stats_error_rate = {{ partial "t.html" (dict "k" "plus_stats_error_rate" "loc" $.loc) | jsonify }};
+lc.plus_stats_level = {{ partial "t.html" (dict "k" "plus_stats_level" "loc" $.loc) | jsonify }};
+lc.plus_stats_mastered = {{ partial "t.html" (dict "k" "plus_stats_mastered" "loc" $.loc) | jsonify }};
+lc.plus_stats_no_weak = {{ partial "t.html" (dict "k" "plus_stats_no_weak" "loc" $.loc) | jsonify }};
+lc.plus_stats_rounds_30 = {{ partial "t.html" (dict "k" "plus_stats_rounds_30" "loc" $.loc) | jsonify }};
+lc.plus_stats_rounds_total = {{ partial "t.html" (dict "k" "plus_stats_rounds_total" "loc" $.loc) | jsonify }};
+lc.plus_stats_time_30 = {{ partial "t.html" (dict "k" "plus_stats_time_30" "loc" $.loc) | jsonify }};
+lc.plus_stats_never_reviewed = {{ partial "t.html" (dict "k" "plus_stats_never_reviewed" "loc" $.loc) | jsonify }};
+lc.plus_stats_restricted = {{ partial "t.html" (dict "k" "plus_stats_restricted" "loc" $.loc) | jsonify }};
+lc.plus_status_active = {{ partial "t.html" (dict "k" "plus_status_active" "loc" $.loc) | jsonify }};
+lc.plus_status_canceling = {{ partial "t.html" (dict "k" "plus_status_canceling" "loc" $.loc) | jsonify }};
+lc.plus_status_free = {{ partial "t.html" (dict "k" "plus_status_free" "loc" $.loc) | jsonify }};
+lc.plus_status_grace = {{ partial "t.html" (dict "k" "plus_status_grace" "loc" $.loc) | jsonify }};
+lc.plus_status_lapsed = {{ partial "t.html" (dict "k" "plus_status_lapsed" "loc" $.loc) | jsonify }};
+lc.plus_status_one = {{ partial "t.html" (dict "k" "plus_status_one" "loc" $.loc) | jsonify }};
+lc.plus_status_one_replacing = {{ partial "t.html" (dict "k" "plus_status_one_replacing" "loc" $.loc) | jsonify }};
+lc.plus_status_signed_out = {{ partial "t.html" (dict "k" "plus_status_signed_out" "loc" $.loc) | jsonify }};
+lc.plus_sync_description = {{ partial "t.html" (dict "k" "plus_sync_description" "loc" $.loc) | jsonify }};
+lc.plus_sync_local_note = {{ partial "t.html" (dict "k" "plus_sync_local_note" "loc" $.loc) | jsonify }};
+lc.plus_sync_off_title = {{ partial "t.html" (dict "k" "plus_sync_off_title" "loc" $.loc) | jsonify }};
+lc.plus_sync_off_body = {{ partial "t.html" (dict "k" "plus_sync_off_body" "loc" $.loc) | jsonify }};
+lc.plus_sync_off_button = {{ partial "t.html" (dict "k" "plus_sync_off_button" "loc" $.loc) | jsonify }};
+lc.plus_unlimited_lives_on = {{ partial "t.html" (dict "k" "plus_unlimited_lives_on" "loc" $.loc) | jsonify }};
+lc.plus_update_payment = {{ partial "t.html" (dict "k" "plus_update_payment" "loc" $.loc) | jsonify }};
+lc.round_finish_pending = {{ partial "t.html" (dict "k" "round_finish_pending" "loc" $.loc) | jsonify }};
+lc.round_needs_connection = {{ partial "t.html" (dict "k" "round_needs_connection" "loc" $.loc) | jsonify }};
+lc.round_nothing_playable = {{ partial "t.html" (dict "k" "round_nothing_playable" "loc" $.loc) | jsonify }};
+lc.round_rejected = {{ partial "t.html" (dict "k" "round_rejected" "loc" $.loc) | jsonify }};
+lc.clear_account_confirm_signed_in = {{ partial "t.html" (dict "k" "clear_account_confirm_signed_in" "loc" $.loc) | jsonify }};
+// settings-plus.js: the account activity log (GET /v1/me/activity)
+lc.activity_empty = {{ partial "t.html" (dict "k" "activity_empty" "loc" $.loc) | jsonify }};
+lc.activity_more = {{ partial "t.html" (dict "k" "activity_more" "loc" $.loc) | jsonify }};
+lc.activity_failed = {{ partial "t.html" (dict "k" "activity_failed" "loc" $.loc) | jsonify }};
+lc.activity_by_system = {{ partial "t.html" (dict "k" "activity_by_system" "loc" $.loc) | jsonify }};
+lc.activity_by_stripe = {{ partial "t.html" (dict "k" "activity_by_stripe" "loc" $.loc) | jsonify }};
+lc.activity_by_heapforge = {{ partial "t.html" (dict "k" "activity_by_heapforge" "loc" $.loc) | jsonify }};
+lc.activity_other = {{ partial "t.html" (dict "k" "activity_other" "loc" $.loc) | jsonify }};
+lc.activity_sync_count = {{ partial "t.html" (dict "k" "activity_sync_count" "loc" $.loc) | jsonify }};
+// One activity_<action> key per audit action the API shows users ("." in the action becomes "_").
+// billing_subscription_not_refunded isn't one: it words billing.subscription_refunded with no refund
+{{- range slice "auth_login" "auth_logout" "auth_refresh_token_reused" "auth_upstream_session_ended" "auth_other_devices_signed_out" "account_settings_changed" "account_notification_prefs_changed" "device_renamed" "device_removed" "device_push_subscribed" "device_push_unsubscribed" "sync_local_profile_imported" "sync_changes_applied" "sync_anki_imported" "game_streak_goal_set" "game_hearts_bought" "game_streak_freezes_bought" "game_cheat_flagged" "billing_checkout_started" "billing_portal_opened" "billing_cancel_requested" "billing_resumed" "billing_subscription_changed" "billing_invoice_changed" "billing_subscription_superseded" "billing_subscription_refunded" "billing_subscription_not_refunded" "heapforge_account_closed" "heapforge_entitlements_changed" "heapforge_data_exported" "admin_user_banned" "admin_user_unbanned" "admin_user_suspended" "admin_user_unsuspended" "audit_purged" }}
+lc.activity_{{ . }} = {{ partial "t.html" (dict "k" (printf "activity_%s" .) "loc" $.loc) | jsonify }};
+{{- end }}

@@ -1,0 +1,4 @@
+{{- /* Whether Plus can be bought: `landing.plus_coming_soon` is off and the app has an account API
+       to sell it through (`params.api_url`). While it can't, every Plus button leads to the coming
+       soon page (`landing.plus_url`) and the structured data and llms.txt say "coming soon". */ -}}
+{{- return (and (not site.Params.landing.plus_coming_soon) (ne (site.Params.api_url | default "") "")) -}}

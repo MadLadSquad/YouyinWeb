@@ -4,6 +4,9 @@
 # An answer may say {off}, for the yearly discount on the billing toggle's
 # sticker (func/yearly-off.html); func/fill.html fills it in.
 #
+# `needs: heapforge_one` leaves an entry out while Heapforge One isn't mentioned
+# (func/faq.html).
+#
 # The second answer repeats the free tier's 10 lives from data/landing/plans.yaml: change them
 # together.
 - q: Is Youyin really free?
@@ -11,12 +14,15 @@
 - q: What are lives?
   a: "A life is spent whenever a stroke counts as an error, that is when you miss it often enough for the hint to appear. The free tier gives you 10 a day, and they come back the next day. With the Plus subscription, they never run out."
 - q: Do I need an account?
-  a: "Not on the free tier. Your decks and progress are stored in your browser, on your device, and you can export them to a file or erase them whenever you like. Subscribing to Plus brings an account, so your decks and settings follow you to every device you use."
+  a: "No. Without an account, your decks and progress are stored in your browser, on your device, and you can export them to a file or erase them whenever you like. Signing in with a free Heapforge ID keeps them in your account instead, and with the Plus subscription your decks and settings follow you to every device you use."
 - q: Which writing systems can I learn?
   a: "Chinese hanzi, Japanese hiragana, katakana and kanji, Korean, Zhuyin, Greek, Cyrillic and Latin, with more to come. Characters that are written differently in Chinese, Japanese and Korean come in each of their forms, so you learn the strokes of the language you are studying."
 - q: Can I bring my Anki decks?
   a: "Importing your progress from Anki decks comes with the Plus subscription. On the free tier, you can import any of the pre-made decks, and deck files exported from Youyin."
 - q: How does yearly billing work?
   a: "Yearly billing charges a year of the Plus subscription at once, for {off}% less than twelve months of monthly billing. Prices are listed in euro (EUR); prices in other currencies are examples, for reference only."
+- q: Is Plus part of Heapforge One?
+  needs: heapforge_one
+  a: "Yes. Heapforge One is one subscription for all of Heapforge's apps and tools, and it includes Plus from the Starter tier up. Sign in to Youyin with the same Heapforge ID and Plus is there. If you already pay for Plus on its own, that subscription is cancelled and its unused part refunded, so you don't pay for it twice."
 - q: Does it work on my phone?
   a: "Yes. Youyin runs in the browser on phones, tablets and computers, and you can install it to your home screen and practise offline. Writing with a finger or a stylus feels the most natural."

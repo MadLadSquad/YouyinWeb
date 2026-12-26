@@ -1,9 +1,9 @@
 'use strict';
 // Tutorial: index-page stages (intro / session / outro).
 //
-// Bundled only into the index page's script bundle, ahead of the bootstrap() call, so these stage functions
-// are defined before main() resolves profileReady and tutorial.js's tutDispatch routes to them. The
-// cross-page core in scripts/components/tutorial.js (helpers, tutRunTour, tutDispatch) lives in the core bundle. Defines the
+// Part of the lazy tutorial bundle (see scripts/components/tutorial-loader.js), ahead of the cross-page core
+// in scripts/components/tutorial.js (helpers, tutRunTour, tutDispatch), whose tutDispatch routes to these
+// stage functions. Defines the
 // landing-page stage functions that tutDispatch() routes to: the bespoke intro/outro modals (the
 // intro embeds the animated 你好 hanzi-writer widgets) and the practice-session walkthrough.
 
@@ -18,13 +18,15 @@
 // once it lands
 function tutHelloCharDataLoader(character, onLoad, onError)
 {
-    window.charDataReady.then(() => {
-        const data = window.characterData[character];
-        if (data !== undefined)
-            onLoad(data);
-        else
-            onError(new Error(`No stroke data for "${character}"`));
-    });
+    window.charDataReady
+        .then(() => window.ensureCharactersLoaded ? window.ensureCharactersLoaded([character]) : undefined)
+        .then(() => {
+            const data = window.characterData[character];
+            if (data !== undefined)
+                onLoad(data);
+            else
+                onError(new Error(`No stroke data for "${character}"`));
+        }, onError);
 }
 
 function tutCreateHelloWriter(targetId, character)
@@ -63,13 +65,12 @@ async function tutLoopHello(writers, state)
 // Builds the shared intro/outro modal shell, reusing the blocking-overlay classes from char-loading.css.
 // buttons is a list of { id, label }. When withHello is set, the animated 你好 row is added. Returns
 // { overlay, helloState }.
-function tutBuildModal(title, body, buttons, withHello, clearBackground)
+function tutBuildModal(title, body, buttons, withHello)
 {
     const overlay = document.createElement("div");
-    // The intro draws over the character-database download bar, so it uses the clear (transparent,
-    // unblurred) surround to keep that bar visible. Every other modal keeps the standard dimmed/blurred
-    // backdrop the rest of the site's modals use.
-    overlay.className = "char-load-overlay tutorial-overlay" + (clearBackground ? " tutorial-overlay-clear" : "");
+    // The standard dimmed/blurred backdrop; tutorial.css drops it while the character-database download
+    // modal is on screen underneath, which already provides one.
+    overlay.className = "char-load-overlay tutorial-overlay";
 
     const box = addElement("div", "", "", "char-load-box tutorial-box", "", overlay);
     addElement("h2", title, "", "char-load-title", "", box);
@@ -114,10 +115,7 @@ function tutShowIntro()
             { id: "tutorial-skip", label: lc.tutorial_skip },
             { id: "tutorial-continue", label: lc.tutorial_continue },
         ],
-        true,
-        // Only a genuine first visit downloads the database, so only then do we clear the backdrop to show
-        // the progress bar. On a replay the data is already cached, so keep the normal dimmed/blurred modal.
-        !tutIsReplay());
+        true);
 
     const close = () => { helloState.stopped = true; overlay.remove(); };
 
@@ -143,8 +141,7 @@ function tutShowOutro()
         lc.tutorial_outro_title,
         lc.tutorial_outro_body,
         [{ id: "tutorial-finish", label: lc.tutorial_finish }],
-        false,
-        false); // standard dimmed/blurred backdrop, like the rest of the site's modals
+        false);
 
     $("tutorial-finish").addEventListener("click", () => {
         overlay.remove();

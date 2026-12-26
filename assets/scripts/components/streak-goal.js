@@ -6,8 +6,8 @@
 // collects it, plus the shared wording of the value so the modal's slider and the account page's
 // settings slider read identically.
 //
-// Loaded on index.html and account.html only: those are the two pages the prompt appears on, and the
-// account page's own slider borrows streakGoalText from here.
+// Loaded on index.html, account.html and settings.html: the prompt appears there, and the settings
+// page's own slider borrows streakGoalText from here.
 
 const STREAK_GOAL_OVERLAY_ID = "streak-goal-prompt";
 
@@ -70,13 +70,16 @@ function showStreakGoalModal()
 
         // Take the modal down straight away rather than after the write commits: the value is
         // already live in memory, and leaving a blocking overlay up while IndexedDB flushes reads as
-        // a hang. A failed write is logged by saveProfileData and simply re-prompts on the next visit
-        saveProfileData(window.profileData).catch(() => {});
+        // a hang. In server mode setStreakGoal already sends PUT /v1/game/streak-goal
+        if (!window.serverMode)
+            saveProfileData(window.profileData).catch(() => {});
         overlay.remove();
 
-        // The account page may be sitting underneath with a stale slider and a placeholder price
+        // The account or settings page may be sitting underneath with a stale readout or slider
         if (window.renderShopFields)
             window.renderShopFields();
+        if (window.renderTodayProgress)
+            window.renderTodayProgress();
         const settingsSlider = $("streak-goal-slider");
         if (settingsSlider !== null)
             settingsSlider.value = window.profileData.streakGoal;
@@ -100,6 +103,8 @@ window.showStreakGoalModal = showStreakGoalModal;
 // so that the two never fight over the screen. tutorialDone is exactly the "has been here before"
 // signal: index.js's maybeStartTutorial already stamps it on users who predate the tutorial too.
 window.profileReady.then(() => {
+    if (accountReadOnly())
+        return;
     if (window.profileData.streakGoal > 0)
         return;
     if (window.localStorage.getItem("tutorialStep") !== null)

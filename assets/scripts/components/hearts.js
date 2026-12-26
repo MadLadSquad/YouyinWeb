@@ -62,6 +62,14 @@ function buyHeart()
     if (data.hearts >= window.MAX_HEARTS || data.gems < cost)
         return false;
 
+    // A signed-in user buys from the API, which owns the gems and the hearts; its answer repaints
+    // every readout, the out-of-hearts popup and the idle screen included
+    if (window.serverMode)
+    {
+        serverGameAction("POST", "/v1/shop/hearts", {});
+        return true;
+    }
+
     data.gems -= cost;
     ++data.hearts;
 
@@ -84,6 +92,8 @@ function heartPurchaseBlocker()
 {
     const data = window.profileData;
     const cost = heartCost();
+    if (unlimitedLives())
+        return lc.plus_unlimited_lives_on;
     if (data.hearts >= window.MAX_HEARTS)
         return lc.hearts_full;
     if (data.gems < cost)

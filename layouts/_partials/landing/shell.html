@@ -15,6 +15,7 @@
 {{- $page := .page -}}
 {{- $isHome := eq $page.Layout "landing" -}}
 {{- $url := cond $isHome (print site.Params.cannonical_url "/") $page.Permalink -}}
+{{- $body := partial .main $page -}}
 {{- $ctx := dict "page" $page "isHome" $isHome "url" $url -}}
 <!doctype html>
 <html lang="en-GB" data-billing="{{ if eq site.Params.landing.default_billing "monthly" }}monthly{{ else }}yearly{{ end }}" data-currency="{{ (index hugo.Data.landing.currencies 0).id }}">
@@ -27,7 +28,7 @@
   {{ partial "landing/header.html" $ctx }}
 
   <main id="main">
-    {{ partial .main $page }}
+    {{ $body }}
   </main>
 
   {{ partial "landing/footer.html" $page }}
@@ -36,19 +37,35 @@
          from `vendor.hanzi_writer` in hugo.yaml, followed by our own bundle.
          hanzi-writer is a classic script that declares the global
          `HanziWriter`, so it is concatenated ahead of the bundle rather than
-         imported. The stroke data of every character in
-         data/landing/characters.yaml and the currencies reach the bundle as
-         `@params`, so the page fetches nothing at run time.
+         imported. The stroke data of the characters it animates and the
+         currencies reach the bundle as `@params`, so the page fetches nothing
+         at run time.
          Everything the script does is an addition: the characters are drawn
          without it, and the billing toggle, the currency switcher and the FAQ
          are plain HTML and CSS. */ -}}
   {{- if $isHome }}
+  {{- /* Only the characters a script draws need their stroke data in the bundle; the static-only ones
+         (the mission marquee's) stay HTML-only. They are read off the markup glyph.html wrote, so a
+         section that names another character cannot get out of step with the bundle. Only the hero
+         caption (loop) and the practice demo (quiz) read char/reading/meaning. */ -}}
+  {{- $liveKeys := slice -}}
+  {{- $metaKeys := slice -}}
+  {{- range findRESubmatch `data-writer="([a-z]+)" data-keys="([^"]+)"` $body -}}
+    {{- $keys := split (index . 2) " " -}}
+    {{- $liveKeys = $liveKeys | append $keys -}}
+    {{- if ne (index . 1) "view" }}{{ $metaKeys = $metaKeys | append $keys }}{{ end -}}
+  {{- end -}}
+  {{- if not $liveKeys }}{{ errorf "landing/shell.html: found no data-writer glyphs in the landing page" }}{{ end -}}
   {{- $characters := dict }}
   {{- range hugo.Data.landing.characters }}
-    {{- $c := partial "landing/func/character.html" .key }}
-    {{- $characters = merge $characters (dict .key (dict
-          "char" .char "reading" .reading "meaning" .meaning
-          "strokes" $c.data.strokes "medians" $c.data.medians "radStrokes" ($c.data.radStrokes | default slice))) }}
+    {{- if in $liveKeys .key }}
+      {{- $c := partial "landing/func/character.html" .key }}
+      {{- $entry := dict "strokes" $c.data.strokes "medians" $c.data.medians "radStrokes" ($c.data.radStrokes | default slice) }}
+      {{- if in $metaKeys .key }}
+        {{- $entry = merge $entry (dict "char" .char "reading" .reading "meaning" .meaning) }}
+      {{- end }}
+      {{- $characters = merge $characters (dict .key $entry) }}
+    {{- end }}
   {{- end }}
   {{- $hw := "" }}
   {{- with try (resources.GetRemote site.Params.vendor.hanzi_writer) }}

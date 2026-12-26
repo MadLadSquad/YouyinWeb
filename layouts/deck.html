@@ -33,6 +33,18 @@
                                 </svg>
                                 {{ partial "t.html" (dict "k" "import-deck-button") }}
                             </button>
+                            {{- if site.Params.api_url }}
+                            <!-- Plus: an Anki package goes to the API, which adds its notes to the
+                                 account's deck (scripts/pages/deck.js, setupAnkiImport) -->
+                            <input type="file" id="anki-upload" accept=".apkg,.colpkg" hidden/>
+                            <button type="button" id="import-anki-button" class="card-button-edit card-button-ghost overflow-option">
+                                <svg class="icon icon-sm" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                    <path d="M10 12.9v-9M6.3 7.2 10 3.5l3.7 3.7M4 16.5h12"></path>
+                                </svg>
+                                {{ partial "t.html" (dict "k" "anki_import_button") }}
+                                <span class="plus-badge">{{ partial "t.html" (dict "k" "plus_badge") }}</span>
+                            </button>
+                            {{- end }}
                             <button type="button" id="export-deck-button" class="card-button-edit card-button-ghost overflow-option">
                                 <svg class="icon icon-sm" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
                                     <path d="M10 3.5v9M6.3 9.2 10 12.9l3.7-3.7M4 16.5h12"></path>

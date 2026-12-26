@@ -83,7 +83,32 @@
      below paints so there is no flash of unthemed colours. (The JS-disabled case is handled by the
      <noscript> block in the header.) -->
 <script src="{{ $a.boot }}"></script>
-<!-- One stylesheet for the whole site: components, the vendored driver.css, and every page's rules,
-     concatenated and fingerprinted by layouts/_partials/assets.html. The self-hosted @font-face
-     rules are prepended to it, so no font request leaves the origin either. -->
+{{- /* Preload only the critical Ubuntu subset(s) needed for above-the-fold text in this locale so
+       the font downloads in parallel with app.css instead of waiting for CSSOM parsing. crossorigin
+       is required even for same-origin fonts. */}}
+{{- range $a.preloadFonts }}
+<link rel="preload" href="{{ . }}" as="font" type="font/woff2" crossorigin>
+{{- end }}
+<!-- One stylesheet for the whole site: components, and every page's rules, concatenated and
+     fingerprinted by layouts/_partials/assets.html. The self-hosted @font-face rules are prepended
+     to it, so no font request leaves the origin either. -->
 <link rel="stylesheet" href="{{ $a.css }}" type="text/css">
+{{- /* Prefetch (never prerender, so no JS or IndexedDB runs speculatively) same-locale app pages
+       on hover/pointer-down in supporting browsers for instant MPA tab switching. Emitted via
+       safeHTML because Go's html/template does not recognise type="speculationrules" as a raw JSON
+       context and would otherwise HTML-escape the quotes. The query exclusion has to ask for at least
+       one character: "?*" also matches an empty query, which excludes every page. */}}
+{{- $specRules := dict
+  "prefetch" (slice
+    (dict
+      "where" (dict
+        "and" (slice
+          (dict "href_matches" (printf "/%s/*" $dir))
+          (dict "not" (dict "href_matches" "/*\\?(.+)"))
+          (dict "not" (dict "selector_matches" "[download]"))
+        )
+      )
+      "eagerness" "moderate"
+    )
+  ) | jsonify -}}
+{{ printf `<script type="speculationrules">%s</script>` $specRules | safeHTML }}

@@ -8,14 +8,21 @@
      layouts/_partials/landing/head.html for the preloads, which have to name the
      same URL.
      --------------------------------------------------------------------- */ -}}
-{{- $name := printf "ubuntu-%s-%d-normal.woff2" .subset (int .weight) -}}
+{{- $weight := int .weight -}}
+{{- $name := printf "ubuntu-%s-%d-normal.woff2" .subset $weight -}}
 {{- $url := printf "%s/%s" site.Params.landing.vendor.fonts $name -}}
+{{- /* Weight 400 is shared with the app (layouts/_partials/assets.html publishes the exact same
+       @fontsource/ubuntu woff2 under /fonts/ubuntu-<subset>-400.<hash>.woff2), so publishing it at
+       the same URL lets visitors who click through from "/" into "/en_US/" reuse the cached font
+       without downloading it twice. Weights 500 and 700 are landing-only and stay under
+       landing/fonts/. */ -}}
+{{- $dest := cond (eq $weight 400) (printf "/fonts/ubuntu-%s-%d.woff2" .subset $weight) (printf "landing/fonts/%s" $name) -}}
 {{- $file := "" -}}
 {{- with try (resources.GetRemote $url) -}}
   {{- with .Err -}}
     {{- errorf "data/landing/font.yaml: cannot fetch %s: %s" $url . -}}
   {{- else with .Value -}}
-    {{- $file = . | resources.Copy (printf "landing/fonts/%s" $name) | fingerprint -}}
+    {{- $file = . | resources.Copy $dest | fingerprint -}}
   {{- else -}}
     {{- errorf "data/landing/font.yaml: %s returned nothing" $url -}}
   {{- end -}}

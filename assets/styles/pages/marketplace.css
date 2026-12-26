@@ -18,6 +18,12 @@
     text-align: left;
 }
 
+/* Override card.css's 340px deck-card intrinsic height so off-screen marketplace cards match their
+   actual ~190px height and keep the scrollbar accurate under content-visibility: auto. */
+.deck > .marketplace-card {
+    contain-intrinsic-size: auto 190px;
+}
+
 .marketplace-card-head {
     display: flex;
     align-items: flex-start;

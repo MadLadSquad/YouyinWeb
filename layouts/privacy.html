@@ -79,6 +79,7 @@
                 "website" (printf `<a href="%s/">%s</a>` site.Params.cannonical_url site.Params.cannonical_url)
                 "email" $mail
                 "address" $address
+                "stripe_policy" (printf $ext "https://stripe.com/privacy" "https://stripe.com/privacy")
                 "cloudflare_policy" (printf $ext "https://www.cloudflare.com/privacypolicy/" "https://www.cloudflare.com/privacypolicy/")
                 "google_policy" (printf $ext "https://policies.google.com/privacy" "https://policies.google.com/privacy")
                 "google_cloud_notice" (printf $ext "https://cloud.google.com/terms/cloud-privacy-notice" "https://cloud.google.com/terms/cloud-privacy-notice")
@@ -129,7 +130,7 @@
                 <hr class="hairline">
                 <p class="t-body">{{ partial "t.html" (dict "k" "privacy_s3_p1") }}</p>
                 <ul class="privacy-list">
-                    {{- range seq 5 }}
+                    {{- range seq 7 }}
                     <li>{{ partial "t.html" (dict "k" (printf "privacy_s3_li%d" .)) }}</li>
                     {{- end }}
                 </ul>
@@ -150,7 +151,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {{- range seq 7 }}
+                        {{- range seq 9 }}
                         <tr>
                             <td>{{ partial "t.html" (dict "k" (printf "privacy_s4_row%d_purpose" .)) }}</td>
                             <td data-label="{{ $basisLabel }}">{{ partial "t.html" (dict "k" (printf "privacy_s4_row%d_basis" .)) }}</td>
@@ -181,6 +182,13 @@
                 <p class="t-body">{{ partial "t.html" (dict "k" "privacy_s5_2_p1") }}</p>
                 <p class="t-body">{{ partial "t.html" (dict "k" "privacy_s5_2_p2" "ctx" $links) | safeHTML }}</p>
 
+                {{- /* Signing in, paying for Plus and receiving notifications. Numbered 5.3-5.5 in their
+                       titles; "Other recipients" stays last, as 5.6. */}}
+                {{- range seq 4 6 }}
+                <h3 class="t-h2 privacy-subheading">{{ partial "t.html" (dict "k" (printf "privacy_s5_%d_title" .)) }}</h3>
+                <p class="t-body">{{ partial "t.html" (dict "k" (printf "privacy_s5_%d_p1" .) "ctx" $links) | safeHTML }}</p>
+                {{- end }}
+
                 <h3 class="t-h2 privacy-subheading">{{ partial "t.html" (dict "k" "privacy_s5_3_title") }}</h3>
                 <p class="t-body">{{ partial "t.html" (dict "k" "privacy_s5_3_p1") }}</p>
                 <ul class="privacy-list">
@@ -196,6 +204,7 @@
                 <hr class="hairline">
                 <p class="t-body">{{ partial "t.html" (dict "k" "privacy_s6_p1") }}</p>
                 <p class="t-body">{{ partial "t.html" (dict "k" "privacy_s6_p3") }}</p>
+                <p class="t-body">{{ partial "t.html" (dict "k" "privacy_s6_p4") }}</p>
                 <p class="t-body">{{ partial "t.html" (dict "k" "privacy_s6_p2") }}</p>
             </section>
 
@@ -219,7 +228,7 @@
                 <hr class="hairline">
                 <p class="t-body">{{ partial "t.html" (dict "k" "privacy_s8_p1") }}</p>
                 <ul class="privacy-list">
-                    {{- range seq 3 }}
+                    {{- range seq 4 }}
                     <li>{{ partial "t.html" (dict "k" (printf "privacy_s8_li%d" .)) }}</li>
                     {{- end }}
                 </ul>

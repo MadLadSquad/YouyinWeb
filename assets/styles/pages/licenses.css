@@ -35,6 +35,8 @@
     border-radius: 12px;
     background-color: var(--sunken);
     text-align: left;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 12rem;
 }
 
 .license-entry-head {

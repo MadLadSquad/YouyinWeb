@@ -112,6 +112,75 @@ function idbPut(key, value)
 }
 
 /**
+ * Reads multiple values from the profile store in a single readonly transaction
+ * @param { string[] } keys - Keys to read
+ * @returns { Promise<Array<*>> } - Stored values in key order (null where missing)
+ */
+function idbGetMany(keys)
+{
+    if (keys.length === 0)
+        return Promise.resolve([]);
+
+    return openDB().then((db) => new Promise((resolve, reject) => {
+        const transaction = db.transaction(window.DB_STORE, "readonly");
+        const store = transaction.objectStore(window.DB_STORE);
+        const results = new Array(keys.length);
+        for (let i = 0; i < keys.length; i++)
+        {
+            const request = store.get(keys[i]);
+            request.onsuccess = () => {
+                results[i] = request.result === undefined ? null : request.result;
+            };
+        }
+        transaction.oncomplete = () => resolve(results);
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error || new Error("IndexedDB transaction aborted"));
+    }));
+}
+
+/**
+ * Writes multiple [key, value] entries to the profile store in a single readwrite transaction
+ * @param { Array<[string, *]> } entries - Key/value pairs to store
+ * @returns { Promise<void> } - Resolves once the batch transaction commits
+ */
+function idbPutMany(entries)
+{
+    if (entries.length === 0)
+        return Promise.resolve();
+
+    return openDB().then((db) => new Promise((resolve, reject) => {
+        const transaction = db.transaction(window.DB_STORE, "readwrite");
+        const store = transaction.objectStore(window.DB_STORE);
+        for (let i = 0; i < entries.length; i++)
+            store.put(entries[i][1], entries[i][0]);
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error || new Error("IndexedDB transaction aborted"));
+    }));
+}
+
+/**
+ * Deletes multiple keys from the profile store in a single readwrite transaction
+ * @param { string[] } keys - Keys to delete
+ * @returns { Promise<void> } - Resolves once the delete transaction commits
+ */
+function idbDeleteMany(keys)
+{
+    if (keys.length === 0)
+        return Promise.resolve();
+
+    return openDB().then((db) => new Promise((resolve, reject) => {
+        const transaction = db.transaction(window.DB_STORE, "readwrite");
+        const store = transaction.objectStore(window.DB_STORE);
+        for (let i = 0; i < keys.length; i++)
+            store.delete(keys[i]);
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error || new Error("IndexedDB transaction aborted"));
+    }));
+}
+
+/**
  * Deletes a value from the profile store by key
  * @param { string } key - The key to delete
  * @returns { Promise<void> } - Resolves once the delete transaction commits
@@ -532,6 +601,16 @@ function saveProfileData(obj)
     if (!privacyConsentGiven())
         return Promise.resolve();
 
+    // A signed-in user's profile is the account's (see scripts/components/sync.js): it is cached under
+    // its own key and the change is synced to the API
+    if (window.serverMode)
+    {
+        return saveServerProfile(structuredClone(obj)).then(announceProfileChange).catch((err) => {
+            console.error("Error: failed to save the account profile", err);
+            throw err;
+        });
+    }
+
     // Snapshot now: the write is asynchronous and the caller may keep mutating the profile
     const local = structuredClone(obj);
     const value = (bProfileStale && profileBase !== null)
@@ -563,6 +642,13 @@ function saveGameModifiers()
 {
     if (!privacyConsentGiven())
         return Promise.resolve();
+
+    // The account's modifiers are part of its synced settings, kept in the account profile
+    if (window.serverMode)
+    {
+        window.profileData.gameModifiers = window.gameModifiers;
+        return saveProfileData(window.profileData);
+    }
 
     return idbPut(window.GAME_MODIFIERS_KEY, window.gameModifiers).catch((err) => {
         // Re-reject for the same reason as saveProfileData: a resolved-on-failure promise let
@@ -596,6 +682,16 @@ function reloadIfProfileStale()
     location.reload();
 }
 
+/**
+ * Reloads the page as soon as that loses nothing (see reloadIfProfileStale): used when the account
+ * changed underneath the page, e.g. its session ended somewhere else
+ */
+function requestReloadWhenIdle()
+{
+    bProfileStale = true;
+    reloadIfProfileStale();
+}
+
 if (profileChannel !== null)
 {
     profileChannel.addEventListener("message", () => {
@@ -604,11 +700,6 @@ if (profileChannel !== null)
     });
 }
 document.addEventListener("visibilitychange", reloadIfProfileStale);
-
-// The fallback exit transition (main() below and redirectWithLanguage) fades <body> out right before
-// navigating. A page restored from the back/forward cache comes back in exactly that state, which
-// showed a blank page on Back, so take the fade off again whenever a page is shown
-window.addEventListener("pageshow", () => document.body.classList.remove("page-exiting"));
 
 /**
  * Price of one streak freeze, in gems. A freeze costs window.STREAK_FREEZE_COST_DAYS days of
@@ -631,7 +722,24 @@ function streakFreezeCost(goal)
  */
 function heartCost()
 {
+    // A signed-in user pays what the API charges, which it says with every game answer
+    const prices = serverPrices();
+    if (prices !== null && prices.heart > 0)
+        return prices.heart;
     return window.GEMS_PER_ITEM * window.MAX_SESSION_REVISION_ITEMS * 2;
+}
+
+/**
+ * The price of the next streak freeze: the API's for a signed-in user, otherwise the app's own
+ * (streakFreezeCost at streakFreezePriceGoal)
+ * @returns { number } - The cost in gems
+ */
+function streakFreezePrice()
+{
+    const prices = serverPrices();
+    if (prices !== null && prices.streakFreeze > 0)
+        return prices.streakFreeze;
+    return streakFreezeCost(streakFreezePriceGoal());
 }
 
 /**
@@ -666,6 +774,10 @@ function setStreakGoal(goal)
             data.streakGoalPeak = { goal: priceGoal, day: localDayIndex(new Date()) };
     }
     data.streakGoal = goal;
+
+    // The account's goal is the API's: the change above is only shown until it answers
+    if (window.serverMode)
+        serverGameAction("PUT", "/v1/game/streak-goal", { goal: goal });
 }
 
 /**
@@ -769,8 +881,9 @@ function parseLegacyJSON(key)
  */
 async function loadProfileData()
 {
-    window.profileData = await idbGet(window.CARD_DATA_KEY);
-    window.gameModifiers = await idbGet(window.GAME_MODIFIERS_KEY);
+    const [cardData, gameModifiers] = await idbGetMany([window.CARD_DATA_KEY, window.GAME_MODIFIERS_KEY]);
+    window.profileData = cardData;
+    window.gameModifiers = gameModifiers;
 
     const legacy = { cardData: false, gameModifiers: false };
     if (window.profileData === null)
@@ -826,8 +939,9 @@ function persistStartupChanges(legacy, bProfileChanged, bModifiersChanged)
 // profile before the (potentially large) character database has finished loading:
 //   - profileReady resolves once window.profileData / window.gameModifiers are populated and the
 //     page chrome is set up. The deck shells and the daily-streak logic wait on this and run at once.
-//   - charDataReady resolves once window.characterData holds the stroke database. Anything that
-//     draws characters (hanzi-writer instances) waits on this.
+//   - charDataReady resolves once the stroke database is stored and indexed (window.charChunkIndex).
+//     Anything that draws characters waits on this, then loads the ones it needs through
+//     ensureCharactersLoaded (hanzi-writer instances do so themselves, in charDataLoader).
 // storageReady stays the "everything is ready" signal (it is main() itself) for the page scripts
 // that need character data up front
 let resolveProfileReady;
@@ -1049,39 +1163,9 @@ async function main()
     setLanguageBox();
     setThemeBox();
     markCurrentNavLink();
-
-    // Fallback page exit transition for browsers without native Cross-Document View Transitions (like Firefox)
-    if (!('pageswap' in window) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    {
-        document.addEventListener('click', (event) => {
-            // Only take over a plain left-click. Modified clicks (Ctrl/Cmd/Shift/Alt) and middle-clicks
-            // open a new tab/window, `download` links save a file, and an already-handled event
-            // shouldn't be re-driven — turning any of those into a 200 ms same-tab navigation would
-            // silently override what the user asked for.
-            if (event.defaultPrevented || event.button !== 0 ||
-                event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
-                return;
-
-            const anchor = event.target.closest('a');
-            if (anchor && anchor.href && anchor.host === location.host &&
-                anchor.target !== '_blank' && !anchor.hasAttribute('download'))
-            {
-                const targetUrl = anchor.href;
-                const currentUrlNoHash = location.href.split('#')[0];
-                const targetUrlNoHash = targetUrl.split('#')[0];
-                if (currentUrlNoHash === targetUrlNoHash || targetUrl.startsWith('javascript:'))
-                {
-                    return;
-                }
-
-                event.preventDefault();
-                document.body.classList.add('page-exiting');
-                setTimeout(() => {
-                    location.href = targetUrl;
-                }, 200);
-            }
-        });
-    }
+    // The app bar's account controls, the banner and the Plus locks, from what this device last knew
+    // about the account; initAccount() below asks the API again
+    renderAccountChrome();
 
     // Privacy-policy consent gate (see scripts/components/privacy-consent.js). Nothing the policy
     // describes may happen before the user has accepted it, so this sits ahead of the onboarding
@@ -1099,6 +1183,14 @@ async function main()
         // Twemoji fetches its SVGs from jsDelivr, so the swap waits for consent too; until then (and
         // on the exempt privacy and licenses pages) the native emoji are shown
         initEmojiReplacement();
+
+        // Signing in and out comes back here with the outcome in the URL, and a signed-in user's
+        // profile is the account's rather than this device's (scripts/components/account.js and
+        // sync.js). Before the tutorial gate, which looks at the profile, and before profileReady
+        await initAccount();
+        if (shouldUseServerProfile())
+            await enterServerMode();
+        renderUnlimitedLives();
     }
 
     // First-visit onboarding gate. On a brand-new visit to a non-landing page this redirects to the landing
@@ -1118,27 +1210,26 @@ async function main()
     // readable) and therefore reaches this point without having answered anything
     if (privacyConsentGiven())
     {
-        // Register service worker for PWA support. It transparently caches the character chunks it sees
-        // fetched (see sw.js) — the download itself is driven here on the page thread. Registration
-        // waits for the load event so it doesn't compete with the page's own requests, but by the time
-        // this runs (after the IndexedDB read and, on a first visit, the consent modal) load has
-        // usually fired already, and a listener added then would never run
-        if ('serviceWorker' in navigator)
-        {
-            const registerServiceWorker = () => {
+        const registerServiceWorker = () => {
+            if (!('serviceWorker' in navigator))
+                return;
+            const doRegister = () => {
                 navigator.serviceWorker.register('/sw.js')
                     .catch(err => console.error('Service Worker registration failed:', err));
             };
             if (document.readyState === "complete")
-                registerServiceWorker();
+                doRegister();
             else
-                window.addEventListener('load', registerServiceWorker, { once: true });
-        }
+                window.addEventListener('load', doRegister, { once: true });
+        };
 
-        // Bring the character stroke database into memory, but only on the pages that actually draw
+        // Bring the character stroke index into memory, but only on the pages that actually draw
         // characters (see pageNeedsCharacterData). A first visit downloads every chunk behind a blocking
-        // modal (awaited, so character data is ready before charDataReady resolves); later visits
-        // load the cached copy instantly and reconcile changed chunks in the background
+        // modal (awaited, so the index is ready before charDataReady resolves); deferring service-worker
+        // registration until after firstTimeDownload finishes avoids ~50 concurrent precache requests
+        // fighting the blocking download and prevents mid-download SW activation aborts. Later visits
+        // load the lightweight chunk index in milliseconds, register the SW normally, and reconcile
+        // changed chunks in the background at low priority.
         if (pageNeedsCharacterData())
         {
             try
@@ -1151,10 +1242,17 @@ async function main()
             }
             finally
             {
+                // Whatever happened above: the update isn't awaited, and a failed load must not cost
+                // the page its offline support
+                registerServiceWorker();
                 // Always signal readiness, even if loading failed — writers then simply render nothing (as
                 // they did when a per-character fetch 404'd) instead of consumers waiting on this forever
                 resolveCharDataReady();
             }
+        }
+        else
+        {
+            registerServiceWorker();
         }
     }
 

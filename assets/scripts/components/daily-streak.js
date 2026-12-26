@@ -14,7 +14,7 @@ function streakCountedToday()
     const data = window.profileData;
     if (data === null || data === undefined)
         return false;
-    return data.streak > 0 && data.lastStreakDay >= localDayIndex(new Date());
+    return data.streak > 0 && data.lastStreakDay >= currentGameDay();
 }
 
 /**
@@ -103,10 +103,17 @@ function refreshStreakReadouts()
 function buyStreakFreeze()
 {
     let data = window.profileData;
-    const cost = streakFreezeCost(streakFreezePriceGoal());
+    const cost = streakFreezePrice();
 
     if (data.streakGoal <= 0 || data.streakFreezes >= window.MAX_STREAK_FREEZES || data.gems < cost)
         return false;
+
+    // A signed-in user buys from the API, which owns the gems and repaints everything when it answers
+    if (window.serverMode)
+    {
+        serverGameAction("POST", "/v1/shop/streak-freezes", {});
+        return true;
+    }
 
     data.gems -= cost;
     ++data.streakFreezes;
@@ -158,6 +165,10 @@ function localeFirstWeekday()
     return 1;
 }
 
+// The week strip's weekday formatter, built once per locale
+let streakWeekdayFmtLocale = null;
+let streakWeekdayFmt = null;
+
 /**
  * Fills the streak panel's week strip: seven days, each filled when the streak covers it. Covered
  * rather than practised: a day bridged by a freeze is part of the streak too, so it is filled as
@@ -171,8 +182,14 @@ function localeFirstWeekday()
  */
 function renderStreakWeek(week)
 {
+    if (streakWeekdayFmtLocale !== lc.locale || streakWeekdayFmt === null)
+    {
+        streakWeekdayFmtLocale = lc.locale;
+        streakWeekdayFmt = new Intl.DateTimeFormat(lc.locale, { weekday: "narrow", timeZone: "UTC" });
+    }
+
     const data = window.profileData;
-    const today = localDayIndex(new Date());
+    const today = currentGameDay();
     // Day 0 of localDayIndex is 1 January 1970, a Thursday (getDay() 4)
     const weekStart = today - (today + 4 - localeFirstWeekday() + 7) % 7;
     const firstCounted = data.lastStreakDay - data.streak + 1;
@@ -191,7 +208,7 @@ function renderStreakWeek(week)
             cls += " streak-panel-day-today";
 
         // localDayIndex counts UTC midnights, so the weekday is read back in UTC
-        const label = new Date(day * 86400000).toLocaleDateString(lc.locale, { weekday: "narrow", timeZone: "UTC" });
+        const label = streakWeekdayFmt.format(new Date(day * 86400000));
         addElement("li", label, "", cls, "", week);
     }
 }
@@ -327,7 +344,7 @@ function createStreakPanel(button, mode)
 
         const data = window.profileData;
         const goal = data.streakGoal;
-        const cost = streakFreezeCost(streakFreezePriceGoal());
+        const cost = streakFreezePrice();
         const held = data.streakFreezes;
 
         count.textContent = bStreak ? data.streak : data.gems;
@@ -382,7 +399,7 @@ function createStreakPanel(button, mode)
 function updateDailyStreak()
 {
     let data = window.profileData;
-    const today = localDayIndex(new Date());
+    const today = currentGameDay();
 
     const goal = data.streakGoal > 0 ? data.streakGoal : 1;
     const done = (data.activityByDay && data.activityByDay[today]) || 0;
@@ -464,7 +481,7 @@ function checkStreakExpiry()
 function applyDailyLevelReduction()
 {
     let data = window.profileData;
-    const today = localDayIndex(new Date());
+    const today = currentGameDay();
 
     // First run (fresh user or a deck from before the feature shipped): start counting from today
     // instead of retroactively punishing days where the modifier could not have run
@@ -502,6 +519,15 @@ function applyDailyLevelReduction()
  */
 function runDailyChecks()
 {
+    // A signed-in user's day is the API's: it refills, expires, freezes and reduces on its side, in the
+    // account's time zone, and answers the result
+    if (window.serverMode)
+    {
+        refreshServerGame().catch(() => {});
+        scheduleSync();
+        return;
+    }
+
     // All run unconditionally: || would skip the later checks whenever an earlier one changed something
     const bReduced = applyDailyLevelReduction();
     const bStreakChanged = checkStreakExpiry();

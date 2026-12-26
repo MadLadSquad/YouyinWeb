@@ -82,15 +82,15 @@ function constructPreviewCardGeneric(index, it, owner)
 
     let root = addElement("div", "", `character-preview-${index}`, "card centered", "", owner);
 
-    addElement("h3", lit.name, `card-preview-name-${index}`, "", "", root);
+    addElement("h3", lit.name || "", `card-preview-name-${index}`, "", "", root);
     let writerArea = addElement("div", "", `card-character-target-div-preview-${index}`, "", "", root);
     addElement("p", `${lc.deck_definitions}`, "", "", "", root);
     let list = addElement("ol", "", `card-preview-list-${index}`, "", "", root);
 
-    for (const definition of lit.definitions)
+    for (const definition of (lit.definitions || []))
         addElement("li", definition, "", "", "", list);
 
-    writerArea.writer = createCardWriter(`card-character-target-div-preview-${index}`, lit.character + lit.variant);
+    writerArea.writer = createCardWriter(`card-character-target-div-preview-${index}`, lit.character + (lit.variant || ""));
     writerArea.addEventListener("mouseenter", function(){
         this.writer.animateCharacter();
     })
@@ -157,7 +157,7 @@ function constructPhraseEditCardPreview(it) {
     }
 
     let phrasePreviewRoot = addElement("div", "", "character-preview-phrase", "card centered", "", $("phrase-preview-section-container"));
-    addElement("h3", lit.name, "card-preview-name-phrase", "", "", phrasePreviewRoot);
+    addElement("h3", lit.name || "", "card-preview-name-phrase", "", "", phrasePreviewRoot);
 
     // Draw the phrase as one writer per character (like the deck page's phrase cards) rather than as a
     // plain text header, so hovering animates each character's strokes one after another
@@ -187,7 +187,7 @@ function constructPhraseEditCardPreview(it) {
 
     addElement("p", `${lc.deck_definitions}`, "", "", "", phrasePreviewRoot);
     let list = addElement("ol", "", "card-preview-list-phrase", "", "", phrasePreviewRoot)
-    for (const definition of lit.definitions)
+    for (const definition of (lit.definitions || []))
         addElement("li", definition, "", "", "", list);
     return lit;
 }
@@ -202,7 +202,9 @@ function constructPhraseEditCardPreview(it) {
  */
 function testVariantExists(character, postfix)
 {
-    return !characterDatabaseLoaded() || charDataLoader(character + postfix, null, null) !== undefined;
+    if (!window.characterDatabaseLoaded || !window.characterDatabaseLoaded())
+        return true;
+    return window.hasCharacterStrokeData(character + postfix);
 }
 
 /**
@@ -342,7 +344,7 @@ function constructEditCard(index, it, root, bPhrase)
     container.dataset.readonly = bReadOnly.toString();
 
     addElement("h3", `${lc.card_name}: ` + (bReadOnly
-                                                    ? lit.name
+                                                    ? (lit.name || "")
                                                     : ""),
                                                     "", "", "", container);
 
@@ -350,7 +352,7 @@ function constructEditCard(index, it, root, bPhrase)
     {
         constructInputElement(container, `name-text-field-${index}`, "", "text", lc.name_text_field_aria, lc.name_text_field_aria, `card-preview-name-${index}`, (event) => {
             lit.name = event.target.value;
-        }).value = lit !== null ? lit.name : "";
+        }).value = lit !== null ? (lit.name || "") : "";
     }
 
     addElement("h3", 
@@ -413,7 +415,7 @@ function constructEditCard(index, it, root, bPhrase)
                 let variantWrapper = $(`character-variant-wrapper-${index}`);
                 if (variantWrapper)
                     constructCharacterVariantSelect(variantWrapper, `character-variant-box-${index}`, "centered", lc.character_variant_box_aria, lc.character_variant_box_aria, lit);
-                $(`card-character-target-div-preview-${index}`).writer.setCharacter(lit.character + lit.variant);
+                $(`card-character-target-div-preview-${index}`).writer.setCharacter(lit.character + (lit.variant || ""));
             })
         }
     }
@@ -443,13 +445,15 @@ function constructEditCard(index, it, root, bPhrase)
             textField.value = "";
             if (definition === "")
                 return;
+            if (!Array.isArray(lit.definitions))
+                lit.definitions = [];
             lit.definitions.push(definition);
 
             reconstructDefinitionList($(`card-preview-list-${index}`), $(`definition-list-current-edit-${index}`), lit.definitions, false)
         });
     }
     let ol = addElement("ol", "", `definition-list-current-edit-${index}`, "", "", container);
-    reconstructDefinitionList($(`card-preview-list-${index}`), ol, lit.definitions, bReadOnly)
+    reconstructDefinitionList($(`card-preview-list-${index}`), ol, lit.definitions || [], bReadOnly)
 }
 
 /**
@@ -502,10 +506,15 @@ function constructListElements()
         // mutates "it" in place (name / character / variant / definitions), so editing the live object
         // would (a) leave a cancelled edit applied in window.profileData and (b) let an unrelated
         // background save — the daily level reduction or the visibility-change streak check — persist an
-        // abandoned half-edit. The data is plain JSON (strings, numbers, string arrays), so a
-        // stringify/parse round-trip is a safe, dependency-free deep clone. deckEditMain's Finish handler
-        // commits this working copy back at the original index; Cancel just navigates away and discards it.
-        let it = JSON.parse(JSON.stringify(dataContainer[index]));
+        // abandoned half-edit. deckEditMain's Finish handler commits this working copy back at the
+        // original index; Cancel just navigates away and discards it.
+        let it = structuredClone(dataContainer[index]);
+        if (it["character"] !== undefined && it.variant === undefined)
+            it.variant = "";
+        if (it.name === undefined)
+            it.name = "";
+        if (!Array.isArray(it.definitions))
+            it.definitions = [];
         window.editContext = { array: dataContainer, index: index, working: it };
 
         if (it["character"])
@@ -569,18 +578,6 @@ function clearNewEntryInput(id)
 }
 
 /**
- * Whether the character database has been loaded. When the download failed there is nothing to check
- * characters against, and refusing every save would lock the editor
- * @returns { boolean }
- */
-function characterDatabaseLoaded()
-{
-    for (const _ in window.characterData)
-        return true;
-    return false;
-}
-
-/**
  * Checks everything the Finish button is about to save and returns the first problem found. The
  * practice page can only draw a character that is a single code point and has stroke data, so an
  * entry that fails either check would otherwise sit in the deck as a card that can never be revised
@@ -605,14 +602,14 @@ function validateEditorEntries()
     if (editContext !== null && editContext.working["character"] !== undefined)
         cards.push(editContext.working);
 
-    const bCheckStrokes = characterDatabaseLoaded();
+    const bCheckStrokes = window.characterDatabaseLoaded ? window.characterDatabaseLoaded() : false;
     for (const card of cards)
     {
         if (toCharacters(card.character).length !== 1)
             return lc.deck_edit_error_single_character;
 
         const variant = card.variant || "";
-        if (bCheckStrokes && charDataLoader(card.character + variant, null, null) === undefined)
+        if (bCheckStrokes && !window.hasCharacterStrokeData(card.character + variant))
             return lc.deck_edit_error_no_stroke_data.replace("{character}", card.character);
 
         // A card whose character and variant another card already has would be revised twice
@@ -636,8 +633,8 @@ function validateEditorEntries()
     if (phrase !== null && bCheckStrokes)
     {
         for (const character of toCharacters(phrase.phrase))
-            if (charDataLoader(character + findPhraseCharacterVariant(character), null, null) === undefined &&
-                charDataLoader(character, null, null) === undefined)
+            if (!window.hasCharacterStrokeData(character + findPhraseCharacterVariant(character)) &&
+                !window.hasCharacterStrokeData(character))
                 return lc.deck_edit_error_no_stroke_data.replace("{character}", character);
     }
 
@@ -693,7 +690,7 @@ function deckEditMain()
         const seenCharacters = new Set();
         for (const card of window.previewCards)
         {
-            const key = card.character + card.variant;
+            const key = card.character + (card.variant || "");
             if (!seenCharacters.has(key))
             {
                 seenCharacters.add(key);

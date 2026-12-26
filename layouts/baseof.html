@@ -10,7 +10,7 @@
         {{ partial "head.html" (dict "assets" $assets "slug" $slug) }}
         <title class="site-title">{{ block "title" . }}{{ site.Params.trademark }}{{ end }}</title>
     </head>
-    <body data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" spellcheck="false">
+    <body class="page-{{ $bundle }}" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" spellcheck="false">
         {{ partial "header.html" . }}
         {{ block "main" . }}{{ end }}
         {{ partial "footer.html" (dict "assets" $assets) }}

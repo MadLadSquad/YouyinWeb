@@ -10,7 +10,7 @@
       <p class="faq__contact">Something missing? <a href="mailto:{{ site.Params.landing.contact_email }}">Ask us</a>, or come and talk on <a href="https://discord.gg/4wgH8ZE">Discord</a>.</p>
     </div>
     <div class="faq__list">
-      {{- range $i, $f := hugo.Data.landing.faq }}
+      {{- range $i, $f := partialCached "landing/func/faq.html" "faq" }}
       <details class="faq__item" name="faq"{{ if eq $i 0 }} open{{ end }}>
         <summary>{{ $f.q }}</summary>
         <p>{{ partial "landing/func/fill.html" $f.a }}</p>

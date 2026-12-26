@@ -31,7 +31,7 @@
 {{ range $i, $c := hugo.Data.landing.currencies -}}
 {{ if $i }},
 {{ end -}}
-body:has(#currency-{{ $c.id }}:checked) .cur:not([data-cur="{{ $c.id }}"])
+#pricing:has(#currency-{{ $c.id }}:checked) .cur:not([data-cur="{{ $c.id }}"])
 {{- end }} {
   display: none;
 }
@@ -39,7 +39,7 @@ body:has(#currency-{{ $c.id }}:checked) .cur:not([data-cur="{{ $c.id }}"])
 {{ range $i, $c := hugo.Data.landing.currencies -}}
 {{ if $i }},
 {{ end -}}
-body:has(#currency-{{ $c.id }}:checked) .currency__label:not([data-cur="{{ $c.id }}"])
+#pricing:has(#currency-{{ $c.id }}:checked) .currency__label:not([data-cur="{{ $c.id }}"])
 {{- end }} {
   visibility: hidden;
 }

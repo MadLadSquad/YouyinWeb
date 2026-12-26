@@ -42,6 +42,23 @@ function acElement(tag, className, parent)
     return el;
 }
 
+// Cached Intl.DateTimeFormat instances keyed by locale so rendering 365 day cells doesn't
+// construct and discard 365 ICU formatters synchronously on every account page load or year switch
+let acFmtLocale = null;
+let acFullDateFmt = null;
+let acShortMonthFmt = null;
+let acShortWeekdayFmt = null;
+
+function acEnsureDateFormatters()
+{
+    if (acFmtLocale === lc.locale && acFullDateFmt !== null)
+        return;
+    acFmtLocale = lc.locale;
+    acFullDateFmt = new Intl.DateTimeFormat(lc.locale, { year: "numeric", month: "long", day: "numeric" });
+    acShortMonthFmt = new Intl.DateTimeFormat(lc.locale, { month: "short" });
+    acShortWeekdayFmt = new Intl.DateTimeFormat(lc.locale, { weekday: "short" });
+}
+
 /**
  * Builds the localized hover tooltip for a single day cell, picking the singular/plural/empty
  * wording from the lc strings (see scripts/data/i18n.js)
@@ -51,7 +68,8 @@ function acElement(tag, className, parent)
  */
 function activityTooltip(date, count)
 {
-    const day = date.toLocaleDateString(lc.locale, { year: "numeric", month: "long", day: "numeric" });
+    acEnsureDateFormatters();
+    const day = acFullDateFmt.format(date);
     let template;
     if (count === 0)
         template = lc.activity_tooltip_none;
@@ -95,8 +113,14 @@ function acEnsureTooltip()
             if (acTooltipCell !== null && !acTooltipCell.contains(e.target))
                 hideActivityTooltip();
         });
-        window.addEventListener("scroll", hideActivityTooltip, true);
-        window.addEventListener("resize", hideActivityTooltip);
+        window.addEventListener("scroll", () => {
+            if (acTooltipCell !== null)
+                hideActivityTooltip();
+        }, { capture: true, passive: true });
+        window.addEventListener("resize", () => {
+            if (acTooltipCell !== null)
+                hideActivityTooltip();
+        }, { passive: true });
     }
 
     return acTooltipEl;
@@ -178,8 +202,10 @@ function activityWeeksForYear(year, activity)
     const cursor = new Date(year, 0, 1);
 
     // Cap at today so future days stay blank rather than rendering as empty dots. Past years end on
-    // Dec 31; the current year ends on today (today's local midnight still precedes the live time)
-    const today = new Date();
+    // Dec 31; the current year ends on today in the active game calendar (the account timezone in
+    // server mode, or the device's local clock otherwise)
+    const todayUtc = new Date(currentGameDay() * 86400000);
+    const today = new Date(todayUtc.getUTCFullYear(), todayUtc.getUTCMonth(), todayUtc.getUTCDate());
     const end = today < dec31 ? today : dec31;
 
     while (cursor <= end)
@@ -203,6 +229,41 @@ function activityWeeksForYear(year, activity)
 }
 
 /**
+ * Binds the tooltip listeners of the heatmap once, on the graph element, instead of three per day cell.
+ * Mouse hover shows and hides the popup, while a tap toggles it for touch users (who can't hover): the
+ * pointer events are filtered to the mouse so that a tap doesn't both show and toggle it
+ * @param { HTMLElement } graph - The .activity-graph container
+ */
+function bindActivityGraphDelegation(graph)
+{
+    if (graph.dataset.acDelegated)
+        return;
+    graph.dataset.acDelegated = "1";
+
+    graph.addEventListener("pointerover", (e) => {
+        if (e.pointerType !== "mouse")
+            return;
+        const cell = e.target.closest(".activity-cell[aria-label]");
+        if (cell !== null && cell !== acTooltipCell)
+            showActivityTooltip(cell, cell.getAttribute("aria-label"));
+    });
+
+    graph.addEventListener("pointerout", (e) => {
+        if (e.pointerType !== "mouse" || acTooltipCell === null)
+            return;
+        const next = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(".activity-cell[aria-label]") : null;
+        if (next !== acTooltipCell)
+            hideActivityTooltip();
+    });
+
+    graph.addEventListener("click", (e) => {
+        const cell = e.target.closest(".activity-cell[aria-label]");
+        if (cell !== null)
+            toggleActivityTooltip(cell, cell.getAttribute("aria-label"));
+    });
+}
+
+/**
  * (Re)builds the heatmap grid for one year into the given graph element: the month labels row, the
  * weekday labels column and the day cells. Replaces any previous contents so it can be called on
  * every year switch
@@ -212,17 +273,21 @@ function activityWeeksForYear(year, activity)
  */
 function buildActivityGraph(graph, year, activity)
 {
-    graph.replaceChildren();
+    acEnsureDateFormatters();
+    bindActivityGraphDelegation(graph);
     hideActivityTooltip(); // close any open popup whose cell we're about to detach
     const weeks = activityWeeksForYear(year, activity);
 
+    // Build the whole grid into a detached fragment so rendering ~430 nodes is a single DOM commit
+    const frag = document.createDocumentFragment();
+
     // Top-left spacer keeps the month row aligned with the cells and the weekday column aligned with
     // the rows inside the 2x2 CSS grid
-    acElement("div", "activity-corner", graph);
+    acElement("div", "activity-corner", frag);
 
     // Month labels: one slot per week column (same width + gap as the cells below, so they line up).
     // Label a month above the first week in which its days appear
-    const monthsRow = acElement("div", "activity-months", graph);
+    const monthsRow = acElement("div", "activity-months", frag);
     let lastMonth = -1;
     for (const week of weeks)
     {
@@ -233,7 +298,7 @@ function buildActivityGraph(graph, year, activity)
             const month = firstReal.date.getMonth();
             if (month !== lastMonth)
             {
-                slot.textContent = firstReal.date.toLocaleDateString(lc.locale, { month: "short" });
+                slot.textContent = acShortMonthFmt.format(firstReal.date);
                 lastMonth = month;
             }
         }
@@ -241,16 +306,16 @@ function buildActivityGraph(graph, year, activity)
 
     // Weekday labels down the left: only Mon/Wed/Fri are shown (like GitHub) to save space. Jan 1
     // 2023 was a Sunday, so new Date(2023, 0, 1 + wd) is a date whose weekday is wd
-    const weekdays = acElement("div", "activity-weekdays", graph);
+    const weekdays = acElement("div", "activity-weekdays", frag);
     for (let wd = 0; wd < 7; wd++)
     {
         const label = acElement("div", "activity-weekday", weekdays);
         if (wd === 1 || wd === 3 || wd === 5)
-            label.textContent = new Date(2023, 0, 1 + wd).toLocaleDateString(lc.locale, { weekday: "short" });
+            label.textContent = acShortWeekdayFmt.format(new Date(2023, 0, 1 + wd));
     }
 
     // Day cells, column by column. Empty slots (outside the year) stay invisible but hold their space
-    const cells = acElement("div", "activity-cells", graph);
+    const cells = acElement("div", "activity-cells", frag);
     for (const week of weeks)
     {
         const column = acElement("div", "activity-week", cells);
@@ -266,25 +331,13 @@ function buildActivityGraph(graph, year, activity)
             {
                 const text = activityTooltip(day.date, day.count);
                 cell.setAttribute("data-level", activityLevel(day.count));
-
-                // The themed popup serves both inputs: mouse hover shows/hides it, while a tap
-                // toggles it for touch users (who can't hover). pointerenter/leave are filtered to
-                // mouse so a touch tap doesn't both hover-show and click-toggle, cancelling out.
-                // aria-label keeps the date/count available to assistive tech without the OS title
-                // tooltip duplicating our popup
+                // aria-label serves both assistive tech and the 3 delegated graph listeners above
                 cell.setAttribute("aria-label", text);
-                cell.addEventListener("pointerenter", (e) => {
-                    if (e.pointerType === "mouse")
-                        showActivityTooltip(cell, text);
-                });
-                cell.addEventListener("pointerleave", (e) => {
-                    if (e.pointerType === "mouse")
-                        hideActivityTooltip();
-                });
-                cell.addEventListener("click", () => toggleActivityTooltip(cell, text));
             }
         }
     }
+
+    graph.replaceChildren(frag);
 }
 
 /**
@@ -323,7 +376,7 @@ function renderActivityCalendar(containerId)
     container.replaceChildren();
 
     const activity = (window.profileData && window.profileData.activityByDay) || {};
-    const currentYear = new Date().getFullYear();
+    const currentYear = new Date(currentGameDay() * 86400000).getUTCFullYear();
 
     // Years that have any activity, plus the current year (so a brand-new user still sees this
     // year). localDayIndex packs the LOCAL Y/M/D through Date.UTC, so reverse it with the UTC getter
@@ -369,3 +422,4 @@ function renderActivityCalendar(containerId)
 
     selectYear(currentYear);
 }
+window.renderActivityCalendar = renderActivityCalendar;

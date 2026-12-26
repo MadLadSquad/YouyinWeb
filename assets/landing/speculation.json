@@ -1,0 +1,8 @@
+{
+  "prefetch": [
+    {
+      "where": { "href_matches": "{{ site.Params.landing.app_url }}" },
+      "eagerness": "moderate"
+    }
+  ]
+}

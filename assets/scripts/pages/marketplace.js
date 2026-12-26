@@ -312,7 +312,7 @@ function applyDeckFilter(rawQuery)
     const query = normaliseSearchQuery(rawQuery);
 
     for (const deck of searchableDecks)
-        deck.card.style.display = searchMatchesFields(query, [deck.name]) ? "" : "none";
+        deck.card.style.display = searchMatchesNormalized(query, [deck.name]) ? "" : "none";
 
     const visibleGrids = [];
     for (const group of languageGroups)
@@ -356,7 +356,7 @@ function handleMarketplaceSection(container, languages, type)
             for (const deck of entry[language])
             {
                 const card = constructElement(val++, grid, deck, type, language);
-                const record = { name: (deck.name || "").toLowerCase(), card };
+                const record = { name: normaliseSearchQuery(deck.name || ""), card };
                 searchableDecks.push(record);
                 group.cards.push(record);
             }

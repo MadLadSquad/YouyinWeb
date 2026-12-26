@@ -14,7 +14,8 @@
 function showCharLoadOverlay()
 {
     const overlay = document.createElement("div");
-    overlay.className = "char-load-overlay";
+    // char-download-overlay lets tutorial.css tell this modal apart from the other .char-load-overlay users
+    overlay.className = "char-load-overlay char-download-overlay";
 
     const box = addElement("div", "", "", "char-load-box", "", overlay);
     addElement("h2", lc.char_loading_title, "", "char-load-title", "", box);

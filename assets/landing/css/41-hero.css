@@ -121,6 +121,10 @@
     animation: hero-float 6s ease-in-out infinite;
   }
 
+  .hero.is-offscreen .hero__float {
+    animation-play-state: paused;
+  }
+
   .hero__float--gems {
     animation-delay: -2s;
   }

@@ -151,7 +151,7 @@ streak_goal_sessions_one:
 streak_goal_modal_title:
   other: "Set your daily goal"
 streak_goal_modal_body:
-  other: "How many revision rounds a day are you aiming for? {brand} uses this to price streak freezes, and you can change it any time from your account page."
+  other: "How many revision rounds a day are you aiming for? {brand} uses this to price streak freezes, and you can change it any time in Settings."
 streak_goal_modal_confirm:
   other: "Set goal"
 streak_freeze_needs_goal:
@@ -553,17 +553,17 @@ privacy_hero_eyebrow:
 privacy_hero_title:
   other: "Privacy Policy"
 privacy_last_updated:
-  other: "Last updated: 3 December 2026"
+  other: "Last updated: 22 December 2026"
 privacy_hero_lead:
-  other: "{brand} is built with a local-first, privacy-by-design architecture. Your learning progress, custom flashcards, and preferences are stored exclusively on your own device and are never transmitted to a remote server."
+  other: "{brand} is built local-first. Without an account, your learning progress, custom flashcards and preferences are stored only on your own device and are never sent to our servers. If you choose to sign in with a Heapforge ID, your deck, progress and settings are kept in your account, so they can follow you to your other devices."
 privacy_hl_local_title:
-  other: "100% Local Storage"
+  other: "Local by default"
 privacy_hl_local_desc:
-  other: "All cards, phrases, stats, and streak history live in your browser's IndexedDB."
+  other: "Without an account, all cards, phrases, stats and streak history live in your browser's IndexedDB."
 privacy_hl_noacct_title:
-  other: "No Accounts or Sign-up"
+  other: "Accounts are optional"
 privacy_hl_noacct_desc:
-  other: "Use {brand} freely without creating an account, providing an email, or setting a password."
+  other: "Use {brand} freely without an account. Sign in with a Heapforge ID only if you want your progress in your account, or Plus."
 privacy_hl_notrack_title:
   other: "No Tracking or Ads"
 privacy_hl_notrack_desc:
@@ -669,7 +669,7 @@ privacy_s5_2_p1:
 privacy_s5_2_p2:
   other: "For more information, see Google's Privacy Policy ({google_policy}) and Google Cloud Privacy Notice ({google_cloud_notice})."
 privacy_s5_3_title:
-  other: "5.3 Other recipients"
+  other: "5.6 Other recipients"
 privacy_s5_3_p1:
   other: "We may also share some personal data with:"
 privacy_s5_3_li1:
@@ -880,3 +880,524 @@ out_of_hearts_continue_blocked:
   other: "Buy a heart to continue"
 out_of_hearts_cannot_buy:
   other: "You don't have enough gems for a heart. Your hearts refill at midnight."
+
+# Accounts and Plus (scripts/components/account.js, sync.js, plus-gate.js, server-round.js,
+# scripts/pages/account-plus.js)
+account_log_in:
+  other: "Log in"
+account_register:
+  other: "Register"
+account_sign_out:
+  other: "Sign out"
+account_banner_dismiss:
+  other: "Dismiss"
+account_billing_updated:
+  other: "Your billing details were updated."
+account_checkout_success:
+  other: "Welcome to Plus! Thank you for supporting {brand}."
+account_checkout_cancelled:
+  other: "Checkout was cancelled. Nothing was charged."
+account_checkout_unavailable:
+  other: "The checkout couldn't be opened right now. You are signed in: try getting Plus again from your account page."
+account_error_generic:
+  other: "Something went wrong. Please try again."
+account_error_network:
+  other: "Couldn't reach the {brand} servers. Check your connection and try again."
+account_error_rate_limited:
+  other: "Too many requests. Please wait a moment and try again."
+account_error_upstream:
+  other: "A service {brand} depends on isn't responding. Please try again later."
+account_error_deck_full:
+  other: "Your deck has reached the size limit of your account. Remove some cards or phrases and try again."
+account_import_title:
+  other: "Bring this device's deck to your account?"
+account_import_body:
+  other: "This device has {cards} and {phrases} that aren't in your account yet."
+account_import_note:
+  other: "Your deck and settings can be brought over once. Gems, streak and hearts belong to your account and aren't carried over."
+account_import_accept:
+  other: "Add to my account"
+account_import_skip:
+  other: "Not now"
+account_import_button:
+  other: "Bring this device's deck in"
+account_import_done:
+  other: "{count} items were added to your account."
+account_loading_title:
+  other: "Loading your account"
+account_loading_body:
+  other: "Fetching your decks and progress…"
+account_not_enough_gems:
+  other: "You don't have enough gems."
+account_restricted_banned:
+  other: "This account has been banned. Practising and changes are disabled."
+account_restricted_suspended:
+  other: "This account is suspended until {date}. Until then you can't practise or make changes."
+account_restricted_reason:
+  other: "Reason: {reason}"
+account_session_ended:
+  other: "You were signed out. This device is back on its own local profile."
+account_signed_in:
+  other: "Signed in as {name}."
+account_signin_failed:
+  other: "Signing in failed. Please try again."
+account_signin_expired:
+  other: "Signing in took too long. Please try again."
+account_signin_cancelled:
+  other: "Signing in was cancelled."
+account_unreachable:
+  other: "Couldn't load your account. You're using this device's local profile for now."
+anki_import_button:
+  other: "Import an Anki deck"
+anki_import_running:
+  other: "Importing your Anki deck…"
+anki_import_done:
+  other: "{count} items were added from Anki ({skipped} skipped)."
+anki_import_invalid:
+  other: "That file isn't an Anki package this importer can read."
+anki_import_too_large:
+  other: "That Anki package is too large to import."
+anki_needs_sync:
+  other: "Anki decks are imported into your account. Turn on cross-device sync in Settings to see them here."
+dialog_cancel:
+  other: "Cancel"
+out_of_hearts_plus:
+  other: "With Plus, mistakes never cost a heart."
+out_of_hearts_plus_lapsed:
+  other: "Your Plus ended. Resubscribe for unlimited lives again."
+plus_badge:
+  other: "Plus"
+plus_get:
+  other: "Get Plus"
+plus_already_subscribed:
+  other: "You already have Plus."
+plus_banner_grace:
+  other: "Your last Plus payment failed. Update your payment method by {date} to keep unlimited lives, sync and your other Plus features."
+plus_banner_lapsed:
+  other: "Your Plus subscription has ended. Sync, unlimited lives, reminders and statistics are paused until you subscribe again."
+plus_buy_monthly:
+  other: "Monthly · {price}"
+plus_buy_yearly:
+  other: "Yearly · {price}"
+plus_cancel:
+  other: "Cancel subscription"
+plus_cancel_confirm_title:
+  other: "Cancel Plus?"
+plus_cancel_confirm_body:
+  other: "You keep Plus until {date}, and it won't renew after that. You can resume it any time before then."
+plus_cancel_confirm_button:
+  other: "Cancel subscription"
+plus_cancel_done:
+  other: "Your subscription is cancelled. Plus stays until {date}."
+plus_error_already_canceling:
+  other: "Your subscription is already set to end."
+plus_error_not_canceling:
+  other: "Your subscription isn't set to end, so there is nothing to resume."
+plus_error_subscription_ended:
+  other: "This subscription has already ended. Subscribe again to get Plus back."
+plus_error_no_subscription:
+  other: "You don't have a subscription to change."
+plus_card_header:
+  other: "{brand} Plus"
+plus_device_last_seen:
+  other: "Last seen {date}"
+plus_device_remove:
+  other: "Remove"
+plus_device_remove_title:
+  other: "Remove this device?"
+plus_device_remove_body:
+  other: "{name} will be signed out of your account."
+plus_device_rename:
+  other: "Device name"
+plus_device_renamed:
+  other: "Device renamed."
+plus_device_this:
+  other: "This device"
+plus_devices_example:
+  other: "This browser"
+plus_devices_label:
+  other: "Devices"
+plus_devices_description:
+  other: "The devices signed in to your account."
+plus_email_label:
+  other: "Email reminders"
+plus_email_description:
+  other: "An email on days you haven't practised yet, before your streak is at risk."
+plus_hearts_label:
+  other: "Hearts"
+plus_hearts_description:
+  other: "Play with hearts: every mistake costs one. Turn it off for unlimited lives."
+plus_invoice_paid:
+  other: "Paid"
+plus_invoice_open:
+  other: "Due"
+plus_invoice_void:
+  other: "Void"
+plus_invoice_uncollectible:
+  other: "Unpaid"
+plus_invoice_draft:
+  other: "Draft"
+plus_invoice_view:
+  other: "View"
+plus_invoices_header:
+  other: "Invoices"
+heapforge_manage_header:
+  other: "Manage your Heapforge ID"
+heapforge_manage_desc:
+  other: "Your password, sign-in methods, connected apps and data export are managed in Heapforge ID."
+heapforge_link_security:
+  other: "Profile & security"
+heapforge_link_services:
+  other: "Connected apps"
+heapforge_link_export:
+  other: "Download your data"
+heapforge_billing_header:
+  other: "Billing details"
+heapforge_billing_note:
+  other: "Invoices use the name, address and VAT ID saved in your Heapforge ID. Add them before you subscribe."
+heapforge_link_billing:
+  other: "Billing details & VAT ID"
+heapforge_link_invoices:
+  other: "All invoices"
+heapforge_link_one:
+  other: "Manage Heapforge One"
+heapforge_one_offer:
+  other: "Plus is also included in Heapforge One, from the Starter tier up."
+heapforge_one_offer_link:
+  other: "See Heapforge One"
+activity_header:
+  other: "Account activity"
+activity_desc:
+  other: "Recent sign-ins and changes to your {brand} account."
+activity_empty:
+  other: "No activity recorded yet."
+activity_more:
+  other: "Show more"
+activity_failed:
+  other: "Failed"
+activity_by_system:
+  other: "By {brand}"
+activity_by_stripe:
+  other: "Via Stripe"
+activity_by_heapforge:
+  other: "Via Heapforge ID"
+activity_other:
+  other: "Account change"
+activity_sync_count:
+  other: "{count} times"
+activity_auth_login:
+  other: "Signed in"
+activity_auth_logout:
+  other: "Signed out"
+activity_auth_refresh_token_reused:
+  other: "Session ended: a sign-in token was used twice"
+activity_auth_upstream_session_ended:
+  other: "Session ended by Heapforge ID"
+activity_auth_other_devices_signed_out:
+  other: "Other devices signed out"
+activity_account_settings_changed:
+  other: "Language or time zone changed"
+activity_account_notification_prefs_changed:
+  other: "Reminder settings changed"
+activity_device_renamed:
+  other: "Device renamed"
+activity_device_removed:
+  other: "Device removed"
+activity_device_push_subscribed:
+  other: "Browser notifications turned on"
+activity_device_push_unsubscribed:
+  other: "Browser notifications turned off"
+activity_sync_local_profile_imported:
+  other: "Device deck added to the account"
+activity_sync_changes_applied:
+  other: "Deck and settings synced"
+activity_sync_anki_imported:
+  other: "Anki deck imported"
+activity_game_streak_goal_set:
+  other: "Daily goal changed"
+activity_game_hearts_bought:
+  other: "Hearts bought"
+activity_game_streak_freezes_bought:
+  other: "Streak freezes bought"
+activity_game_cheat_flagged:
+  other: "A round was rejected"
+activity_billing_checkout_started:
+  other: "Checkout started"
+activity_billing_portal_opened:
+  other: "Billing portal opened"
+activity_billing_cancel_requested:
+  other: "Subscription cancelled"
+activity_billing_resumed:
+  other: "Subscription resumed"
+activity_billing_subscription_changed:
+  other: "Subscription updated"
+activity_billing_invoice_changed:
+  other: "Invoice updated"
+activity_billing_subscription_superseded:
+  other: "Subscription replaced by Heapforge One"
+activity_billing_subscription_refunded:
+  other: "Subscription cancelled and unused part refunded"
+activity_billing_subscription_not_refunded:
+  other: "Subscription cancelled"
+activity_heapforge_account_closed:
+  other: "Heapforge ID account closed"
+activity_heapforge_entitlements_changed:
+  other: "Heapforge products changed"
+activity_heapforge_data_exported:
+  other: "Data exported for Heapforge ID"
+activity_admin_user_banned:
+  other: "Account banned"
+activity_admin_user_unbanned:
+  other: "Ban lifted"
+activity_admin_user_suspended:
+  other: "Account suspended"
+activity_admin_user_unsuspended:
+  other: "Suspension lifted"
+activity_audit_purged:
+  other: "Old activity removed"
+plus_locked_free:
+  other: "Subscribe to Plus to unlock this."
+plus_locked_lapsed:
+  other: "Your Plus ended. Subscribe again to get this back."
+plus_locked_signed_out:
+  other: "Log in and get Plus to use this."
+plus_manage_billing:
+  other: "Manage billing"
+plus_perk_lives:
+  other: "Unlimited lives"
+plus_perk_sync:
+  other: "Decks and settings in sync on all your devices"
+plus_perk_stats:
+  other: "Detailed statistics and a revision plan"
+plus_perk_anki:
+  other: "Import Anki decks"
+plus_perk_reminders:
+  other: "Email and browser reminders"
+plus_plan_header:
+  other: "Revision plan"
+plus_plan_next:
+  other: "Up next"
+plus_plan_due:
+  other: "{count} items are due for revision now."
+plus_plan_due_one:
+  other: "1 item is due for revision now."
+plus_plan_due_now:
+  other: "Due now"
+plus_plan_due_on:
+  other: "Due {date}"
+plus_plan_empty:
+  other: "Nothing to revise yet. Practise a round to start your plan."
+plus_push_label:
+  other: "Browser notifications"
+plus_push_description:
+  other: "Reminders as notifications on this device."
+plus_push_blocked:
+  other: "Notifications are blocked for this site. Allow them in your browser's settings."
+plus_push_failed:
+  other: "Couldn't turn notifications on for this device."
+plus_push_unsupported:
+  other: "This browser can't receive notifications."
+plus_quiet_label:
+  other: "Quiet hours"
+plus_quiet_description:
+  other: "No notifications between these hours."
+plus_quiet_from:
+  other: "Quiet hours start"
+plus_quiet_to:
+  other: "Quiet hours end"
+plus_reminder_hour_label:
+  other: "Reminder time"
+plus_reminder_hour_description:
+  other: "When reminders are sent, in your time zone."
+plus_resubscribe:
+  other: "Subscribe again"
+plus_resume:
+  other: "Resume subscription"
+plus_resume_done:
+  other: "Your subscription will renew as usual."
+plus_settings_header:
+  other: "Plus settings"
+plus_stats_header:
+  other: "Statistics"
+plus_stats_levels:
+  other: "Cards by knowledge level"
+plus_stats_weakest:
+  other: "Needs the most practice"
+plus_stats_accuracy:
+  other: "Accuracy (30 days)"
+plus_stats_active_days:
+  other: "Active days (30 days)"
+plus_stats_error_rate:
+  other: "{rate}% errors"
+plus_stats_level:
+  other: "Level {level}"
+plus_stats_mastered:
+  other: "Mastered"
+plus_stats_no_weak:
+  other: "No weak spots yet."
+plus_stats_rounds_30:
+  other: "Rounds (30 days)"
+plus_stats_rounds_total:
+  other: "Rounds in total"
+plus_stats_time_30:
+  other: "Practice (30 days)"
+plus_stats_never_reviewed:
+  other: "Never practised"
+plus_stats_restricted:
+  other: "Statistics aren't available while your account is restricted."
+plus_status_active:
+  other: "Plus is active. It renews on {date}."
+plus_status_canceling:
+  other: "Plus is cancelled and ends on {date}."
+plus_status_free:
+  other: "You're on the free tier."
+plus_status_grace:
+  other: "Your payment failed. Plus stays until {date}: update your payment method to keep it."
+plus_status_lapsed:
+  other: "Your Plus subscription has ended."
+plus_status_one:
+  other: "Plus is included in your {plan} plan."
+plus_status_one_replacing:
+  other: "Your separate Plus subscription is being cancelled, and any unused part of your last payment is refunded."
+plus_status_signed_out:
+  other: "Log in or create a Heapforge ID to get Plus."
+plus_sync_label:
+  other: "Cross-device sync"
+plus_sync_description:
+  other: "Keep this device's decks, progress and settings in your account, in sync with your other devices."
+plus_sync_local_note:
+  other: "Off: this device uses its own local profile, separate from your account."
+plus_sync_off_title:
+  other: "Turn off sync on this device?"
+plus_sync_off_body:
+  other: "This device goes back to its own local profile, separate from your account. Your account keeps its decks and progress, and your other devices stay in sync."
+plus_sync_off_button:
+  other: "Turn off sync"
+plus_unlimited_lives_on:
+  other: "Unlimited lives are on: hearts aren't spent"
+plus_update_payment:
+  other: "Update payment"
+round_finish_pending:
+  other: "You're offline. This round's results will be sent when you're back online."
+round_needs_connection:
+  other: "Practising needs a connection while you're signed in."
+round_nothing_playable:
+  other: "None of the cards in your deck can be drawn yet. Wait for the character database to finish downloading."
+round_rejected:
+  other: "This round's results were rejected and not counted."
+
+# Privacy policy: accounts and Plus
+privacy_s3_li6:
+  other: "Account data – if you sign in with a Heapforge ID: your Heapforge user ID, username, email address, language and time zone; the Heapforge products you have (such as Heapforge One); your devices (a name and the browser's user agent) and sign-in sessions; your decks, settings, game progress and daily activity; the practice rounds you play, with their results, which we use to score them and to detect cheating; your notification preferences and, if you turn them on, the push subscriptions of your browsers; and a record of the changes made to your account."
+privacy_s3_li7:
+  other: "Subscription information – if you subscribe to Plus: your Stripe customer reference, your subscriptions, your invoices and any refunds. The name, address and VAT ID on your invoices are taken from your Heapforge account."
+privacy_s4_row8_purpose:
+  other: "Keeping your account, syncing your decks and settings, running the game, and sending the reminders you turn on and the billing notices of your subscription"
+privacy_s4_row8_basis:
+  other: "Contract"
+privacy_s4_row9_purpose:
+  other: "Detecting cheating in practice rounds and keeping an audit log of changes to accounts"
+privacy_s4_row9_basis:
+  other: "Legitimate interests (fair play, and the security of accounts)"
+privacy_s5_4_title:
+  other: "5.3 Heapforge ID"
+privacy_s5_4_p1:
+  other: "Signing in uses Heapforge ID, the account service of Heapforge Ltd. Heapforge confirms who you are and shares your user ID, username, email address and the Heapforge products you have with {brand}, so that what they include works here too. {brand} checks your Heapforge account's status regularly, and deletes your {brand} account data when you delete your Heapforge account. You can request an export of your {brand} data from your Heapforge account."
+privacy_s5_5_title:
+  other: "5.4 Stripe"
+privacy_s5_5_p1:
+  other: "Plus subscriptions are paid through Stripe, Inc. (Stripe Checkout and the Stripe Billing Portal). You enter your payment details directly with Stripe; we never see or store full card details. Stripe processes your payment data as described in its privacy policy: {stripe_policy}"
+privacy_s5_6_title:
+  other: "5.5 Push notification services"
+privacy_s5_6_p1:
+  other: "If you turn on browser notifications, your browser registers with its maker's push service (for example Google, Mozilla or Apple), and our reminders are delivered through it. Each notification's content is end-to-end encrypted, so the push service cannot read it."
+privacy_s6_p4:
+  other: "If you sign in, {brand} sets two strictly necessary cookies on the domain of its API: \"yy_refresh\", which keeps you signed in (sent only to its sign-in addresses, and kept for up to 30 days after your last visit) and \"yy_device\", which recognises this device among your devices. Your browser also keeps a copy of your account's details (\"account\" in local storage), your choice of whether this device syncs (\"syncMode\"), a short-lived sign-in token (\"yyAccess\" in session storage) and a copy of your account's deck in IndexedDB, so the app keeps working offline. Signing out removes them."
+privacy_s8_li4:
+  other: "Account data – kept while your account exists, and deleted when you delete your Heapforge account. Deleted cards are kept as markers for 180 days so your other devices delete them too; practice rounds are kept for 400 days; devices unused for 90 days are removed; audit records are kept for 90 days, and the IP address and browser details in them for 30 days."
+clear_account_confirm_signed_in:
+  other: "This removes everything {brand} keeps on this device: its local profile and its copy of your account. Your account itself keeps your decks and progress, and they are downloaded again. Changes not yet synced are lost. Continue?"
+
+# Settings page (layouts/settings.html, scripts/pages/settings.js, scripts/pages/settings-plus.js)
+settings_nav:
+  other: "Settings"
+settings_title:
+  other: "Settings"
+settings_subtitle:
+  other: "Adjust how you practise, customise appearance, and manage your account and billing."
+settings_sections_label:
+  other: "Settings sections"
+settings_nav_game:
+  other: "Game"
+settings_nav_appearance:
+  other: "Appearance"
+settings_nav_account:
+  other: "Account"
+settings_nav_notifications:
+  other: "Notifications"
+settings_nav_billing:
+  other: "Billing"
+settings_nav_about:
+  other: "About {brand}"
+settings_game_desc:
+  other: "Control revision pacing, daily knowledge decay and your daily goal."
+settings_streak_goal_desc:
+  other: "How many rounds a day count towards your streak and set the price of streak freezes."
+settings_lives_header:
+  other: "Lives"
+settings_appearance_desc:
+  other: "Choose the interface language and colour palette."
+settings_language_desc:
+  other: "Switch the language {brand} is displayed in."
+settings_theme_desc:
+  other: "Pick from nearly 200 colour themes."
+settings_account_identity_header:
+  other: "Heapforge ID"
+settings_account_identity_desc:
+  other: "Manage your sign-in session and local deck import."
+settings_account_signed_out_desc:
+  other: "Sign in or create a Heapforge ID to store your progress in your account and unlock {brand} Plus."
+settings_import_local_desc:
+  other: "Merge the anonymous deck stored on this device into your account."
+settings_sync_header:
+  other: "Sync & devices"
+settings_data_desc:
+  other: "Manage what {brand} stores on this device."
+settings_clear_data_desc:
+  other: "Remove decks, progress and settings stored on this device. Export your deck first if you want to keep a copy."
+settings_notifications_header:
+  other: "Reminders & notifications"
+settings_invoices_desc:
+  other: "Recent billing receipts for your {brand} Plus subscription."
+settings_about_lead:
+  other: "{brand} teaches you to handwrite characters stroke by stroke across Chinese, Japanese, Korean, Greek, Cyrillic and more — free, local-first and offline-capable."
+settings_about_help_header:
+  other: "Help & links"
+settings_about_tutorial_desc:
+  other: "Walk through the guided tour of the marketplace, deck editor, practice session and settings again."
+settings_about_home_label:
+  other: "{brand} homepage"
+settings_about_home_desc:
+  other: "View the overview, supported scripts, plans and FAQ."
+settings_about_visit_home:
+  other: "Visit homepage"
+settings_about_repo_desc:
+  other: "Browse the web app's open-source repository on GitHub."
+settings_about_open_repo:
+  other: "View source code"
+settings_about_decks_label:
+  other: "Public deck repository"
+settings_about_decks_desc:
+  other: "Explore or contribute ready-made decks for the marketplace."
+settings_about_open_decks:
+  other: "Browse deck repository"
+settings_about_contact_label:
+  other: "Contact"
+settings_about_contact_desc:
+  other: "Questions, feedback or support enquiries."
+settings_about_legal_header:
+  other: "Legal"
+settings_about_privacy_desc:
+  other: "How {brand} stores your data and protects your privacy."
+settings_about_licenses_desc:
+  other: "Third-party libraries, fonts and character data powering {brand}."
